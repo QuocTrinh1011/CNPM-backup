@@ -1293,3 +1293,359 @@ GROUP BY category.name
 ORDER BY category.name;
 
 COMMIT;
+
+-- Additive report transactions: 48 paid sales across 2023-2026 and
+-- 16 posted warehouse receipts across the four quarters of 2026.
+-- Stable codes and ledger checks make this block safe to re-run.
+BEGIN;
+
+CREATE TEMP TABLE seed_report_products ON COMMIT DROP AS
+SELECT seed.slot,
+       product.product_id,
+       product.name AS product_name,
+       COALESCE(product.sale_price, product.price) AS sale_price,
+       product.price AS base_price,
+       NULLIF(split_part(COALESCE(product.size, ''), ',', 1), '') AS item_size,
+       NULLIF(split_part(COALESCE(product.color, ''), ',', 1), '') AS item_color
+FROM (VALUES
+    (1, 'Áo thun Relaxed Premium'),
+    (2, 'Áo khoác utility Field'),
+    (3, 'Polo dệt kim Merino Soft'),
+    (4, 'Quần tây suông Daily'),
+    (5, 'Polo sọc nhỏ Weekend'),
+    (6, 'Polo Pique Everyday'),
+    (7, 'Áo thun Graphic Đường phố'),
+    (8, 'Polo Knit Tối giản'),
+    (9, 'Áo thun Essential Airy'),
+    (10, 'Áo thun Heavyweight Signature'),
+    (11, 'Áo khoác dạ dáng dài Urban'),
+    (12, 'Áo khoác denim Trucker'),
+    (13, 'Quần short Tech Daily'),
+    (14, 'Quần cargo tapered Flex'),
+    (15, 'Quần relaxed denim Nhật'),
+    (16, 'Áo khoác bomber Essential')
+) AS seed(slot, product_name)
+JOIN products product ON product.name = seed.product_name AND product.active = TRUE;
+
+DO $$
+BEGIN
+    IF (SELECT COUNT(*) FROM seed_report_products) <> 16 THEN
+        RAISE EXCEPTION 'Report seed requires all 16 products from the existing catalog.';
+    END IF;
+    IF EXISTS (SELECT 1 FROM seed_report_products WHERE product_id IS NULL OR item_size IS NULL OR item_color IS NULL) THEN
+        RAISE EXCEPTION 'Report seed product variants are incomplete.';
+    END IF;
+END $$;
+
+CREATE TEMP TABLE seed_report_accounts ON COMMIT DROP AS
+SELECT max(customer_id) FILTER (WHERE lower(email) = 'khachhang@example.com') AS buyer_id,
+       max(customer_id) FILTER (WHERE lower(email) = 'manager.sales@shop.com') AS sales_manager_id,
+       max(customer_id) FILTER (WHERE lower(email) = 'manager.warehouse@shop.com') AS warehouse_manager_id,
+       max(customer_id) FILTER (WHERE lower(email) = 'nvkho01@shop.com') AS warehouse_employee_1_id,
+       max(customer_id) FILTER (WHERE lower(email) = 'nvkho02@shop.com') AS warehouse_employee_2_id,
+       max(customer_id) FILTER (WHERE lower(email) = 'nvkho03@shop.com') AS warehouse_employee_3_id
+FROM customers;
+
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM seed_report_accounts
+        WHERE buyer_id IS NULL OR sales_manager_id IS NULL OR warehouse_manager_id IS NULL
+           OR warehouse_employee_1_id IS NULL OR warehouse_employee_2_id IS NULL OR warehouse_employee_3_id IS NULL
+    ) THEN
+        RAISE EXCEPTION 'Report seed requires the existing demo customer and warehouse accounts.';
+    END IF;
+END $$;
+
+CREATE TEMP TABLE seed_report_sales ON COMMIT DROP AS
+SELECT sale.sale_no,
+       991100000000::bigint + sale.sale_no AS order_code,
+       accounts.buyer_id AS customer_id,
+       accounts.sales_manager_id,
+       make_timestamptz(
+           2023 + ((sale.sale_no - 1) / 12),
+           ((((sale.sale_no - 1) / 3) % 4) * 3) + ((sale.sale_no - 1) % 3) + 1,
+           5 + ((sale.sale_no - 1) % 20), 10, 30, 0, 'Asia/Ho_Chi_Minh'
+       ) AS ordered_at,
+       product.product_id,
+       product.product_name,
+       product.item_size,
+       product.item_color,
+       product.sale_price AS unit_price,
+       1 + ((sale.sale_no - 1) % 2) AS quantity
+FROM generate_series(1, 48) AS sale(sale_no)
+CROSS JOIN seed_report_accounts accounts
+JOIN seed_report_products product ON product.slot = ((sale.sale_no - 1) % 16) + 1;
+
+INSERT INTO orders(
+    customer_id, order_code, total_amount, discount_amount, shipping_fee, created_at, updated_at,
+    status, payment_status, payment_method, delivery_address, stock_released,
+    cod_collected_at, cod_collected_amount, cod_collected_by, cod_collection_note
+)
+SELECT sale.customer_id, sale.order_code, sale.unit_price * sale.quantity, 0, 0,
+       sale.ordered_at, sale.ordered_at + INTERVAL '3 days',
+       'DELIVERED', 'PAID', 'COD',
+       '12 Nguyễn Văn Bảo, Phường 4, Gò Vấp, TP. Hồ Chí Minh', TRUE,
+       sale.ordered_at + INTERVAL '2 days', sale.unit_price * sale.quantity,
+       sale.sales_manager_id, 'Đã thu COD - giao dịch báo cáo demo.'
+FROM seed_report_sales sale
+WHERE NOT EXISTS (SELECT 1 FROM orders existing WHERE existing.order_code = sale.order_code);
+
+INSERT INTO order_items(order_id, product_id, quantity, unit_price, size, color)
+SELECT orders.order_id, sale.product_id, sale.quantity, sale.unit_price, sale.item_size, sale.item_color
+FROM seed_report_sales sale
+JOIN orders ON orders.order_code = sale.order_code
+WHERE NOT EXISTS (
+    SELECT 1 FROM order_items existing
+    WHERE existing.order_id = orders.order_id
+      AND existing.product_id = sale.product_id
+      AND COALESCE(existing.size, '') = COALESCE(sale.item_size, '')
+      AND COALESCE(existing.color, '') = COALESCE(sale.item_color, '')
+);
+
+WITH seeded_sales AS (
+    SELECT orders.order_id, orders.customer_id, orders.created_at,
+           item.product_id, SUM(item.quantity)::integer AS quantity
+    FROM orders
+    JOIN order_items item ON item.order_id = orders.order_id
+    WHERE orders.order_code BETWEEN 991100000001 AND 991100000048
+      AND NOT EXISTS (
+          SELECT 1 FROM inventory_movements movement
+          WHERE movement.movement_type = 'SALE_RESERVATION'
+            AND movement.reference_type = 'SEED_ORDER'
+            AND movement.reference_id = orders.order_id
+            AND movement.item_type = 'PRODUCT'
+            AND movement.item_id = item.product_id
+            AND movement.location = 'SELLABLE'
+      )
+    GROUP BY orders.order_id, orders.customer_id, orders.created_at, item.product_id
+), product_deductions AS (
+    SELECT product_id, SUM(quantity)::integer AS quantity
+    FROM seeded_sales
+    GROUP BY product_id
+), updated_products AS (
+    UPDATE products product
+    SET quantity_remaining = product.quantity_remaining - deduction.quantity,
+        updated_at = now()
+    FROM product_deductions deduction
+    WHERE product.product_id = deduction.product_id
+      AND product.quantity_remaining >= deduction.quantity
+    RETURNING product.product_id, product.quantity_remaining AS final_quantity
+), sale_events AS (
+    SELECT sale.*, updated.final_quantity,
+           COALESCE(
+               SUM(sale.quantity) OVER (
+                   PARTITION BY sale.product_id
+                   ORDER BY sale.created_at DESC, sale.order_id DESC
+                   ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+               ), 0
+           )::integer AS later_quantity
+    FROM seeded_sales sale
+    JOIN updated_products updated ON updated.product_id = sale.product_id
+)
+INSERT INTO inventory_movements(
+    item_type, item_id, location, scope_id, quantity_delta, quantity_after,
+    movement_type, reference_type, reference_id, actor_id, actor_name, actor_role, created_at
+)
+SELECT 'PRODUCT', event.product_id, 'SELLABLE', NULL, -event.quantity,
+       event.final_quantity + event.later_quantity, 'SALE_RESERVATION', 'SEED_ORDER', event.order_id,
+       customer.customer_id, customer.full_name, customer.role, event.created_at
+FROM sale_events event
+JOIN customers customer ON customer.customer_id = event.customer_id
+ON CONFLICT DO NOTHING;
+
+CREATE TEMP TABLE seed_report_receipt_lines ON COMMIT DROP AS
+WITH receipt_headers AS (
+    SELECT receipt.receipt_no,
+           ((receipt.receipt_no - 1) / 4) + 1 AS quarter_no,
+           ((receipt.receipt_no - 1) % 4) + 1 AS employee_slot,
+           format('PNH-DEMO-2026-Q%s-WH%s', ((receipt.receipt_no - 1) / 4) + 1,
+                  lpad((((receipt.receipt_no - 1) % 4) + 1)::text, 2, '0')) AS receipt_code,
+           make_timestamptz(
+               2026,
+               (((((receipt.receipt_no - 1) / 4) + 1) - 1) * 3) + 1
+                   + ((((receipt.receipt_no - 1) % 4)) % 2),
+               8 + ((((receipt.receipt_no - 1) % 4)) / 2) * 5,
+               10, 0, 0, 'Asia/Ho_Chi_Minh'
+           ) AS received_at,
+           CASE (((receipt.receipt_no - 1) % 4) + 1)
+               WHEN 1 THEN accounts.warehouse_manager_id
+               WHEN 2 THEN accounts.warehouse_employee_1_id
+               WHEN 3 THEN accounts.warehouse_employee_2_id
+               ELSE accounts.warehouse_employee_3_id
+           END AS created_by,
+           supplier.id AS supplier_id, supplier.code AS supplier_code, supplier.name AS supplier_name,
+           (((receipt.receipt_no - 1) * 2) % 16) + 1 AS first_product_slot
+    FROM generate_series(1, 16) AS receipt(receipt_no)
+    CROSS JOIN seed_report_accounts accounts
+    JOIN suppliers supplier ON supplier.code = 'NCC-COTTON-TL'
+), receipt_products AS (
+    SELECT header.*, product.product_id, product.product_name,
+           4 + ((header.receipt_no + product.slot) % 3) AS quantity,
+           round(product.base_price * 0.45, 2) AS unit_cost
+    FROM receipt_headers header
+    JOIN seed_report_products product
+      ON product.slot = header.first_product_slot
+      OR product.slot = (header.first_product_slot % 16) + 1
+)
+SELECT receipt_code, received_at, created_by, supplier_id, supplier_code, supplier_name,
+       product_id, product_name, quantity, unit_cost, quantity * unit_cost AS line_total
+FROM receipt_products;
+
+DO $$
+BEGIN
+    IF (SELECT COUNT(DISTINCT receipt_code) FROM seed_report_receipt_lines) <> 16 THEN
+        RAISE EXCEPTION 'Report seed could not resolve all 16 warehouse receipts.';
+    END IF;
+END $$;
+
+INSERT INTO stock_receipts(
+    receipt_code, supplier_id, supplier_code, supplier_name, received_at, status, total_cost, note, created_by
+)
+SELECT lines.receipt_code, lines.supplier_id, lines.supplier_code, lines.supplier_name,
+       lines.received_at, 'POSTED', SUM(lines.line_total),
+       'Phiếu nhập demo cho báo cáo thống kê theo quý.', lines.created_by
+FROM seed_report_receipt_lines lines
+WHERE NOT EXISTS (
+    SELECT 1 FROM stock_receipts existing WHERE existing.receipt_code = lines.receipt_code
+)
+GROUP BY lines.receipt_code, lines.supplier_id, lines.supplier_code, lines.supplier_name,
+         lines.received_at, lines.created_by;
+
+INSERT INTO stock_receipt_items(receipt_id, product_id, product_name, quantity, unit_cost, line_total)
+SELECT receipt.id, lines.product_id, lines.product_name, lines.quantity, lines.unit_cost, lines.line_total
+FROM seed_report_receipt_lines lines
+JOIN stock_receipts receipt ON receipt.receipt_code = lines.receipt_code
+WHERE NOT EXISTS (
+    SELECT 1 FROM stock_receipt_items existing
+    WHERE existing.receipt_id = receipt.id AND existing.product_id = lines.product_id
+);
+
+WITH receipt_events AS (
+    SELECT receipt.id AS receipt_id, receipt.received_at, receipt.created_by,
+           item.product_id, SUM(item.quantity)::integer AS quantity
+    FROM stock_receipts receipt
+    JOIN stock_receipt_items item ON item.receipt_id = receipt.id
+    WHERE receipt.receipt_code IN (SELECT DISTINCT receipt_code FROM seed_report_receipt_lines)
+      AND NOT EXISTS (
+          SELECT 1 FROM inventory_movements movement
+          WHERE movement.movement_type = 'PRODUCT_RECEIPT'
+            AND movement.reference_type = 'STOCK_RECEIPT'
+            AND movement.reference_id = receipt.id
+            AND movement.item_type = 'PRODUCT'
+            AND movement.item_id = item.product_id
+            AND movement.location = 'SELLABLE'
+      )
+    GROUP BY receipt.id, receipt.received_at, receipt.created_by, item.product_id
+), product_additions AS (
+    SELECT product_id, SUM(quantity)::integer AS quantity
+    FROM receipt_events
+    GROUP BY product_id
+), updated_products AS (
+    UPDATE products product
+    SET quantity_remaining = product.quantity_remaining + addition.quantity,
+        updated_at = now()
+    FROM product_additions addition
+    WHERE product.product_id = addition.product_id
+    RETURNING product.product_id, product.quantity_remaining AS final_quantity
+), receipt_movements AS (
+    SELECT event.*, updated.final_quantity,
+           COALESCE(
+               SUM(event.quantity) OVER (
+                   PARTITION BY event.product_id
+                   ORDER BY event.received_at DESC, event.receipt_id DESC
+                   ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+               ), 0
+           )::integer AS later_quantity
+    FROM receipt_events event
+    JOIN updated_products updated ON updated.product_id = event.product_id
+)
+INSERT INTO inventory_movements(
+    item_type, item_id, location, scope_id, quantity_delta, quantity_after,
+    movement_type, reference_type, reference_id, actor_id, actor_name, actor_role, created_at
+)
+SELECT 'PRODUCT', event.product_id, 'SELLABLE', NULL, event.quantity,
+       event.final_quantity - event.later_quantity, 'PRODUCT_RECEIPT', 'STOCK_RECEIPT', event.receipt_id,
+       employee.customer_id, employee.full_name, employee.role, event.received_at
+FROM receipt_movements event
+JOIN customers employee ON employee.customer_id = event.created_by
+ON CONFLICT DO NOTHING;
+
+DO $$
+DECLARE
+    expected_sales integer;
+    actual_sales integer;
+    expected_receipt_lines integer;
+    actual_receipt_movements integer;
+    expected_sales_delta bigint;
+    actual_sales_delta bigint;
+    expected_receipt_delta bigint;
+    actual_receipt_delta bigint;
+BEGIN
+    SELECT COUNT(*) INTO expected_sales
+    FROM orders
+    WHERE order_code BETWEEN 991100000001 AND 991100000048;
+    SELECT COUNT(*) INTO actual_sales
+    FROM inventory_movements movement
+    JOIN orders ON orders.order_id = movement.reference_id
+    WHERE movement.movement_type = 'SALE_RESERVATION'
+      AND movement.reference_type = 'SEED_ORDER'
+      AND movement.item_type = 'PRODUCT'
+      AND movement.location = 'SELLABLE'
+      AND orders.order_code BETWEEN 991100000001 AND 991100000048;
+    SELECT -SUM(item.quantity)::bigint INTO expected_sales_delta
+    FROM orders
+    JOIN order_items item ON item.order_id = orders.order_id
+    WHERE orders.order_code BETWEEN 991100000001 AND 991100000048;
+    SELECT SUM(movement.quantity_delta)::bigint INTO actual_sales_delta
+    FROM inventory_movements movement
+    JOIN orders ON orders.order_id = movement.reference_id
+    WHERE movement.movement_type = 'SALE_RESERVATION'
+      AND movement.reference_type = 'SEED_ORDER'
+      AND movement.item_type = 'PRODUCT'
+      AND movement.location = 'SELLABLE'
+      AND orders.order_code BETWEEN 991100000001 AND 991100000048;
+
+    SELECT COUNT(*) INTO expected_receipt_lines
+    FROM stock_receipt_items item
+    JOIN stock_receipts receipt ON receipt.id = item.receipt_id
+    WHERE receipt.receipt_code LIKE 'PNH-DEMO-2026-Q%-WH__';
+    SELECT COUNT(*) INTO actual_receipt_movements
+    FROM inventory_movements movement
+    JOIN stock_receipts receipt ON receipt.id = movement.reference_id
+    WHERE movement.movement_type = 'PRODUCT_RECEIPT'
+      AND movement.reference_type = 'STOCK_RECEIPT'
+      AND movement.item_type = 'PRODUCT'
+      AND movement.location = 'SELLABLE'
+      AND receipt.receipt_code LIKE 'PNH-DEMO-2026-Q%-WH__';
+    SELECT SUM(item.quantity)::bigint INTO expected_receipt_delta
+    FROM stock_receipt_items item
+    JOIN stock_receipts receipt ON receipt.id = item.receipt_id
+    WHERE receipt.receipt_code LIKE 'PNH-DEMO-2026-Q%-WH__';
+    SELECT SUM(movement.quantity_delta)::bigint INTO actual_receipt_delta
+    FROM inventory_movements movement
+    JOIN stock_receipts receipt ON receipt.id = movement.reference_id
+    WHERE movement.movement_type = 'PRODUCT_RECEIPT'
+      AND movement.reference_type = 'STOCK_RECEIPT'
+      AND movement.item_type = 'PRODUCT'
+      AND movement.location = 'SELLABLE'
+      AND receipt.receipt_code LIKE 'PNH-DEMO-2026-Q%-WH__';
+
+    IF expected_sales <> actual_sales OR expected_sales_delta <> actual_sales_delta THEN
+        RAISE EXCEPTION 'Seed sales and inventory movements do not reconcile.';
+    END IF;
+    IF expected_receipt_lines <> actual_receipt_movements
+       OR expected_receipt_delta <> actual_receipt_delta THEN
+        RAISE EXCEPTION 'Seed receipts and inventory movements do not reconcile.';
+    END IF;
+END $$;
+
+SELECT COUNT(*) AS seeded_paid_orders
+FROM orders
+WHERE order_code BETWEEN 991100000001 AND 991100000048;
+
+SELECT COUNT(DISTINCT receipt_code) AS seeded_posted_receipts
+FROM stock_receipts
+WHERE receipt_code LIKE 'PNH-DEMO-2026-Q%-WH__';
+
+COMMIT;

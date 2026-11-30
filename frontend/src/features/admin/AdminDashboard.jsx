@@ -6,14 +6,12 @@ import { adminApi } from '../../api/api';
 import './styles/admin-dashboard.css';
 
 const CURRENT_YEAR = new Date().getFullYear();
-const PERIOD_TYPES = [
-  ['year', 'Năm'],
-  ['quarter', 'Quý'],
-  ['month', 'Tháng'],
+const REPORT_TABS = [
+  ['finance', 'Tài chính'],
+  ['products', 'Sản phẩm'],
+  ['customers', 'Khách hàng'],
+  ['employees', 'Nhân viên'],
 ];
-const QUARTERS = [1, 2, 3, 4];
-const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
-
 function formatMoney(value) {
   const amount = Number(value) || 0;
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(amount);
@@ -85,6 +83,28 @@ function ReportTable({ label, columns, rows, renderRow }) {
   );
 }
 
+function PaginatedReportTable({ label, columns, rows, renderRow, entityLabel }) {
+  const [page, setPage] = useState(0);
+  const pageSize = 4;
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const currentPage = Math.min(page, pageCount - 1);
+  const visibleRows = rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+
+  useEffect(() => setPage(0), [rows]);
+
+  return <>
+    <ReportTable label={label} columns={columns} rows={visibleRows} renderRow={renderRow} />
+    {rows.length > pageSize && <nav className="admin-pagination" aria-label={`Phân trang ${entityLabel}`}>
+      <span aria-live="polite">Hiển thị {currentPage * pageSize + 1}–{Math.min((currentPage + 1) * pageSize, rows.length)} trong {rows.length} {entityLabel}</span>
+      <div>
+        <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Trước</button>
+        <span aria-live="polite">Trang {currentPage + 1} / {pageCount}</span>
+        <button type="button" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>Sau</button>
+      </div>
+    </nav>}
+  </>;
+}
+
 function CustomerTable({ rows }) {
   return <ReportTable
     label="Khách hàng chi tiêu nhiều"
@@ -103,59 +123,54 @@ function QuarterCell({ amount, count, countLabel }) {
   return <span className="admin-quarterly-cell"><strong>{formatMoney(amount)}</strong><small>{count} {countLabel}</small></span>;
 }
 
-function QuarterlyProductTable({ rows }) {
-  const [page, setPage] = useState(0);
-  const grouped = new Map();
-  for (const item of rows) {
-    const key = String(item.productId);
-    if (!grouped.has(key)) {
-      grouped.set(key, {
-        productId: item.productId,
-        productName: item.productName,
-        categoryName: item.categoryName,
-        quarters: Array.from({ length: 4 }, () => ({ quantitySold: 0, totalRevenue: 0 })),
-      });
-    }
-    const quarter = Number(item.quarter);
-    if (quarter >= 1 && quarter <= 4) {
-      grouped.get(key).quarters[quarter - 1] = {
-        quantitySold: Number(item.quantitySold) || 0,
-        totalRevenue: Number(item.totalRevenue) || 0,
-      };
-    }
-  }
-  const reportRows = [...grouped.values()].map((row) => ({
-    ...row,
-    quantitySold: row.quarters.reduce((total, quarter) => total + quarter.quantitySold, 0),
-    totalRevenue: row.quarters.reduce((total, quarter) => total + quarter.totalRevenue, 0),
-  })).sort((left, right) => right.totalRevenue - left.totalRevenue || left.productName.localeCompare(right.productName, 'vi'));
-  const pageSize = 4;
-  const pageCount = Math.max(1, Math.ceil(reportRows.length / pageSize));
-  const currentPage = Math.min(page, pageCount - 1);
-  const visibleRows = reportRows.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+function AnnualProductSalesTable({ report }) {
+  const years = report?.years || [];
+  const rows = report?.annualProducts || [];
+  return <PaginatedReportTable
+    label="Doanh thu và số lượng bán theo sản phẩm và năm"
+    columns={['SẢN PHẨM', ...years.map(String), 'TỔNG CỘNG']}
+    rows={rows}
+    entityLabel="sản phẩm"
+    renderRow={(row) => <tr key={row.productId}>
+      <td className="admin-quarterly-entity"><strong>{row.productName}</strong></td>
+      {years.map((year, index) => <td key={year}><QuarterCell amount={row.yearlyRevenue?.[index]} count={row.yearlyQuantities?.[index] || 0} countLabel="sp" /></td>)}
+      <td><QuarterCell amount={row.totalRevenue} count={row.totalQuantity} countLabel="sp" /></td>
+    </tr>}
+  />;
+}
 
-  useEffect(() => setPage(0), [rows]);
+function FinanceQuarterlyTable({ report }) {
+  const quarters = Array.from({ length: 4 }, () => ({ income: 0, expense: 0 }));
+  (report?.trend || []).forEach((month, index) => {
+    const quarter = Math.floor(index / 3);
+    if (quarter >= 0 && quarter < 4) {
+      quarters[quarter].income += Number(month.income) || 0;
+      quarters[quarter].expense += Number(month.expense) || 0;
+    }
+  });
+  const total = (key) => quarters.reduce((sum, quarter) => sum + quarter[key], 0);
+  const rows = [
+    { label: 'Tổng thu', key: 'income' },
+    { label: 'Tổng chi', key: 'expense' },
+    { label: 'Lợi nhuận', key: 'profit' },
+  ];
 
-  return <>
-    <ReportTable
-      label="Doanh thu và số lượng sản phẩm theo quý"
-      columns={['Sản phẩm', 'Q1', 'Q2', 'Q3', 'Q4', 'Tổng năm']}
-      rows={visibleRows}
-      renderRow={(row) => <tr key={row.productId}>
-        <td className="admin-quarterly-entity"><strong>{row.productName || 'Sản phẩm'}</strong><small>{row.categoryName || '—'}</small></td>
-        {row.quarters.map((quarter, index) => <td key={index}><QuarterCell amount={quarter.totalRevenue} count={quarter.quantitySold} countLabel="sp" /></td>)}
-        <td><QuarterCell amount={row.totalRevenue} count={row.quantitySold} countLabel="sp" /></td>
-      </tr>}
-    />
-    {reportRows.length > pageSize && <nav className="admin-pagination" aria-label="Phân trang sản phẩm theo quý">
-      <span aria-live="polite">Hiển thị {currentPage * pageSize + 1}–{Math.min((currentPage + 1) * pageSize, reportRows.length)} trong {reportRows.length} sản phẩm</span>
-      <div>
-        <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Trước</button>
-        <span aria-live="polite">Trang {currentPage + 1} / {pageCount}</span>
-        <button type="button" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>Sau</button>
-      </div>
-    </nav>}
-  </>;
+  return <ReportTable
+    label={`Thu chi theo quý năm ${report?.year ?? CURRENT_YEAR}`}
+    columns={['CHỈ TIÊU', `NĂM ${report?.year ?? CURRENT_YEAR}`, 'Q1', 'Q2', 'Q3', 'Q4', 'TỔNG CỘNG']}
+    rows={rows}
+    renderRow={(row) => {
+      const values = quarters.map((quarter) => row.key === 'profit' ? quarter.income - quarter.expense : quarter[row.key]);
+      const totalValue = total(row.key === 'profit' ? 'income' : row.key) - (row.key === 'profit' ? total('expense') : 0);
+      const isProfit = row.key === 'profit';
+      return <tr key={row.key} className={isProfit ? (totalValue >= 0 ? 'admin-finance-profit-positive' : 'admin-finance-profit-negative') : ''}>
+        <td><strong>{row.label}</strong></td>
+        <td>{formatMoney(totalValue)}</td>
+        {values.map((amount, index) => <td key={index}>{formatMoney(amount)}</td>)}
+        <td><strong>{formatMoney(totalValue)}</strong></td>
+      </tr>;
+    }}
+  />;
 }
 
 function QuarterlyEmployeeTable({ rows }) {
@@ -184,10 +199,11 @@ function QuarterlyEmployeeTable({ rows }) {
     totalReceiptCost: row.quarters.reduce((total, quarter) => total + quarter.totalReceiptCost, 0),
   })).sort((left, right) => right.totalReceiptCost - left.totalReceiptCost || left.fullName.localeCompare(right.fullName, 'vi'));
 
-  return <ReportTable
+  return <PaginatedReportTable
     label="Phiếu nhập kho theo nhân viên và quý"
-    columns={['Nhân viên', 'Q1', 'Q2', 'Q3', 'Q4', 'Tổng năm']}
+    columns={['NHÂN VIÊN', 'Q1', 'Q2', 'Q3', 'Q4', 'TỔNG CHI']}
     rows={reportRows}
+    entityLabel="nhân viên"
     renderRow={(row, index) => <tr key={row.employeeId ?? `unknown-${index}`}>
       <td className="admin-quarterly-entity"><strong>{row.fullName || 'Hệ thống / Không xác định'}</strong><small>{row.email || 'Không có email'}</small></td>
       {row.quarters.map((quarter, quarterIndex) => <td key={quarterIndex}><QuarterCell amount={quarter.totalReceiptCost} count={quarter.receiptCount} countLabel="phiếu" /></td>)}
@@ -196,8 +212,8 @@ function QuarterlyEmployeeTable({ rows }) {
   />;
 }
 
-function QuarterlyTableState({ loading, error, onRetry }) {
-  if (loading) return <div className="admin-stat-message admin-quarterly-state" role="status"><RefreshCw size={15} className="admin-stat-spin" />Đang tổng hợp số liệu Q1–Q4...</div>;
+function ReportTableState({ loading, error, onRetry, loadingMessage }) {
+  if (loading) return <div className="admin-stat-message admin-quarterly-state" role="status"><RefreshCw size={15} className="admin-stat-spin" />{loadingMessage}</div>;
   if (error) return <div className="admin-stat-error admin-quarterly-state" role="alert"><AlertTriangle size={16} /><span>{error}</span><button type="button" className="hallmark-link-btn" onClick={onRetry}>Thử lại</button></div>;
   return null;
 }
@@ -220,16 +236,16 @@ function QuickLinks({ go, managerUrl }) {
 
 export default function AdminDashboard({ session, go, managerUrl }) {
   const [activeTab, setActiveTab] = useState('roles');
-  const [year, setYear] = useState(CURRENT_YEAR);
-  const [periodType, setPeriodType] = useState('year');
-  const [quarter, setQuarter] = useState(Math.floor(new Date().getMonth() / 3) + 1);
-  const [month, setMonth] = useState(new Date().getMonth() + 1);
+  const [activeReportTab, setActiveReportTab] = useState('finance');
   const [data, setData] = useState(null);
   const [quarterlyData, setQuarterlyData] = useState(null);
+  const [annualProductData, setAnnualProductData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [quarterlyLoading, setQuarterlyLoading] = useState(true);
+  const [annualProductLoading, setAnnualProductLoading] = useState(true);
   const [error, setError] = useState('');
   const [quarterlyError, setQuarterlyError] = useState('');
+  const [annualProductError, setAnnualProductError] = useState('');
   const [retry, setLocalRetry] = useState(0);
 
   const roleChartData = useMemo(() => ({
@@ -299,14 +315,9 @@ export default function AdminDashboard({ session, go, managerUrl }) {
     };
   }, [activeTab, roleChartData, paymentChartData, orderChartData]);
 
-  const reportPath = useMemo(() => {
-    const params = new URLSearchParams({ year: String(year) });
-    if (periodType === 'quarter') params.set('quarter', String(quarter));
-    if (periodType === 'month') params.set('month', String(month));
-    return `/api/admin/reports?${params.toString()}`;
-  }, [year, periodType, quarter, month]);
+  const reportPath = useMemo(() => `/api/admin/reports?year=${CURRENT_YEAR}`, []);
 
-  const quarterlyPath = useMemo(() => `/api/admin/reports/quarterly?year=${year}`, [year]);
+  const quarterlyPath = useMemo(() => `/api/admin/reports/quarterly?year=${CURRENT_YEAR}`, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -336,15 +347,41 @@ export default function AdminDashboard({ session, go, managerUrl }) {
     return () => { current = false; controller.abort(); };
   }, [quarterlyPath, retry]);
 
-  const years = useMemo(() => {
-    const available = data?.availableYears || [];
-    return [...new Set([CURRENT_YEAR, year, ...available])]
-      .sort((left, right) => left === CURRENT_YEAR ? -1 : right === CURRENT_YEAR ? 1 : right - left);
-  }, [data?.availableYears, year]);
+  useEffect(() => {
+    const controller = new AbortController();
+    let current = true;
+    setAnnualProductLoading(true);
+    setAnnualProductError('');
+    adminApi('/api/admin/reports/products-yearly', { signal: controller.signal })
+      .then((report) => { if (current) setAnnualProductData(report); })
+      .catch((failure) => {
+        if (current && !controller.signal.aborted) {
+          setAnnualProductError(failure.message || 'Không tải được báo cáo sản phẩm theo năm.');
+        }
+      })
+      .finally(() => { if (current) setAnnualProductLoading(false); });
+    return () => { current = false; controller.abort(); };
+  }, [retry]);
+
   const trend = data?.trend || [];
   const maxTrend = Math.max(1, ...trend.flatMap((bucket) => [Number(bucket.income) || 0, Number(bucket.expense) || 0]));
-  const periodLabel = periodType === 'quarter' ? `Quý ${quarter} · ${year}`
-    : periodType === 'month' ? `Tháng ${month} · ${year}` : `Năm ${year}`;
+  const periodLabel = `Năm ${CURRENT_YEAR}`;
+  const handleReportTabSelection = (tab) => {
+    setActiveReportTab(tab);
+  };
+  const handleReportTabKeyDown = (event, currentTab) => {
+    const currentIndex = REPORT_TABS.findIndex(([id]) => id === currentTab);
+    let nextIndex = currentIndex;
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % REPORT_TABS.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + REPORT_TABS.length) % REPORT_TABS.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = REPORT_TABS.length - 1;
+    else return;
+    event.preventDefault();
+    const nextTab = REPORT_TABS[nextIndex][0];
+    handleReportTabSelection(nextTab);
+    document.getElementById(`admin-stat-report-tab-${nextTab}`)?.focus();
+  };
 
   return (
     <div className="hallmark-dashboard admin-stat-dashboard">
@@ -357,24 +394,6 @@ export default function AdminDashboard({ session, go, managerUrl }) {
         <button type="button" className="hallmark-link-btn admin-stat-refresh" onClick={() => setLocalRetry((value) => value + 1)}>
           <RefreshCw size={14} /> Làm mới
         </button>
-      </section>
-
-      <section className="admin-stat-panel admin-stat-toolbar" aria-label="Bộ lọc kỳ báo cáo">
-        <div><span className="admin-stat-eyebrow">KỲ BÁO CÁO</span><p>Số liệu được tính theo múi giờ Việt Nam.</p></div>
-        <div className="admin-stat-filters">
-          <label>Năm<select aria-label="Năm báo cáo" value={year} onChange={(event) => setYear(Number(event.target.value))}>
-            {years.map((value) => <option key={value} value={value}>{value}{value === CURRENT_YEAR ? ' · Hiện hành' : ''}</option>)}
-          </select></label>
-          <label>Khoảng thời gian<select aria-label="Loại kỳ báo cáo" value={periodType} onChange={(event) => setPeriodType(event.target.value)}>
-            {PERIOD_TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select></label>
-          {periodType === 'quarter' ? <label>Quý<select aria-label="Quý báo cáo" value={quarter} onChange={(event) => setQuarter(Number(event.target.value))}>
-            {QUARTERS.map((value) => <option key={value} value={value}>Quý {value}</option>)}
-          </select></label> : null}
-          {periodType === 'month' ? <label>Tháng<select aria-label="Tháng báo cáo" value={month} onChange={(event) => setMonth(Number(event.target.value))}>
-            {MONTHS.map((value) => <option key={value} value={value}>Tháng {value}</option>)}
-          </select></label> : null}
-        </div>
       </section>
 
       <div className="hallmark-split-grid admin-stat-overview-grid">
@@ -400,45 +419,78 @@ export default function AdminDashboard({ session, go, managerUrl }) {
         <QuickLinks go={go} managerUrl={managerUrl} />
       </div>
 
-      {loading ? <div className="admin-stat-panel admin-stat-message" role="status"><RefreshCw size={17} className="admin-stat-spin" />Đang tải thống kê {periodLabel.toLowerCase()}...</div> : null}
-      {!loading && error ? <div className="admin-stat-panel admin-stat-error" role="alert"><AlertTriangle size={19} /><div><strong>Không tải được thống kê</strong><p>{error}</p></div><button type="button" className="hallmark-link-btn" onClick={() => setLocalRetry((value) => value + 1)}>Thử lại</button></div> : null}
-
-      {!loading && !error && data ? <>
-        <section className="admin-stat-panel" aria-labelledby="admin-stat-income-heading">
-          <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">01 · TÀI CHÍNH</span><h2 id="admin-stat-income-heading">Tổng thu chi</h2><p>{periodLabel} · Thu theo ngày ghi nhận thanh toán, chi theo ngày lập phiếu nhập kho.</p></div></div>
-          <div className="admin-stat-summary">
-            <article className="admin-stat-metric income"><div><span>Tổng thu</span><ArrowUpRight size={17} /></div><strong>{formatMoney(data.summary?.totalIncome)}</strong><small>{data.summary?.paidOrdersCount || 0} đơn đã thu tiền</small></article>
-            <article className="admin-stat-metric expense"><div><span>Tổng chi nhập kho</span><ArrowDownRight size={17} /></div><strong>{formatMoney(data.summary?.totalExpense)}</strong><small>{data.summary?.stockReceiptsCount || 0} phiếu nhập kho</small></article>
-            <article className="admin-stat-metric balance"><div><span>Chênh lệch</span><Activity size={17} /></div><strong>{formatMoney(data.summary?.netBalance)}</strong><small>Tổng thu trừ chi nhập kho</small></article>
+      <section className="admin-stat-panel admin-stat-report-controls" aria-label="Loại báo cáo">
+        <div className="admin-stat-report-tabs-wrap">
+          <span className="admin-stat-eyebrow">CHI TIẾT THEO LOẠI</span>
+          <div className="admin-stat-report-tabs" role="tablist" aria-label="Chọn loại thống kê">
+            {REPORT_TABS.map(([id, label]) => <button
+              key={id}
+              id={`admin-stat-report-tab-${id}`}
+              className="admin-stat-report-tab"
+              type="button"
+              role="tab"
+              aria-controls="admin-stat-report-panel"
+              aria-selected={activeReportTab === id}
+              tabIndex={activeReportTab === id ? 0 : -1}
+              onClick={() => handleReportTabSelection(id)}
+              onKeyDown={(event) => handleReportTabKeyDown(event, id)}
+            >{label}</button>)}
           </div>
-          <div className="admin-stat-trend-heading"><div><BarChart3 size={17} /><strong>Xu hướng thu chi</strong><span>{periodType === 'month' ? 'Theo ngày' : 'Theo tháng'}</span></div><div className="admin-stat-legend"><span><i className="income" />Thu</span><span><i className="expense" />Chi</span></div></div>
-          <div className="admin-stat-chart-scroll">
-            <div className={`admin-stat-chart${periodType === 'month' ? ' is-month' : ''}`} style={{ '--report-bucket-count': trend.length }} role="img" aria-label={`Xu hướng thu chi ${periodLabel}`}>
-              {trend.map((bucket, index) => <div className="admin-stat-bucket" key={`${bucket.label}-${index}`} aria-label={`${bucket.label}: thu ${formatMoney(bucket.income)}, chi ${formatMoney(bucket.expense)}`}>
-                <div className="admin-stat-bars"><i className="income" style={{ height: `${Math.max(0, (Number(bucket.income) || 0) / maxTrend * 100)}%` }} /><i className="expense" style={{ height: `${Math.max(0, (Number(bucket.expense) || 0) / maxTrend * 100)}%` }} /></div>
-                <span>{bucket.label}</span>
-              </div>)}
+        </div>
+      </section>
+
+      <div
+        id="admin-stat-report-panel"
+        className="admin-stat-report-panel"
+        role="tabpanel"
+        aria-labelledby={`admin-stat-report-tab-${activeReportTab}`}
+        tabIndex={0}
+      >
+        {activeReportTab === 'finance' && <>
+          {loading ? <div className="admin-stat-panel admin-stat-message" role="status"><RefreshCw size={17} className="admin-stat-spin" />Đang tải thống kê {periodLabel.toLowerCase()}...</div> : null}
+          {!loading && error ? <div className="admin-stat-panel admin-stat-error" role="alert"><AlertTriangle size={19} /><div><strong>Không tải được thống kê</strong><p>{error}</p></div><button type="button" className="hallmark-link-btn" onClick={() => setLocalRetry((value) => value + 1)}>Thử lại</button></div> : null}
+          {!loading && !error && data && <section className="admin-stat-panel" aria-labelledby="admin-stat-income-heading">
+            <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">01 · TÀI CHÍNH</span><h2 id="admin-stat-income-heading">Tổng thu chi</h2><p>{periodLabel} · Thu theo ngày ghi nhận thanh toán, chi theo ngày lập phiếu nhập kho.</p></div></div>
+            <div className="admin-stat-summary">
+              <article className="admin-stat-metric income"><div><span>Tổng thu</span><ArrowUpRight size={17} /></div><strong>{formatMoney(data.summary?.totalIncome)}</strong><small>{data.summary?.paidOrdersCount || 0} đơn đã thu tiền</small></article>
+              <article className="admin-stat-metric expense"><div><span>Tổng chi nhập kho</span><ArrowDownRight size={17} /></div><strong>{formatMoney(data.summary?.totalExpense)}</strong><small>{data.summary?.stockReceiptsCount || 0} phiếu nhập kho</small></article>
+              <article className="admin-stat-metric balance"><div><span>Chênh lệch</span><Activity size={17} /></div><strong>{formatMoney(data.summary?.netBalance)}</strong><small>Tổng thu trừ chi nhập kho</small></article>
             </div>
-          </div>
-        </section>
+            <div className="admin-stat-trend-heading"><div><BarChart3 size={17} /><strong>Xu hướng thu chi</strong><span>Theo tháng</span></div><div className="admin-stat-legend"><span><i className="income" />Thu</span><span><i className="expense" />Chi</span></div></div>
+            <div className="admin-stat-chart-scroll">
+              <div className="admin-stat-chart" style={{ '--report-bucket-count': trend.length }} role="img" aria-label={`Xu hướng thu chi ${periodLabel}`}>
+                {trend.map((bucket, index) => <div className="admin-stat-bucket" key={`${bucket.label}-${index}`} aria-label={`${bucket.label}: thu ${formatMoney(bucket.income)}, chi ${formatMoney(bucket.expense)}`}>
+                  <div className="admin-stat-bars"><i className="income" style={{ height: `${Math.max(0, (Number(bucket.income) || 0) / maxTrend * 100)}%` }} /><i className="expense" style={{ height: `${Math.max(0, (Number(bucket.expense) || 0) / maxTrend * 100)}%` }} /></div>
+                  <span>{bucket.label}</span>
+                </div>)}
+              </div>
+            </div>
+            <div className="admin-stat-trend-heading"><div><BarChart3 size={17} /><strong>Thu chi theo quý</strong><span>Năm {data.year}</span></div></div>
+            <FinanceQuarterlyTable report={data} />
+          </section>}
+        </>}
 
-        <section className="admin-stat-panel" aria-labelledby="admin-stat-products-heading">
-          <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">02 · SẢN PHẨM</span><h2 id="admin-stat-products-heading">Sản phẩm theo quý</h2><p>Số lượng bán và doanh thu từng quý trong năm {year}; tổng năm bằng tổng Q1–Q4.</p></div><Package size={20} /></div>
-          <QuarterlyTableState loading={quarterlyLoading} error={quarterlyError} onRetry={() => setLocalRetry((value) => value + 1)} />
-          {!quarterlyLoading && !quarterlyError ? <QuarterlyProductTable rows={quarterlyData?.products || []} /> : null}
-        </section>
+        {activeReportTab === 'products' && <section className="admin-stat-panel" aria-labelledby="admin-stat-products-heading">
+          <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">02 · SẢN PHẨM</span><h2 id="admin-stat-products-heading">Doanh thu sản phẩm theo năm</h2><p>Doanh thu và số lượng bán trong 4 năm gần nhất; tổng cộng là tổng của cả 4 năm.</p></div><Package size={20} /></div>
+          <ReportTableState loading={annualProductLoading} error={annualProductError} loadingMessage="Đang tổng hợp doanh thu và số lượng sản phẩm..." onRetry={() => setLocalRetry((value) => value + 1)} />
+          {!annualProductLoading && !annualProductError ? <AnnualProductSalesTable report={annualProductData} /> : null}
+        </section>}
 
-        <section className="admin-stat-panel" aria-labelledby="admin-stat-customers-heading">
-          <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">03 · KHÁCH HÀNG</span><h2 id="admin-stat-customers-heading">Khách hàng mua nhiều</h2><p>Xếp hạng theo tổng giá trị đơn hàng hợp lệ trong {periodLabel.toLowerCase()}.</p></div><Users size={20} /></div>
-          <CustomerTable rows={data.topCustomers || []} />
-        </section>
+        {activeReportTab === 'customers' && <>
+          {loading ? <div className="admin-stat-panel admin-stat-message" role="status"><RefreshCw size={17} className="admin-stat-spin" />Đang tải danh sách khách hàng...</div> : null}
+          {!loading && error ? <div className="admin-stat-panel admin-stat-error" role="alert"><AlertTriangle size={19} /><div><strong>Không tải được thống kê khách hàng</strong><p>{error}</p></div><button type="button" className="hallmark-link-btn" onClick={() => setLocalRetry((value) => value + 1)}>Thử lại</button></div> : null}
+          {!loading && !error && data && <section className="admin-stat-panel" aria-labelledby="admin-stat-customers-heading">
+            <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">03 · KHÁCH HÀNG</span><h2 id="admin-stat-customers-heading">Khách hàng mua nhiều</h2><p>Xếp hạng theo tổng giá trị đơn hàng hợp lệ trong {periodLabel.toLowerCase()}.</p></div><Users size={20} /></div>
+            <CustomerTable rows={data.topCustomers || []} />
+          </section>}
+        </>}
 
-        <section className="admin-stat-panel" aria-labelledby="admin-stat-employees-heading">
-          <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">04 · NHÂN VIÊN</span><h2 id="admin-stat-employees-heading">Hoạt động nhập kho theo quý</h2><p>Số phiếu và tổng chi phí nhập kho từng quý trong năm {year}.</p></div><Users size={20} /></div>
-          <QuarterlyTableState loading={quarterlyLoading} error={quarterlyError} onRetry={() => setLocalRetry((value) => value + 1)} />
+        {activeReportTab === 'employees' && <section className="admin-stat-panel" aria-labelledby="admin-stat-employees-heading">
+          <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">04 · NHÂN VIÊN</span><h2 id="admin-stat-employees-heading">Chi phí nhập kho theo quý</h2><p>Chi phí phiếu nhập kho do từng nhân viên ghi nhận trong năm {CURRENT_YEAR}; tổng chi bằng tổng Q1–Q4.</p></div><Users size={20} /></div>
+          <ReportTableState loading={quarterlyLoading} error={quarterlyError} loadingMessage="Đang tổng hợp chi phí nhập kho Q1–Q4..." onRetry={() => setLocalRetry((value) => value + 1)} />
           {!quarterlyLoading && !quarterlyError ? <QuarterlyEmployeeTable rows={quarterlyData?.employeeActivities || []} /> : null}
-        </section>
-      </> : null}
+        </section>}
+      </div>
 
       <AdminOrganizationOverview go={go} />
       <AdminSecurityOverview />
