@@ -3,6 +3,7 @@ package com.cnpm.clothingstore.controller;
 import com.cnpm.clothingstore.service.ManagerReportsService;
 import com.cnpm.clothingstore.service.ProductsYearlyReportService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,6 +29,11 @@ public class AdminReportsController {
     @GetMapping("/quarterly")
     public ManagerReportsService.AdminQuarterlyReport quarterly(@RequestParam(required = false) Integer year) {
         return reports.adminQuarterlyReport(year);
+    }
+
+    @GetMapping("/products/{productId}/quarterly-matrix")
+    public ManagerReportsService.ProductQuarterlyMatrix productQuarterlyMatrix(@PathVariable long productId) {
+        return reports.productQuarterlyMatrix(productId);
     }
 
     @GetMapping("/products-yearly")

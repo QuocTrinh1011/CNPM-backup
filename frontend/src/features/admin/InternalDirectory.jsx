@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useInternalDirectory } from './internal-directory/useInternalDirectory';
 import { DirectoryHeader } from './internal-directory/DirectoryHeader';
 import { DirectoryAccountTabs } from './internal-directory/DirectoryAccountTabs';
 import { DirectoryFilters } from './internal-directory/DirectoryFilters';
 import { DirectoryForm } from './internal-directory/DirectoryForm';
 import { DirectoryTable } from './internal-directory/DirectoryTable';
+import { ProductStatsPanel } from './internal-directory/ProductStatsPanel';
 
 export default function InternalDirectory({ kind, manager = false }) {
   const directory = useInternalDirectory({ kind, manager });
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  useEffect(() => setSelectedProduct(null), [kind]);
   const {
     filters, change, page, setPage, accountGroup, setAccountGroup,
     data, error, setReload, busy, form, setForm, promotingEmployee,
@@ -57,21 +60,35 @@ export default function InternalDirectory({ kind, manager = false }) {
         customerAccount={customerAccount}
         error={error}
       />
-      <DirectoryTable
-        data={data}
-        error={error}
-        kind={kind}
-        canEditCurrentGroup={canEditCurrentGroup}
-        page={page}
-        setPage={setPage}
-        busy={busy}
-        customerAccount={customerAccount}
-        setPromotingEmployee={setPromotingEmployee}
-        setForm={setForm}
-        toggleCustomerLock={toggleCustomerLock}
-        remove={remove}
-        suppliers={supplierOptions}
-      />
+      <div className={`internal-split-layout${kind === 'products' && selectedProduct ? ' has-detail' : ''}`}>
+        <div className="internal-split-list">
+          <DirectoryTable
+            data={data}
+            error={error}
+            kind={kind}
+            canEditCurrentGroup={canEditCurrentGroup}
+            page={page}
+            setPage={setPage}
+            busy={busy}
+            customerAccount={customerAccount}
+            setPromotingEmployee={setPromotingEmployee}
+            setForm={setForm}
+            toggleCustomerLock={toggleCustomerLock}
+            remove={remove}
+            suppliers={supplierOptions}
+            selectedProductId={selectedProduct?.id ?? null}
+            onViewProduct={kind === 'products' ? setSelectedProduct : undefined}
+          />
+        </div>
+        {kind === 'products' && selectedProduct && (
+          <ProductStatsPanel
+            product={selectedProduct}
+            suppliers={supplierOptions}
+            manager={manager}
+            onClose={() => setSelectedProduct(null)}
+          />
+        )}
+      </div>
     </section>
   );
 }

@@ -451,3 +451,265 @@
   .admin-shell.internal-portal .internal-login { padding: 32px 23px; }
   .admin-shell.internal-portal .internal-login h1 { font-size: 36px; }
 }
+
+.admin-shell.internal-portal .internal-split-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.admin-shell.internal-portal .internal-split-layout.has-detail {
+  grid-template-columns: minmax(0, 1.3fr) minmax(360px, 0.95fr);
+}
+
+.admin-shell.internal-portal .internal-split-list {
+  min-width: 0;
+}
+
+.admin-shell.internal-portal .admin-table tr.is-selected {
+  background: color-mix(in srgb, var(--admin-primary) 7%, var(--admin-card));
+}
+
+.admin-shell.internal-portal .internal-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-card);
+  color: var(--admin-text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.admin-shell.internal-portal .internal-view-btn:hover {
+  border-color: var(--admin-primary);
+  color: var(--admin-primary);
+}
+
+.admin-shell.internal-portal .internal-product-detail {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--admin-border);
+  border-radius: 14px;
+  background: var(--admin-card);
+  box-shadow: var(--admin-shadow);
+  position: sticky;
+  top: 20px;
+}
+
+.admin-shell.internal-portal .internal-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-shell.internal-portal .internal-detail-code {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--admin-primary);
+}
+
+.admin-shell.internal-portal .internal-detail-head h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.admin-shell.internal-portal .internal-detail-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-card);
+  color: var(--admin-text);
+  cursor: pointer;
+}
+
+.admin-shell.internal-portal .internal-detail-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-shell.internal-portal .internal-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-shell.internal-portal .internal-status-pill.is-active {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+}
+
+.admin-shell.internal-portal .internal-status-pill.is-inactive {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+}
+
+.admin-shell.internal-portal .internal-detail-category {
+  padding: 3px 10px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--admin-muted);
+}
+
+.admin-shell.internal-portal .internal-detail-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-shell.internal-portal .internal-detail-cards > div {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  background: var(--admin-input);
+}
+
+.admin-shell.internal-portal .internal-detail-cards > div.is-full {
+  grid-column: 1 / -1;
+}
+
+.admin-shell.internal-portal .internal-detail-cards span {
+  font-size: 12px;
+  color: var(--admin-muted);
+}
+
+.admin-shell.internal-portal .internal-detail-cards b {
+  font-size: 14px;
+  color: var(--admin-text);
+}
+
+.admin-shell.internal-portal .internal-detail-stats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-shell.internal-portal .internal-detail-stats-head h4 {
+  margin: 0;
+  font-size: 14.5px;
+}
+
+.admin-shell.internal-portal .internal-metric-toggle {
+  display: inline-flex;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.admin-shell.internal-portal .internal-metric-toggle button {
+  padding: 5px 10px;
+  border: 0;
+  background: var(--admin-card);
+  color: var(--admin-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-shell.internal-portal .internal-metric-toggle button.is-active {
+  background: var(--admin-primary-soft);
+  color: var(--admin-primary);
+}
+
+.admin-shell.internal-portal .internal-detail-state {
+  margin: 0;
+  padding: 18px;
+  text-align: center;
+  color: var(--admin-muted);
+  font-size: 13.5px;
+}
+
+.admin-shell.internal-portal .internal-detail-state.is-error {
+  color: var(--internal-danger);
+}
+
+.admin-shell.internal-portal .internal-stats-matrix-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+}
+
+.admin-shell.internal-portal .internal-stats-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.admin-shell.internal-portal .internal-stats-matrix th,
+.admin-shell.internal-portal .internal-stats-matrix td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--admin-border);
+  text-align: right;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-shell.internal-portal .internal-stats-matrix th {
+  background: var(--admin-input);
+  color: var(--admin-muted);
+  font-weight: 700;
+}
+
+.admin-shell.internal-portal .internal-stats-matrix th:first-child,
+.admin-shell.internal-portal .internal-stats-matrix td.is-row-head {
+  text-align: left;
+  font-weight: 700;
+  color: var(--admin-text);
+  background: var(--admin-input);
+}
+
+.admin-shell.internal-portal .internal-stats-matrix td b {
+  display: block;
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.admin-shell.internal-portal .internal-stats-matrix td small {
+  display: block;
+  color: var(--admin-muted);
+  font-size: 11px;
+}
+
+.admin-shell.internal-portal .internal-stats-matrix td.is-total-col,
+.admin-shell.internal-portal .internal-stats-matrix tfoot td {
+  background: color-mix(in srgb, var(--admin-primary) 6%, var(--admin-card));
+  font-weight: 700;
+}
+
+@media (max-width: 1150px) {
+  .admin-shell.internal-portal .internal-split-layout.has-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-shell.internal-portal .internal-product-detail {
+    position: static;
+  }
+}

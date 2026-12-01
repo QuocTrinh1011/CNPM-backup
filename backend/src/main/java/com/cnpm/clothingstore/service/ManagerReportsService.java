@@ -106,6 +106,26 @@ public class ManagerReportsService {
         return new AdminQuarterlyReport(window.year(), quarterlyProducts(args), quarterlyEmployeeActivities(args));
     }
 
+    public ProductQuarterlyMatrix productQuarterlyMatrix(long productId) {
+        String yearExpr = "CAST(EXTRACT(YEAR FROM (" + INCOME_AT + " AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
+        String quarterExpr = "CAST(EXTRACT(QUARTER FROM (" + INCOME_AT + " AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
+        String sql = "SELECT " + yearExpr + " AS report_year, " + quarterExpr + " AS report_quarter, "
+                + "COALESCE(SUM(i.quantity), 0) AS quantity_sold, "
+                + "COALESCE(SUM(i.quantity * i.unit_price), 0) AS total_revenue "
+                + "FROM orders o JOIN order_items i ON i.order_id = o.order_id "
+                + "WHERE " + CAPTURED_ORDER + " AND i.product_id = :productId "
+                + "GROUP BY report_year, report_quarter "
+                + "ORDER BY report_year ASC, report_quarter ASC";
+        List<ProductQuarterCell> cells = db.queryForList(sql, Map.of("productId", productId)).stream()
+                .map(row -> new ProductQuarterCell(
+                        Math.toIntExact(number(row.get("report_year"))),
+                        Math.toIntExact(number(row.get("report_quarter"))),
+                        number(row.get("quantity_sold")),
+                        decimal(row.get("total_revenue"))))
+                .toList();
+        return new ProductQuarterlyMatrix(productId, cells);
+    }
+
     private ReportContent reportContent(PeriodWindow window) {
         Map<String, Object> args = periodArgs(window);
         Summary summary = summary(args);
@@ -312,6 +332,10 @@ public class ManagerReportsService {
 
     public record AdminQuarterlyReport(int year, List<QuarterlyProductActivity> products,
                                        List<QuarterlyEmployeeActivity> employeeActivities) {}
+
+    public record ProductQuarterCell(int year, int quarter, long quantitySold, BigDecimal totalRevenue) {}
+
+    public record ProductQuarterlyMatrix(long productId, List<ProductQuarterCell> cells) {}
 
     public record ReportView(int year, Integer month, List<Integer> availableYears, Summary summary,
                              List<TrendBucket> trend, List<ProductVariant> topProducts,

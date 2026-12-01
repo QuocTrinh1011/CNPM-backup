@@ -560,6 +560,21 @@ WHERE orders.order_code = 990000000001
         AND existing.title = 'Đơn hàng đã giao'
   );
 
+-- Shared demo supplier used by product and raw-material receipts.
+-- Keep an existing supplier record unchanged when the seed is re-run.
+INSERT INTO suppliers(code, name, active)
+VALUES ('NCC-COTTON-TL', 'Nhà cung cấp cotton Thành Long (demo)', TRUE)
+ON CONFLICT DO NOTHING;
+
+-- Link the product used by the admin product-detail demo to the seeded supplier.
+-- Preserve any supplier already assigned by the user.
+UPDATE products product
+SET supplier_id = supplier.id
+FROM suppliers supplier
+WHERE product.name = 'Áo thun Relaxed Premium'
+  AND product.supplier_id IS NULL
+  AND supplier.code = 'NCC-COTTON-TL';
+
 -- Product receipt: update sellable stock once and record a ledger movement.
 INSERT INTO stock_receipts(receipt_code, supplier_id, supplier_code, supplier_name, received_at, status, total_cost, note, created_by)
 SELECT 'PNH-DEMO-001', supplier.id, supplier.code, supplier.name, now(), 'POSTED', 6600000,

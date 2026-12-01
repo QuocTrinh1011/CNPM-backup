@@ -1,9 +1,10 @@
 import React from 'react';
-import { CheckCircle2, Edit2, Lock, Trash2, XCircle } from 'lucide-react';
+import { CheckCircle2, Edit2, Eye, Lock, Trash2, XCircle } from 'lucide-react';
 import { ROLE_CONFIG, WORK_AREA_LABELS } from './internalDirectoryConfig';
 
-export function DirectoryTable({ data, error, kind, canEditCurrentGroup, page, setPage, busy, customerAccount, setPromotingEmployee, setForm, toggleCustomerLock, remove, suppliers = [] }) {
+export function DirectoryTable({ data, error, kind, canEditCurrentGroup, page, setPage, busy, customerAccount, setPromotingEmployee, setForm, toggleCustomerLock, remove, suppliers = [], selectedProductId = null, onViewProduct }) {
   const suppliersById = new Map(suppliers.map((supplier) => [String(supplier.id), supplier]));
+  const showActions = canEditCurrentGroup || kind === 'products';
   return (
     <>
       {!data && !error ? (
@@ -16,14 +17,14 @@ export function DirectoryTable({ data, error, kind, canEditCurrentGroup, page, s
             <table className="admin-table">
               <thead>
                 <tr>
-                  {['Mã', 'Tên', 'Thông tin', 'Trạng thái', ...(canEditCurrentGroup ? ['Thao tác'] : [])].map((x) => (
+                  {['Mã', 'Tên', 'Thông tin', 'Trạng thái', ...(showActions ? ['Thao tác'] : [])].map((x) => (
                     <th key={x}>{x}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {data.content.map((row) => (
-                  <tr key={row.id}>
+                  <tr key={row.id} className={kind === 'products' && selectedProductId === row.id ? 'is-selected' : undefined}>
                     <td>
                       <span style={{ fontFamily: 'monospace', fontWeight: '600', padding: '3px 8px', borderRadius: '6px', background: 'var(--admin-input)', color: 'var(--admin-primary)', border: '1px solid var(--admin-border)' }}>
                         {row.code || row.id}
@@ -83,8 +84,18 @@ export function DirectoryTable({ data, error, kind, canEditCurrentGroup, page, s
                         </span>
                       )}
                     </td>
-                    {canEditCurrentGroup && <td>
-                      {customerAccount ? (
+                    {showActions && <td>
+                      {kind === 'products' && onViewProduct && (
+                        <button
+                          type="button"
+                          className="internal-view-btn"
+                          onClick={() => onViewProduct(row)}
+                          title="Xem thống kê sản phẩm"
+                        >
+                          <Eye size={13} /> Xem sản phẩm
+                        </button>
+                      )}
+                      {canEditCurrentGroup && (customerAccount ? (
                         <>
                           <button
                             type="button"
@@ -130,7 +141,7 @@ export function DirectoryTable({ data, error, kind, canEditCurrentGroup, page, s
                           <Trash2 size={13} /> Xóa mềm
                         </button>
                       )}
-                      </>}
+                      </>)}
                     </td>}
                   </tr>
                 ))}
