@@ -64,7 +64,18 @@ public final class OrderCheckoutWorkflow {
         }
         BigDecimal discount = BigDecimal.ZERO;
         StoreVoucher applied = null;
-        if (request.voucherCode() != null && !request.voucherCode().isBlank()) { applied = vouchers.reserve(request.voucherCode(), subtotal, order); discount = order.getDiscountAmount(); }
+        if (request.voucherCode() != null && !request.voucherCode().isBlank()) {
+            applied = vouchers.reserve(request.voucherCode(), subtotal, order);
+            discount = order.getDiscountAmount();
+            OrderPromotionDetail detail = new OrderPromotionDetail();
+            detail.setOrder(order);
+            detail.setRuleType("VOUCHER");
+            detail.setTargetLabel(applied.getCode());
+            detail.setDiscountPercent("PERCENTAGE".equals(applied.getDiscountType()) ? applied.getDiscountValue() : null);
+            detail.setDiscountAmount(discount);
+            detail.setCreatedAt(now);
+            order.getPromotionDetails().add(detail);
+        }
         BigDecimal merchandiseAfterDiscount = subtotal.subtract(discount).max(BigDecimal.ZERO);
         BigDecimal shippingFee = merchandiseAfterDiscount.compareTo(FREE_SHIPPING_THRESHOLD) < 0 ? SHIPPING_FEE : BigDecimal.ZERO;
         order.setDiscountAmount(discount); order.setShippingFee(shippingFee);

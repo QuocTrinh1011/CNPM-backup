@@ -374,6 +374,84 @@
   font-variant-numeric: tabular-nums;
 }
 
+.manager-shell .promotion-unified-section {
+  display: grid;
+  gap: 10px;
+}
+
+.manager-shell .promotion-unified-section h4 {
+  margin: 0;
+  color: var(--admin-text);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.manager-shell .promotion-unified-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-control);
+  background: var(--admin-card);
+}
+
+.manager-shell .promotion-unified-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.manager-shell .promotion-unified-table :is(th, td) {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--admin-border);
+  text-align: left;
+}
+
+.manager-shell .promotion-unified-table th {
+  background: var(--admin-input);
+  color: var(--admin-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.manager-shell .promotion-unified-table th:last-child,
+.manager-shell .promotion-unified-table td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.manager-shell .promotion-unified-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.manager-shell .promotion-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-input);
+  color: var(--admin-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.manager-shell .promotion-type-badge.is-product {
+  color: var(--admin-primary);
+  border-color: color-mix(in srgb, var(--admin-primary) 30%, var(--admin-border));
+}
+
+.manager-shell .promotion-type-badge.is-invoice {
+  color: var(--admin-success);
+  border-color: color-mix(in srgb, var(--admin-success) 30%, var(--admin-border));
+}
+
+.manager-shell .promotion-empty-note {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 13.5px;
+}
+
 @media (max-width: 720px) {
   .manager-shell .promotion-campaign-fields,
   .manager-shell .promotion-detail-meta {

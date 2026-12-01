@@ -1,9 +1,35 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { BadgePercent } from 'lucide-react';
 import { dateLabel, money, percentLabel } from './promotionCampaignUtils';
 import { ManagerDialog } from '../ManagerKit';
 
 export function PromotionCampaignDetails({ detailId, closeDetail, detailLoading, detailError, detail, productNames, voucherCodes }) {
+  const unifiedRules = useMemo(() => {
+    if (!detail) return [];
+    const productRows = (detail.productRules || []).map(rule => ({
+      id: `product-${rule.id}`,
+      typeKey: 'product',
+      typeLabel: 'Sản phẩm',
+      targetLabel: productNames.get(String(rule.productId)) || `Sản phẩm #${rule.productId}`,
+      discountPercent: rule.discountPercent,
+    }));
+    const invoiceRows = (detail.invoiceRules || []).map(rule => ({
+      id: `invoice-${rule.id}`,
+      typeKey: 'invoice',
+      typeLabel: 'Hóa đơn',
+      targetLabel: `Đơn từ ${money(rule.minimumInvoiceAmount)}`,
+      discountPercent: rule.discountPercent,
+    }));
+    const voucherRows = (detail.voucherRules || []).map(rule => ({
+      id: `voucher-${rule.id}`,
+      typeKey: 'voucher',
+      typeLabel: 'Voucher',
+      targetLabel: voucherCodes.get(String(rule.voucherId)) || `Voucher #${rule.voucherId}`,
+      discountPercent: rule.discountPercent,
+    }));
+    return [...productRows, ...invoiceRows, ...voucherRows];
+  }, [detail, productNames, voucherCodes]);
+
   return (
     <ManagerDialog
       open={detailId !== null}
@@ -16,10 +42,32 @@ export function PromotionCampaignDetails({ detailId, closeDetail, detailLoading,
       {detailError && <p className="promotion-error" role="alert">{detailError}</p>}
       {detail && <>
         <div className="promotion-detail-meta"><span><small>Mã chiến dịch</small><b>{detail.code}</b></span><span><small>Thời gian</small><b>{dateLabel(detail.startDate)} – {dateLabel(detail.endDate)}</b></span></div>
-        <div className="promotion-detail-groups">
-          <section><h4>Sản phẩm</h4>{detail.productRules.length ? <ul>{detail.productRules.map(rule => <li key={rule.id}><span>{productNames.get(String(rule.productId)) || `Sản phẩm #${rule.productId}`}</span><b>{percentLabel(rule.discountPercent)}</b></li>)}</ul> : <p>Không có quy tắc.</p>}</section>
-          <section><h4>Hóa đơn</h4>{detail.invoiceRules.length ? <ul>{detail.invoiceRules.map(rule => <li key={rule.id}><span>Từ {money(rule.minimumInvoiceAmount)}</span><b>{percentLabel(rule.discountPercent)}</b></li>)}</ul> : <p>Không có quy tắc.</p>}</section>
-          <section><h4>Voucher</h4>{detail.voucherRules.length ? <ul>{detail.voucherRules.map(rule => <li key={rule.id}><span>{voucherCodes.get(String(rule.voucherId)) || `Voucher #${rule.voucherId}`}</span><b>{percentLabel(rule.discountPercent)}</b></li>)}</ul> : <p>Không có quy tắc.</p>}</section>
+        <div className="promotion-unified-section">
+          <h4>Danh sách chi tiết khuyến mãi ({unifiedRules.length})</h4>
+          {unifiedRules.length ? (
+            <div className="promotion-unified-table-wrap">
+              <table className="promotion-unified-table">
+                <thead>
+                  <tr>
+                    <th>Loại áp dụng</th>
+                    <th>Đối tượng / Điều kiện</th>
+                    <th>Mức giảm</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {unifiedRules.map(rule => (
+                    <tr key={rule.id}>
+                      <td><span className={`promotion-type-badge is-${rule.typeKey}`}>{rule.typeLabel}</span></td>
+                      <td>{rule.targetLabel}</td>
+                      <td><b>{percentLabel(rule.discountPercent)}</b></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="promotion-empty-note">Chiến dịch này chưa có chi tiết khuyến mãi.</p>
+          )}
         </div>
       </>}
     </ManagerDialog>

@@ -31,6 +31,12 @@ export default function ManagerInvoiceDetail({ orderId, onClose, focusTarget }) 
   const shippingFee = Number(order?.shippingFee || 0);
   const subtotal = order ? Number(order.totalAmount || 0) + Number(order.discountAmount || 0) - shippingFee : 0;
   const discount = Number(order?.discountAmount || 0);
+  const promotionRows = order?.promotions?.length
+    ? order.promotions
+    : (discount > 0 || order?.voucherCode)
+      ? [{ id: 'legacy-voucher', ruleType: 'VOUCHER', targetLabel: order.voucherCode || 'Giảm giá đơn hàng', campaignName: null, discountPercent: null, discountAmount: discount }]
+      : [];
+  const ruleTypeLabels = { PRODUCT: 'Sản phẩm', INVOICE: 'Hóa đơn', VOUCHER: 'Voucher' };
   return (
     <aside
       ref={panel}
@@ -104,6 +110,23 @@ export default function ManagerInvoiceDetail({ orderId, onClose, focusTarget }) 
                 </tr>
               );
             })}
+          </Table>
+          <h3>Chi tiết khuyến mãi</h3>
+          <Table
+            headers={['Loại', 'Chi tiết áp dụng', 'Giảm']}
+            empty={{ description: 'Không áp dụng khuyến mãi cho hóa đơn này.' }}
+          >
+            {promotionRows.map(promo => (
+              <tr key={promo.id}>
+                <td data-label="Loại">{ruleTypeLabels[promo.ruleType] || promo.ruleType}</td>
+                <td data-label="Chi tiết áp dụng">
+                  <b>{promo.targetLabel}</b>
+                  {promo.campaignName && <small className="admin-table-subline">{promo.campaignName}{promo.campaignCode ? ` (${promo.campaignCode})` : ''}</small>}
+                  {promo.discountPercent != null && <small className="admin-table-subline">Giảm {Number(promo.discountPercent)}%</small>}
+                </td>
+                <td data-label="Giảm"><b>{Number(promo.discountAmount) > 0 ? `-${money(promo.discountAmount)}` : money(0)}</b></td>
+              </tr>
+            ))}
           </Table>
           <div className="invoice-totals">
             <div><span>Tạm tính</span><b>{money(subtotal)}</b></div>
