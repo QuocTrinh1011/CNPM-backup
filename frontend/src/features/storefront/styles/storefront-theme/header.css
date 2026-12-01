@@ -374,17 +374,6 @@
   padding: 0;
 }
 
-.site-shell .account-status-dot {
-  position: absolute;
-  right: 9px;
-  bottom: 9px;
-  width: 7px;
-  height: 7px;
-  border: 2px solid var(--paper);
-  border-radius: 50%;
-  background: var(--success);
-}
-
 .site-shell .shop-account-panel {
   position: absolute;
   top: calc(100% + 12px);
