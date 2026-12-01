@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus, Trash2, PackageCheck, Truck, Search } from 'lucide-react';
+import { Calendar, FileText, Plus, Trash2, PackageCheck, Truck, Search, X } from 'lucide-react';
 import { adminApi } from '../../api/manager-api';
 import { useManagerList } from '../../shared/hooks/useManagerResource';
 import { managerQuery } from '../../shared/hooks/useManagerFilters';
@@ -106,7 +106,7 @@ export default function StockReceiving() {
   return <section className="admin-panel stock-receiving-page">
     <div className="stock-page-heading"><div><span className="stock-kicker"><PackageCheck size={15}/> KHO HÀNG</span><h2>Nhập kho</h2><p>Tạo phiếu nhập theo nhà cung cấp. Xác nhận phiếu sẽ cộng tồn kho và ghi lại giá trị hàng nhập.</p></div></div>
 
-    <div className="stock-work-grid">
+    <div className="stock-work-stack">
       <form className="stock-form-card" onSubmit={submit}>
         <div className="stock-section-heading"><div><h3><Truck size={18}/> Phiếu nhập mới</h3><p>Phiếu được xác nhận ngay khi lưu.</p></div></div>
         <div className="stock-form-meta">
@@ -136,15 +136,62 @@ export default function StockReceiving() {
         <small className="stock-note">Tồn kho hiện được theo dõi theo tổng sản phẩm; số lượng chưa tách riêng theo size/màu.</small>
       </form>
 
-      <section className="stock-history-card">
-        <div className="stock-section-heading"><div><h3>Lịch sử phiếu nhập</h3><p>{history?.totalElements ?? 0} phiếu</p></div><button type="button" className="admin-action" onClick={() => reloadHistory()}>Tải lại</button></div>
-        {historyError && <InlineNotice tone="danger">{historyError}</InlineNotice>}
-        {historyLoading && !history ? <p role="status">Đang tải phiếu nhập...</p> : <div className="stock-history-list">
-          {!history?.content?.length ? <p className="stock-empty">Chưa có phiếu nhập nào.</p> : history.content.map(receipt => <button type="button" className="stock-history-row" key={receipt.id} onClick={() => setDetailId(receipt.id)}>
-            <span className="stock-history-icon"><PackageCheck size={18}/></span><span className="stock-history-main"><strong>{receipt.receiptCode}</strong><small>{dateLabel(receipt.receivedAt)} · {receipt.supplierName} · {receipt.itemCount} dòng</small></span><b>{money(receipt.totalCost)}</b>
-          </button>)}
-        </div>}
-      </section>
+      <div className={`stock-history-split${detailId !== null ? ' has-detail' : ''}`}>
+        <section className="stock-history-card">
+          <div className="stock-section-heading"><div><h3>Lịch sử phiếu nhập</h3><p>{history?.totalElements ?? 0} phiếu</p></div><button type="button" className="admin-action" onClick={() => reloadHistory()}>Tải lại</button></div>
+          {historyError && <InlineNotice tone="danger">{historyError}</InlineNotice>}
+          {historyLoading && !history ? <p role="status">Đang tải phiếu nhập...</p> : <div className="stock-history-list">
+            {!history?.content?.length ? <p className="stock-empty">Chưa có phiếu nhập nào.</p> : history.content.map(receipt => (
+              <div className={`stock-history-row${detailId === receipt.id ? ' is-selected' : ''}`} key={receipt.id}>
+                <span className="stock-history-icon"><PackageCheck size={18}/></span>
+                <span className="stock-history-main"><strong>{receipt.receiptCode}</strong><small>{dateLabel(receipt.receivedAt)} · {receipt.supplierName} · {receipt.itemCount} dòng</small></span>
+                <b>{money(receipt.totalCost)}</b>
+                <button type="button" className="admin-action" onClick={() => setDetailId(receipt.id)}>Xem chi tiết</button>
+              </div>
+            ))}
+          </div>}
+        </section>
+
+        {detailId !== null && (
+          <aside className="stock-detail-panel" role="region" aria-label="Chi tiết phiếu nhập">
+            <div className="stock-detail-head">
+              <div>
+                <span className="stock-detail-kicker">PHIẾU NHẬP KHO</span>
+                <h3>{detail?.receiptCode || 'Chi tiết phiếu nhập'}</h3>
+              </div>
+              <button type="button" className="manager-icon-btn" aria-label="Đóng chi tiết phiếu nhập" onClick={() => setDetailId(null)}><X size={18} /></button>
+            </div>
+            {detailLoading ? <p role="status">Đang tải...</p> : detailError ? <InlineNotice tone="danger">{detailError}</InlineNotice> : detail && <>
+              <div className="admin-detail-grid">
+                <div>
+                  <span><Truck size={12} className="manager-inline-icon" />Nhà cung cấp</span>
+                  <b>{detail.supplierName}</b>
+                  <small>{detail.supplierCode}</small>
+                </div>
+                <div>
+                  <span><Calendar size={12} className="manager-inline-icon" />Ngày nhận</span>
+                  <b>{dateLabel(detail.receivedAt)}</b>
+                </div>
+                {detail.note && (
+                  <div className="admin-detail-wide">
+                    <span><FileText size={12} className="manager-inline-icon" />Ghi chú</span>
+                    <b>{detail.note}</b>
+                  </div>
+                )}
+              </div>
+              <h4>Danh sách sản phẩm nhập</h4>
+              <div className="stock-table-scroll">
+                <table className="stock-items-table">
+                  <thead><tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+                  <tbody>{detail.items.map(item => <tr key={item.id}><td>{item.productName}</td><td>{item.quantity}</td><td>{money(item.unitCost)}</td><td>{money(item.lineTotal)}</td></tr>)}</tbody>
+                  <tfoot><tr><th colSpan="3">Tổng phiếu</th><th>{money(detail.totalCost)}</th></tr></tfoot>
+                </table>
+              </div>
+              <div className="admin-dialog-actions"><button type="button" className="admin-action" onClick={() => setDetailId(null)}>Đóng</button></div>
+            </>}
+          </aside>
+        )}
+      </div>
     </div>
 
     {supplierForm && <ManagerDialog
@@ -165,23 +212,6 @@ export default function StockReceiving() {
         <label>Địa chỉ<input maxLength={1000} value={supplierForm.address} onChange={event => setSupplierForm(current => ({ ...current, address: event.target.value }))}/></label>
         {supplierError && <InlineNotice tone="danger">{supplierError}</InlineNotice>}
       </form>
-    </ManagerDialog>}
-
-    {detailId !== null && <ManagerDialog
-      open={detailId !== null}
-      onClose={() => setDetailId(null)}
-      title="Chi tiết phiếu nhập"
-      description={detail?.receiptCode || 'Đang tải...'}
-      size="lg"
-    >
-      <div className="stock-receipt-detail">
-        {detailLoading ? <p role="status">Đang tải...</p> : detailError ? <InlineNotice tone="danger">{detailError}</InlineNotice> : detail && <>
-          <p><b>Nhà cung cấp:</b> {detail.supplierCode} · {detail.supplierName}</p>
-          <p><b>Ngày nhận:</b> {dateLabel(detail.receivedAt)}</p>
-          <div className="stock-table-scroll"><table className="stock-items-table"><thead><tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>{detail.items.map(item => <tr key={item.id}><td>{item.productName}</td><td>{item.quantity}</td><td>{money(item.unitCost)}</td><td>{money(item.lineTotal)}</td></tr>)}</tbody><tfoot><tr><th colSpan="3">Tổng phiếu</th><th>{money(detail.totalCost)}</th></tr></tfoot></table></div>
-          {detail.note && <p><b>Ghi chú:</b> {detail.note}</p>}
-        </>}
-      </div>
     </ManagerDialog>}
   </section>;
 }

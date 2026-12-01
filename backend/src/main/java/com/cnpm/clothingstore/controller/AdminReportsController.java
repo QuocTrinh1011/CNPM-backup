@@ -31,6 +31,12 @@ public class AdminReportsController {
         return reports.adminQuarterlyReport(year);
     }
 
+    @GetMapping("/matrix")
+    public ManagerReportsService.AdminMatrixReport matrix(@RequestParam(defaultValue = "quarter") String mode,
+                                                          @RequestParam(required = false) Integer year) {
+        return reports.adminMatrixReport(mode, year);
+    }
+
     @GetMapping("/products/{productId}/quarterly-matrix")
     public ManagerReportsService.ProductQuarterlyMatrix productQuarterlyMatrix(@PathVariable long productId) {
         return reports.productQuarterlyMatrix(productId);

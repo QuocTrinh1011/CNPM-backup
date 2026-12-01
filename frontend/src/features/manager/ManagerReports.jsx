@@ -119,8 +119,8 @@ export default function ManagerReports({ location, go }) {
     {!loading && !error && data ? <>
       <section className="manager-report-summary" aria-label="Tổng quan thu chi">
         <article className="admin-panel manager-report-metric income"><div><span>TỔNG THU</span><ArrowUpRight size={18} /></div><h2 role="heading" aria-level="2" aria-label="Tổng thu">{money(data.summary?.totalIncome)}</h2><small>{data.summary?.paidOrdersCount || 0} đơn đã thu tiền</small></article>
-        <article className="admin-panel manager-report-metric expense"><div><span>TỔNG CHI NHẬP KHO</span><ArrowDownRight size={18} /></div><h2 role="heading" aria-level="2" aria-label="Tổng chi nhập kho">{money(data.summary?.totalExpense)}</h2><small>{data.summary?.stockReceiptsCount || 0} phiếu nhập</small></article>
-        <article className="admin-panel manager-report-metric balance"><div><span>CHÊNH LỆCH</span><Activity size={18} /></div><h2 role="heading" aria-level="2" aria-label="Chênh lệch">{money(data.summary?.netBalance)}</h2><small>Thu trừ chi nhập kho</small></article>
+        <article className="admin-panel manager-report-metric expense"><div><span>TỔNG CHI NHẬP KHO</span><ArrowDownRight size={18} /></div><h2 role="heading" aria-level="2" aria-label="Tổng chi nhập kho">{money(data.summary?.totalExpense)}</h2><small>{data.summary?.stockReceiptsCount || 0} phiếu hàng · {data.summary?.rawMaterialReceiptsCount || 0} phiếu nguyên liệu</small></article>
+        <article className="admin-panel manager-report-metric balance"><div><span>CHÊNH LỆCH</span><Activity size={18} /></div><h2 role="heading" aria-level="2" aria-label="Chênh lệch">{money(data.summary?.netBalance)}</h2><small>Thu trừ chi nhập kho và nguyên liệu</small></article>
       </section>
 
       <section className="admin-panel manager-report-trend">
