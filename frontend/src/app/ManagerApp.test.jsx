@@ -89,7 +89,7 @@ it('keeps the invoices section instead of redirecting to the dashboard', async (
 it.each([
   ['MANAGER_SALES', '/manager/orders', ['Đơn hàng', 'Khách hàng', 'Báo cáo', 'Chiến dịch khuyến mãi'], ['Nhập kho', 'Nguyên liệu', 'Công thức sản phẩm', 'Kế hoạch sản xuất', 'Duyệt yêu cầu kho', 'Báo cáo kho', 'Nhân viên']],
   ['MANAGER_WAREHOUSE', '/manager/products', ['Sản phẩm', 'Nhập kho', 'Nguyên liệu', 'Công thức sản phẩm', 'Kế hoạch sản xuất', 'Duyệt yêu cầu kho', 'Báo cáo kho'], ['Đơn hàng', 'Nhân viên', 'Tổng quan']],
-  ['MANAGER_HR', '/manager/employees', ['Nhân viên', 'Duyệt đơn nghỉ', 'Chấm công', 'Bảng lương', 'Báo cáo nhân sự'], ['Đơn hàng', 'Sản phẩm', 'Nhập kho', 'Nguyên liệu', 'Công thức sản phẩm', 'Kế hoạch sản xuất', 'Duyệt yêu cầu kho', 'Báo cáo kho', 'Tổng quan']],
+  ['MANAGER_HR', '/manager/employees', ['Nhân viên', 'Duyệt đơn nghỉ', 'Chấm công', 'Báo cáo nhân sự'], ['Bảng lương', 'Đơn hàng', 'Sản phẩm', 'Nhập kho', 'Nguyên liệu', 'Công thức sản phẩm', 'Kế hoạch sản xuất', 'Duyệt yêu cầu kho', 'Báo cáo kho', 'Tổng quan']],
 ])('routes %s to its landing page and filters navigation', async (role, landing, visible, hidden) => {
   window.history.replaceState({}, '', '/manager');
   adminRefreshSession.mockResolvedValue({ manager: { fullName: 'Role test', role } });

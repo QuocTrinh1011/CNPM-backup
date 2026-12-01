@@ -1,11 +1,11 @@
 import { TicketPercent } from "lucide-react";
 import { LayoutDashboard, Users as UsersIcon, Package, Warehouse, FlaskConical, Factory, ShoppingCart, MessageSquare, ClipboardList, Sparkles, ReceiptText, BarChart3, UserRound, CalendarDays, Wallet, ClipboardCheck, UsersRound } from "lucide-react";
-export const navItems = [["dashboard", "Tổng quan"], ["employees", "Nhân viên"], ["leave-requests", "Duyệt đơn nghỉ"], ["attendance", "Chấm công"], ["payroll", "Bảng lương"], ["hr-reports", "Báo cáo nhân sự"], ["my-profile", "Thông tin của tôi"], ["my-requests", "Đơn nghỉ của tôi"], ["my-attendance", "Chấm công của tôi"], ["my-payslips", "Phiếu lương của tôi"], ["warehouse-tasks", "Công việc kho"], ["my-team", "Nhân viên trong nhóm"], ["my-team-attendance", "Chấm công nhóm"], ["users", "Khách hàng"], ["products", "Sản phẩm"], ["stock-receipts", "Nhập kho"], ["materials", "Nguyên liệu"], ["recipes", "Công thức sản phẩm"], ["production-plans", "Kế hoạch sản xuất"], ["warehouse-approvals", "Duyệt yêu cầu kho"], ["warehouse-reports", "Báo cáo kho"], ["orders", "Đơn hàng"], ["invoices", "Hóa đơn"], ["feedback", "Phản hồi"], ["surveys", "Khảo sát"], ["vouchers", "Voucher"], ["promotions", "Chiến dịch khuyến mãi"], ["reports", "Báo cáo"]];
+export const navItems = [["dashboard", "Tổng quan"], ["employees", "Nhân viên"], ["leave-requests", "Duyệt đơn nghỉ"], ["attendance", "Chấm công"], ["hr-reports", "Báo cáo nhân sự"], ["my-profile", "Thông tin của tôi"], ["my-requests", "Đơn nghỉ của tôi"], ["my-attendance", "Chấm công của tôi"], ["my-payslips", "Phiếu lương của tôi"], ["warehouse-tasks", "Công việc kho"], ["my-team", "Nhân viên trong nhóm"], ["my-team-attendance", "Chấm công nhóm"], ["users", "Khách hàng"], ["products", "Sản phẩm"], ["stock-receipts", "Nhập kho"], ["materials", "Nguyên liệu"], ["recipes", "Công thức sản phẩm"], ["production-plans", "Kế hoạch sản xuất"], ["warehouse-approvals", "Duyệt yêu cầu kho"], ["warehouse-reports", "Báo cáo kho"], ["orders", "Đơn hàng"], ["invoices", "Hóa đơn"], ["feedback", "Phản hồi"], ["surveys", "Khảo sát"], ["vouchers", "Voucher"], ["promotions", "Chiến dịch khuyến mãi"], ["reports", "Báo cáo"]];
 export const validSections = new Set(navItems.map(([key]) => key));
 export const managerRoleSections = {
   MANAGER_SALES: new Set(["dashboard", "users", "products", "orders", "invoices", "feedback", "surveys", "vouchers", "promotions", "reports"]),
   MANAGER_WAREHOUSE: new Set(["products", "stock-receipts", "materials", "recipes", "production-plans", "warehouse-approvals", "warehouse-reports"]),
-  MANAGER_HR: new Set(["employees", "leave-requests", "attendance", "payroll", "hr-reports"]),
+  MANAGER_HR: new Set(["employees", "leave-requests", "attendance", "hr-reports"]),
   EMPLOYEE: new Set(["my-profile", "my-requests", "my-attendance", "my-payslips"])
 };
 export const managerLandingPaths = {
@@ -17,7 +17,7 @@ export const managerLandingPaths = {
 export const managerNavGroups = {
   MANAGER_SALES: [["Tổng quan", ["dashboard"]], ["Bán hàng", ["orders", "invoices"]], ["Khách hàng & CSKH", ["users", "feedback", "surveys"]], ["Danh mục", ["products", "vouchers", "promotions"]], ["Phân tích", ["reports"]]],
   MANAGER_WAREHOUSE: [["Tổng quan", ["dashboard"]], ["Danh mục", ["products"]], ["Kho", ["stock-receipts", "materials", "recipes"]], ["Sản xuất", ["production-plans", "warehouse-approvals"]], ["Phân tích", ["warehouse-reports"]]],
-  MANAGER_HR: [["Nhân sự", ["employees", "leave-requests", "attendance", "payroll", "hr-reports"]]],
+  MANAGER_HR: [["Nhân sự", ["employees", "leave-requests", "attendance", "hr-reports"]]],
   EMPLOYEE: [["Của tôi", ["my-profile", "my-requests", "my-attendance", "my-payslips"]], ["Nhóm", ["my-team", "my-team-attendance"]], ["Công việc", ["warehouse-tasks"]]]
 };
 export const pageSubtitles = {

@@ -4,7 +4,7 @@ import { ListError, PanelLoading, PanelTitle, Table } from '../ManagerComponents
 import { currentYear, monthNames, today } from './employeeWorkspaceUtils';
 import { useApiData } from './useApiData';
 export function EmployeeAttendancePage({ hr = false, team = false, teamAttendance = false }) {
-  const [year, setYear] = useState(currentYear());
+  const year = currentYear();
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [employeeId, setEmployeeId] = useState('');
   const [reload, setReload] = useState(0);
@@ -26,7 +26,7 @@ export function EmployeeAttendancePage({ hr = false, team = false, teamAttendanc
   const rows = data?.content || data || [];
   return <section className="admin-panel hr-workspace">
     <PanelTitle title={hr ? 'Chấm công' : team ? teamAttendance ? 'Chấm công nhóm' : 'Nhân viên trong nhóm' : 'Chấm công của tôi'} subtitle={hr ? 'Ghi nhận ngày công và giờ tăng ca cho kỳ lương.' : team ? 'Chỉ xem hồ sơ cơ bản và ngày công của nhân viên trực tiếp thuộc nhóm.' : 'Xem ngày công và giờ tăng ca của bạn.'} />
-    {(!team || teamAttendance) && <div className="hr-filter-row"><label>Năm<input type="number" min="2000" max="2100" value={year} onChange={event => setYear(Number(event.target.value))} /></label><label>Tháng<select value={month} onChange={event => setMonth(Number(event.target.value))}>{monthNames.map(item => <option key={item} value={item}>{item}</option>)}</select></label>{hr && <label>Nhân viên<select aria-label="Nhân viên chấm công" value={employeeId} onChange={event => setEmployeeId(event.target.value)}><option value="">Tất cả nhân viên</option>{directoryEmployees.map(employee => <option key={employee.id} value={employee.id}>{employee.employeeCode} · {employee.fullName}</option>)}</select></label>}</div>}
+    {(!team || teamAttendance) && <div className="hr-filter-row"><label>Năm hiện hành<input type="text" className="hr-static-input" readOnly value={year} /></label><label>Tháng<select value={month} onChange={event => setMonth(Number(event.target.value))}>{monthNames.map(item => <option key={item} value={item}>{item}</option>)}</select></label>{hr && <label>Nhân viên<select aria-label="Nhân viên chấm công" value={employeeId} onChange={event => setEmployeeId(event.target.value)}><option value="">Tất cả nhân viên</option>{directoryEmployees.map(employee => <option key={employee.id} value={employee.id}>{employee.employeeCode} · {employee.fullName}</option>)}</select></label>}</div>}
     {hr && <form className="hr-form-grid" onSubmit={submit}>
       <label>Nhân viên<select required value={form.employeeId} onChange={event => setForm({ ...form, employeeId: event.target.value })}><option value="">Chọn nhân viên</option>{attendanceEntryEmployees.map(employee => <option key={employee.id} value={employee.id}>{employee.employeeCode} · {employee.fullName}</option>)}</select></label>
       <label>Ngày<input type="date" required value={form.attendanceDate} onChange={event => setForm({ ...form, attendanceDate: event.target.value })} /></label>

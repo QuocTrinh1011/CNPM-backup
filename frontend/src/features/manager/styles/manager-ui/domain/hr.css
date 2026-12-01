@@ -372,20 +372,386 @@
   min-width: 0;
 }
 
-/* Employee form living inside ManagerDialog: the dialog already provides the card. */
-.manager-shell .manager-dialog .hr-form-grid.hr-employee-form {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+.manager-shell .hr-span-full {
+  grid-column: 1 / -1;
 }
 
-.manager-shell .hr-employee-form .admin-dialog-actions {
+.manager-shell .hr-payroll-settings {
+  grid-template-columns: 1fr;
+}
+
+.manager-shell .hr-payroll-section-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 20px;
+  flex-wrap: wrap;
+}
+
+.manager-shell .hr-payroll-section-head h3 {
+  margin: 0 0 4px;
+}
+
+.manager-shell .hr-payroll-section-head p {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.manager-shell .hr-effective-date {
+  min-width: 210px;
+}
+
+.manager-shell .hr-rules-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.manager-shell .hr-rules-summary > div {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-control);
+  background: var(--admin-input);
+}
+
+.manager-shell .hr-rules-summary span {
+  color: var(--admin-muted);
+  font-size: 12.5px;
+}
+
+.manager-shell .hr-rules-summary b {
+  color: var(--admin-text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.manager-shell :is(.hr-settings-form, .hr-payroll-period-card) .hr-code-textarea,
+.manager-shell .hr-code-textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.manager-shell .hr-payroll-period-card {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-panel);
+  background: var(--admin-card);
+}
+
+.manager-shell .hr-payroll-period-card label {
+  display: grid;
+  gap: 6px;
+  color: var(--admin-text);
+  font-size: 14.5px;
+}
+
+.manager-shell .hr-payroll-period-card :is(input, select, textarea) {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-control);
+  background: var(--admin-card);
+  color: var(--admin-text);
+  font: inherit;
+}
+
+.manager-shell .hr-payroll-period-card small {
+  color: var(--admin-muted);
+  font-size: 13px;
+}
+
+.manager-shell .hr-payroll-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.manager-shell .hr-payroll-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.manager-shell .hr-payroll-status-actions button {
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-control);
+  background: var(--admin-card);
+  color: var(--admin-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.manager-shell .hr-period-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-input);
+  color: var(--admin-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.manager-shell .hr-period-badge.is-published {
+  border-color: color-mix(in srgb, #15803d 35%, var(--admin-border));
+  color: #166534;
+  background: color-mix(in srgb, #22c55e 12%, var(--admin-card));
+}
+
+.manager-shell .hr-period-badge.is-reviewed {
+  border-color: color-mix(in srgb, #0369a1 35%, var(--admin-border));
+  color: #075985;
+  background: color-mix(in srgb, #0ea5e9 12%, var(--admin-card));
+}
+
+.manager-shell .hr-payroll-form-actions {
+  display: flex;
   justify-content: flex-end;
+  gap: 10px;
+}
+
+.manager-shell .hr-payroll-table-card,
+.manager-shell .hr-payroll-empty-card {
+  padding: 18px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-panel);
+  background: var(--admin-card);
+}
+
+.manager-shell .hr-payroll-empty-card .admin-table-empty {
+  margin: 0;
+}
+
+.manager-shell .hr-rule-group {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-control);
+  background: color-mix(in srgb, var(--admin-input) 55%, var(--admin-card));
+}
+
+.manager-shell .hr-rule-group h4 {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--admin-text);
+}
+
+.manager-shell .hr-rule-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.manager-shell .hr-rule-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.manager-shell .hr-rule-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.manager-shell .hr-field-block {
+  display: grid;
+  gap: 6px;
+}
+
+.manager-shell .hr-field-label {
+  color: var(--admin-text);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.manager-shell .hr-weekday-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.manager-shell .hr-settings-form .hr-weekday-pill {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  background: var(--admin-card);
+  color: var(--admin-muted);
+  font-weight: 500;
+}
+
+.manager-shell .hr-settings-form .hr-weekday-pill.is-active {
+  border-color: var(--admin-primary);
+  background: color-mix(in srgb, var(--admin-primary) 12%, var(--admin-card));
+  color: var(--admin-primary);
+  font-weight: 600;
+}
+
+.manager-shell .hr-holiday-picker {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.manager-shell .hr-holiday-picker input {
+  flex: 1 1 200px;
+  max-width: 240px;
+}
+
+.manager-shell .hr-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.manager-shell .hr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  background: var(--admin-card);
+  font-size: 13px;
+}
+
+.manager-shell .hr-settings-form .hr-chip button {
+  min-height: 0;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--admin-muted);
+}
+
+.manager-shell .hr-tax-table-wrap {
+  overflow-x: auto;
+}
+
+.manager-shell .hr-tax-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.manager-shell .hr-tax-table th,
+.manager-shell .hr-tax-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--admin-border);
+  text-align: left;
+}
+
+.manager-shell .hr-tax-table th {
+  color: var(--admin-muted);
+  font-weight: 600;
+}
+
+.manager-shell .hr-tax-table input {
+  min-width: 110px;
+}
+
+.manager-shell .hr-advanced-json {
+  border: 1px dashed var(--admin-border);
+  border-radius: var(--manager-radius-control);
+  padding: 10px 12px;
+  background: var(--admin-input);
+}
+
+.manager-shell .hr-advanced-json summary {
+  cursor: pointer;
+  color: var(--admin-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.manager-shell .hr-advanced-json[open] summary {
+  margin-bottom: 10px;
+  color: var(--admin-text);
+}
+
+.manager-shell .hr-dependents-box {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-control);
+  background: color-mix(in srgb, var(--admin-input) 55%, var(--admin-card));
+}
+
+.manager-shell .hr-dependents-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.manager-shell .hr-dependents-picker button,
+.manager-shell .hr-dependent-controls button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-control);
+  background: var(--admin-card);
+  color: var(--admin-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.manager-shell .hr-dependents-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.manager-shell .hr-dependent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-control);
+  background: var(--admin-card);
+}
+
+.manager-shell .hr-dependent-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.manager-shell .hr-dependent-controls input {
+  width: 80px;
+}
+
+.manager-shell .hr-static-input {
+  background: var(--admin-input);
+  color: var(--admin-muted);
+  cursor: default;
+  font-weight: 600;
+  width: 96px;
 }
 
 @media (max-width: 720px) {
-  .manager-shell :is(.hr-form-grid, .hr-settings-form, .hr-report-summaries, .hr-role-guidance) {
+  .manager-shell :is(.hr-form-grid, .hr-settings-form, .hr-report-summaries, .hr-role-guidance, .hr-rules-summary, .hr-payroll-fields, .hr-rule-grid-2, .hr-rule-grid-3, .hr-dependents-picker) {
     grid-template-columns: 1fr;
   }
 
