@@ -160,6 +160,9 @@ public class PromotionCampaignService extends AdminServiceSupport {
                 throw invalid("Vui lòng chọn sản phẩm cho từng quy tắc.");
             }
             validatePercent(value.discountPercent());
+            if (value.quantityLimit() != null && value.quantityLimit() < 1) {
+                throw invalid("Số lượng giới hạn giảm giá phải lớn hơn 0.");
+            }
             if (!ids.add(value.productId())) throw invalid("Không được lặp sản phẩm trong cùng chiến dịch.");
         }
         if (products.findAllById(ids).size() != ids.size()) throw invalid("Có sản phẩm không tồn tại.");
@@ -214,16 +217,21 @@ public class PromotionCampaignService extends AdminServiceSupport {
             rule.setCampaignId(campaignId);
             rule.setProductId(input.productId());
             rule.setDiscountPercent(input.discountPercent());
+            rule.setQuantityLimit(input.quantityLimit());
             productEntities.add(rule);
         }
         productRules.saveAll(productEntities);
 
         List<PromotionInvoiceRule> invoiceEntities = new ArrayList<>();
+        int tierIndex = 1;
         for (InvoiceRuleInput input : value.invoiceRules()) {
             PromotionInvoiceRule rule = new PromotionInvoiceRule();
             rule.setCampaignId(campaignId);
             rule.setMinimumInvoiceAmount(input.minimumInvoiceAmount());
             rule.setDiscountPercent(input.discountPercent());
+            String tier = input.tierName() == null ? "" : input.tierName().trim();
+            rule.setTierName(tier.isEmpty() ? "Mức " + tierIndex : tier);
+            tierIndex++;
             invoiceEntities.add(rule);
         }
         invoiceRules.saveAll(invoiceEntities);
@@ -241,9 +249,12 @@ public class PromotionCampaignService extends AdminServiceSupport {
 
     private CampaignDetail detail(PromotionCampaign campaign) {
         List<ProductRuleView> productViews = productRules.findByCampaignIdOrderByIdAsc(campaign.getId()).stream()
-                .map(rule -> new ProductRuleView(rule.getId(), rule.getProductId(), rule.getDiscountPercent())).toList();
+                .map(rule -> new ProductRuleView(rule.getId(), rule.getProductId(), rule.getDiscountPercent(),
+                        rule.getQuantityLimit(), rule.getUsedQuantity())).toList();
         List<InvoiceRuleView> invoiceViews = invoiceRules.findByCampaignIdOrderByIdAsc(campaign.getId()).stream()
-                .map(rule -> new InvoiceRuleView(rule.getId(), rule.getMinimumInvoiceAmount(), rule.getDiscountPercent())).toList();
+                .sorted(java.util.Comparator.comparing(PromotionInvoiceRule::getMinimumInvoiceAmount))
+                .map(rule -> new InvoiceRuleView(rule.getId(), rule.getMinimumInvoiceAmount(),
+                        rule.getDiscountPercent(), rule.getTierName())).toList();
         List<VoucherRuleView> voucherViews = voucherRules.findByCampaignIdOrderByIdAsc(campaign.getId()).stream()
                 .map(rule -> new VoucherRuleView(rule.getId(), rule.getVoucherId(), rule.getDiscountPercent())).toList();
         return new CampaignDetail(campaign.getId(), campaign.getCode(), campaign.getName(), campaign.getStartDate(),
@@ -268,9 +279,9 @@ public class PromotionCampaignService extends AdminServiceSupport {
         return new AuditTrail.PromotionCampaignSnapshot(detail.id(), detail.code(), detail.name(), detail.startDate(),
                 detail.endDate(),
                 detail.productRules().stream().map(rule -> new AuditTrail.PromotionProductRuleSnapshot(
-                        rule.productId(), rule.discountPercent())).toList(),
+                        rule.productId(), rule.discountPercent(), rule.quantityLimit())).toList(),
                 detail.invoiceRules().stream().map(rule -> new AuditTrail.PromotionInvoiceRuleSnapshot(
-                        rule.minimumInvoiceAmount(), rule.discountPercent())).toList(),
+                        rule.minimumInvoiceAmount(), rule.discountPercent(), rule.tierName())).toList(),
                 detail.voucherRules().stream().map(rule -> new AuditTrail.PromotionVoucherRuleSnapshot(
                         rule.voucherId(), rule.discountPercent())).toList());
     }
@@ -295,14 +306,14 @@ public class PromotionCampaignService extends AdminServiceSupport {
                                   List<ProductRuleInput> productRules, List<InvoiceRuleInput> invoiceRules,
                                   List<VoucherRuleInput> voucherRules) {}
 
-    public record ProductRuleInput(Long productId, BigDecimal discountPercent) {}
-    public record InvoiceRuleInput(BigDecimal minimumInvoiceAmount, BigDecimal discountPercent) {}
+    public record ProductRuleInput(Long productId, BigDecimal discountPercent, Integer quantityLimit) {}
+    public record InvoiceRuleInput(BigDecimal minimumInvoiceAmount, BigDecimal discountPercent, String tierName) {}
     public record VoucherRuleInput(Long voucherId, BigDecimal discountPercent) {}
     public record CampaignWriteInput(String code, String name, LocalDate startDate, LocalDate endDate,
                                      List<ProductRuleInput> productRules, List<InvoiceRuleInput> invoiceRules,
                                      List<VoucherRuleInput> voucherRules) {}
-    public record ProductRuleView(Long id, Long productId, BigDecimal discountPercent) {}
-    public record InvoiceRuleView(Long id, BigDecimal minimumInvoiceAmount, BigDecimal discountPercent) {}
+    public record ProductRuleView(Long id, Long productId, BigDecimal discountPercent, Integer quantityLimit, int usedQuantity) {}
+    public record InvoiceRuleView(Long id, BigDecimal minimumInvoiceAmount, BigDecimal discountPercent, String tierName) {}
     public record VoucherRuleView(Long id, Long voucherId, BigDecimal discountPercent) {}
     public record CampaignSummary(Long id, String code, String name, LocalDate startDate, LocalDate endDate,
                                   long productRuleCount, long invoiceRuleCount, long voucherRuleCount) {}

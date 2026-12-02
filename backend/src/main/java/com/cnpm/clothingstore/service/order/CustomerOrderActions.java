@@ -25,6 +25,7 @@ public final class CustomerOrderActions {
     private final StockService stock;
     private final OrderAccess orderAccess;
     private final OrderPaymentWorkflow orderPaymentWorkflow;
+    private OrderPromotionService orderPromotions;
     public CustomerOrderActions(OrderRepository orders, PaymentRepository payments, PaymentAttemptRepository attempts, VoucherService vouchers, NotificationService notifications, PayosService payos, FeedbackRepository feedback, AuditTrail audit, StockService stock, OrderAccess orderAccess, OrderPaymentWorkflow orderPaymentWorkflow) {
         this.orders = orders;
         this.payments = payments;
@@ -37,6 +38,10 @@ public final class CustomerOrderActions {
         this.stock = stock;
         this.orderAccess = orderAccess;
         this.orderPaymentWorkflow = orderPaymentWorkflow;
+    }
+
+    public void setOrderPromotions(OrderPromotionService orderPromotions) {
+        this.orderPromotions = orderPromotions;
     }
 
     public OrderView cancel(User customer, Long id, String reason) {
@@ -65,7 +70,9 @@ public final class CustomerOrderActions {
         }
         order.setCancelReason(OrderInput.clean(reason) == null ? "Khách hàng yêu cầu hủy đơn." : OrderInput.clean(reason));
         stock.release(order, new AuditTrail.Actor(customer.getId(), customer.getFullName(), "CUSTOMER"));
-        vouchers.release(order); order.setUpdatedAt(Instant.now()); orders.save(order);
+        vouchers.release(order);
+        if (orderPromotions != null) orderPromotions.releaseOrderPromotions(order);
+        order.setUpdatedAt(Instant.now()); orders.save(order);
         notifications.create(customer, "Đã hủy đơn hàng", "Đơn hàng #" + order.getOrderCode() + " đã được hủy."
             + (paid ? " Đơn đã thanh toán; hệ thống không tự xử lý khoản tiền đã thu. Vui lòng liên hệ cửa hàng để đối soát thủ công." : ""), "ORDER_CANCELLED", order.getId());
         recordCustomerAction(customer, "CUSTOMER_CANCEL", order, before);

@@ -101,6 +101,13 @@ export const adminEndpoints = {
   createPromotion: () => '/api/manager/promotions',
   updatePromotion: id => `/api/manager/promotions/${id}`,
   deletePromotion: id => `/api/manager/promotions/${id}`,
+  promotionLibrary: () => '/api/manager/promotion-library',
+  createInvoicePreset: () => '/api/manager/promotion-library/invoices',
+  updateInvoicePreset: id => `/api/manager/promotion-library/invoices/${id}`,
+  deleteInvoicePreset: id => `/api/manager/promotion-library/invoices/${id}`,
+  createProductPreset: () => '/api/manager/promotion-library/products',
+  updateProductPreset: id => `/api/manager/promotion-library/products/${id}`,
+  deleteProductPreset: id => `/api/manager/promotion-library/products/${id}`,
   reports: ({ year, month } = {}) => {
     const params = new URLSearchParams();
     if (year != null) params.set('year', String(year));

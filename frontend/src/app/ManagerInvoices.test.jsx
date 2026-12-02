@@ -64,7 +64,8 @@ it('renders the invoice page and keeps it visible beside a read-only detail pane
   await flush();
   expect(window.location.pathname).toBe('/manager/invoices');
   expect(screen.getByText('#1001')).toBeTruthy();
-  expect(screen.getByText('Nguyễn Văn A')).toBeTruthy();
+  expect(screen.getByRole('columnheader', { name: 'Ngày lập' })).toBeTruthy();
+  expect(screen.queryByRole('columnheader', { name: 'Khách hàng' })).toBeNull();
   expect(within(screen.getByText('#1001').closest('tr')).getByText(/1\.000\.000/)).toBeTruthy();
 
   fireEvent.click(within(screen.getByText('#1001').closest('tr')).getByRole('button', { name: 'Xem hóa đơn' }));

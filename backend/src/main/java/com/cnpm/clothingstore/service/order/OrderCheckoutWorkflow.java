@@ -24,6 +24,7 @@ public final class OrderCheckoutWorkflow {
     private final PayosService payos;
     private final StockService stock;
     private final OrderPaymentWorkflow orderPaymentWorkflow;
+    private OrderPromotionService orderPromotions;
     public OrderCheckoutWorkflow(OrderRepository orders, ProductRepository products, CartItemRepository carts, PaymentRepository payments, VoucherService vouchers, NotificationService notifications, PayosService payos, StockService stock, OrderPaymentWorkflow orderPaymentWorkflow) {
         this.orders = orders;
         this.products = products;
@@ -34,6 +35,10 @@ public final class OrderCheckoutWorkflow {
         this.payos = payos;
         this.stock = stock;
         this.orderPaymentWorkflow = orderPaymentWorkflow;
+    }
+
+    public void setOrderPromotions(OrderPromotionService orderPromotions) {
+        this.orderPromotions = orderPromotions;
     }
 
     public Checkout create(User customer, CheckoutRequest request) {
@@ -62,20 +67,25 @@ public final class OrderCheckoutWorkflow {
             OrderItem item = new OrderItem(); item.setOrder(order); item.setProduct(product); item.setQuantity(line.quantity()); item.setSize(OrderInput.clean(line.size())); item.setColor(OrderInput.clean(line.color())); item.setUnitPrice(CartService.price(product)); order.getItems().add(item);
             subtotal = subtotal.add(item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
         }
-        BigDecimal discount = BigDecimal.ZERO;
+        BigDecimal campaignDiscount = orderPromotions == null
+                ? BigDecimal.ZERO
+                : orderPromotions.applyCampaignPromotions(order, subtotal, now);
+        BigDecimal afterCampaign = subtotal.subtract(campaignDiscount).max(BigDecimal.ZERO);
+        BigDecimal voucherDiscount = BigDecimal.ZERO;
         StoreVoucher applied = null;
         if (request.voucherCode() != null && !request.voucherCode().isBlank()) {
-            applied = vouchers.reserve(request.voucherCode(), subtotal, order);
-            discount = order.getDiscountAmount();
+            applied = vouchers.reserve(request.voucherCode(), afterCampaign, order);
+            voucherDiscount = order.getDiscountAmount();
             OrderPromotionDetail detail = new OrderPromotionDetail();
             detail.setOrder(order);
             detail.setRuleType("VOUCHER");
             detail.setTargetLabel(applied.getCode());
             detail.setDiscountPercent("PERCENTAGE".equals(applied.getDiscountType()) ? applied.getDiscountValue() : null);
-            detail.setDiscountAmount(discount);
+            detail.setDiscountAmount(voucherDiscount);
             detail.setCreatedAt(now);
             order.getPromotionDetails().add(detail);
         }
+        BigDecimal discount = campaignDiscount.add(voucherDiscount).min(subtotal);
         BigDecimal merchandiseAfterDiscount = subtotal.subtract(discount).max(BigDecimal.ZERO);
         BigDecimal shippingFee = merchandiseAfterDiscount.compareTo(FREE_SHIPPING_THRESHOLD) < 0 ? SHIPPING_FEE : BigDecimal.ZERO;
         order.setDiscountAmount(discount); order.setShippingFee(shippingFee);

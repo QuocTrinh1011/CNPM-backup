@@ -452,6 +452,147 @@
   font-size: 13.5px;
 }
 
+.manager-shell .promotion-rule-row.is-three-cols {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr) minmax(0, .75fr) 38px;
+}
+
+.manager-shell .promotion-preset-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.manager-shell .promotion-preset-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  background: var(--admin-card);
+  color: var(--admin-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.manager-shell .promotion-preset-chip.is-checked {
+  border-color: var(--admin-primary);
+  background: var(--admin-primary-soft);
+}
+
+.manager-shell .promotion-preset-chip input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .manager-shell .promotion-rule-row.is-three-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.manager-shell .promotion-split-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.manager-shell .promotion-split-layout.has-detail {
+  grid-template-columns: minmax(0, 1.3fr) minmax(340px, 0.85fr);
+}
+
+.manager-shell .promotion-split-main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.manager-shell .promotion-table tbody tr.is-selected {
+  background: var(--admin-primary-soft);
+}
+
+.manager-shell .promotion-detail-panel {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-panel);
+  background: var(--admin-card);
+  position: sticky;
+  top: 20px;
+}
+
+.manager-shell .promotion-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.manager-shell .promotion-detail-head h3 {
+  margin: 4px 0 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.manager-shell .promotion-detail-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-control);
+  background: var(--admin-input);
+}
+
+.manager-shell .promotion-detail-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--admin-muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.manager-shell .promotion-detail-tab.is-active {
+  background: var(--admin-card);
+  color: var(--admin-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.manager-shell .promotion-detail-tab small {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--admin-input);
+  color: var(--admin-muted);
+  font-size: 11.5px;
+}
+
+.manager-shell .promotion-detail-tab.is-active small {
+  background: var(--admin-primary-soft);
+  color: var(--admin-primary);
+}
+
+@media (max-width: 1100px) {
+  .manager-shell .promotion-split-layout.has-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manager-shell .promotion-detail-panel {
+    position: static;
+  }
+}
+
 @media (max-width: 720px) {
   .manager-shell .promotion-campaign-fields,
   .manager-shell .promotion-detail-meta {

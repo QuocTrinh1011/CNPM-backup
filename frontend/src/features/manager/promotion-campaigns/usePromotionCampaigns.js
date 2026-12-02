@@ -14,6 +14,8 @@ export function usePromotionCampaigns() {
   const [notice, setNotice] = useState('');
   const [products, setProducts] = useState([]);
   const [vouchers, setVouchers] = useState([]);
+  const [invoicePresets, setInvoicePresets] = useState([]);
+  const [productPresets, setProductPresets] = useState([]);
   const [optionsLoading, setOptionsLoading] = useState(true);
   const [optionsError, setOptionsError] = useState('');
   const [editor, setEditor] = useState(null);
@@ -56,13 +58,18 @@ export function usePromotionCampaigns() {
     Promise.allSettled([
       readAllPages(page => adminApi(adminEndpoints.products({ page, size: 100, active: 'ALL' }))),
       readAllPages(page => adminApi(`/api/manager/vouchers?page=${page}&size=100`)),
-    ]).then(([productResult, voucherResult]) => {
+      adminApi(adminEndpoints.promotionLibrary()),
+    ]).then(([productResult, voucherResult, libraryResult]) => {
       if (!active) return;
       const failures = [];
       if (productResult.status === 'fulfilled') setProducts(productResult.value);
       else failures.push(`Không tải được danh sách sản phẩm: ${productResult.reason.message}`);
       if (voucherResult.status === 'fulfilled') setVouchers(voucherResult.value);
       else failures.push(`Không tải được danh sách voucher: ${voucherResult.reason.message}`);
+      if (libraryResult.status === 'fulfilled' && libraryResult.value) {
+        setInvoicePresets(libraryResult.value.invoicePresets || []);
+        setProductPresets(libraryResult.value.productPresets || []);
+      }
       setOptionsError(failures.join(' '));
     }).finally(() => { if (active) setOptionsLoading(false); });
     return () => { active = false; };
@@ -134,8 +141,16 @@ export function usePromotionCampaigns() {
       name: editor.name.trim(),
       startDate: editor.startDate,
       endDate: editor.endDate,
-      productRules: editor.productRules.map(rule => ({ productId: Number(rule.productId), discountPercent: Number(rule.discountPercent) })),
-      invoiceRules: editor.invoiceRules.map(rule => ({ minimumInvoiceAmount: Number(rule.minimumInvoiceAmount), discountPercent: Number(rule.discountPercent) })),
+      productRules: editor.productRules.map(rule => ({
+        productId: Number(rule.productId),
+        discountPercent: Number(rule.discountPercent),
+        quantityLimit: rule.quantityLimit === '' || rule.quantityLimit == null ? null : Number(rule.quantityLimit),
+      })),
+      invoiceRules: editor.invoiceRules.map((rule, index) => ({
+        tierName: rule.tierName?.trim() || `Mức ${index + 1}`,
+        minimumInvoiceAmount: Number(rule.minimumInvoiceAmount),
+        discountPercent: Number(rule.discountPercent),
+      })),
       voucherRules: editor.voucherRules.map(rule => ({ voucherId: Number(rule.voucherId), discountPercent: Number(rule.discountPercent) })),
     };
     try {
@@ -167,6 +182,7 @@ export function usePromotionCampaigns() {
   return {
     campaigns, page, setPage, totalPages, searchText, setSearchText, search,
     listLoading, listError, setListError, notice, products, vouchers,
+    invoicePresets, productPresets,
     optionsLoading, optionsError, editor, setEditor, editingId, setEditingId,
     formError, saving, detailId, detail, detailLoading, detailError, deletingId,
     closeDetail, productNames, voucherCodes, searchCampaigns, openCreate,

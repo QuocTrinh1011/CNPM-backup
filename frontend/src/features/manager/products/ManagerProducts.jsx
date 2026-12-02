@@ -186,7 +186,7 @@ export default function Products({ notify, readOnly = false }) {
     );
   return (
     <div className="admin-panel">
-      <PanelTitle title="Danh mục sản phẩm" subtitle="Quản lý catalog và tồn kho." />
+      <PanelTitle title="Danh sách sản phẩm" subtitle="Quản lý catalog và tồn kho." />
 
       {categories.length > 0 && (
         <div className="admin-category-pills" role="tablist" aria-label="Lọc theo danh mục">

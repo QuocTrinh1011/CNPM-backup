@@ -32,7 +32,7 @@ describe('E2E database safety', () => {
       .toThrow('E2E_DATABASE_URL must not include query or fragment options.');
   });
 
-  it('pins Spring datasource settings and drops inherited Spring or JVM overrides', () => {
+  it('pins E2E datasource and timezone while dropping inherited overrides', () => {
     const database = getE2EDatabaseSettings('postgresql://e2e:e2e@localhost:5433/crm_e2e');
     const env = createE2EBackendEnvironment({
       PATH: 'maven-and-java-path',
@@ -49,7 +49,7 @@ describe('E2E database safety', () => {
     expect(env.SPRING_DATASOURCE_PASSWORD).toBe('e2e');
     expect(env.SPRING_JPA_HIBERNATE_DDL_AUTO).toBe('create-drop');
     expect(env.SPRING_APPLICATION_JSON).toBeUndefined();
-    expect(env.JAVA_TOOL_OPTIONS).toBeUndefined();
+    expect(env.JAVA_TOOL_OPTIONS).toBe('-Duser.timezone=Asia/Ho_Chi_Minh');
     expect(env.MAVEN_OPTS).toBeUndefined();
   });
 });

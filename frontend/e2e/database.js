@@ -77,6 +77,7 @@ export function createE2EBackendEnvironment(sourceEnv, database) {
     SPRING_DATASOURCE_USERNAME: database.username,
     SPRING_DATASOURCE_PASSWORD: database.password,
     SPRING_JPA_HIBERNATE_DDL_AUTO: 'create-drop',
+    JAVA_TOOL_OPTIONS: '-Duser.timezone=Asia/Ho_Chi_Minh',
     SPRING_APPLICATION_NAME: 'crm-playwright-e2e',
     CORS_ORIGINS: 'http://localhost:5173,http://localhost:5174,http://localhost:5175',
     SECURE_REFRESH_COOKIE: 'false',

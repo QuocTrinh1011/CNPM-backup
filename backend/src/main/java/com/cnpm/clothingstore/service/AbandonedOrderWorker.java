@@ -11,6 +11,7 @@ import java.util.*;
 public class AbandonedOrderWorker {
     private final OrderRepository orders;private final PaymentRepository payments;private final PaymentAttemptRepository attempts;
     private final StockService stock;private final VoucherService vouchers;private final NotificationService notifications;private final PaymentReconciliationService reconciliation;
+    @org.springframework.beans.factory.annotation.Autowired(required = false) private OrderPromotionService orderPromotions;
     public AbandonedOrderWorker(OrderRepository orders,PaymentRepository payments,PaymentAttemptRepository attempts,StockService stock,VoucherService vouchers,NotificationService notifications,PaymentReconciliationService reconciliation){this.orders=orders;this.payments=payments;this.attempts=attempts;this.stock=stock;this.vouchers=vouchers;this.notifications=notifications;this.reconciliation=reconciliation;}
     @Transactional(propagation=Propagation.REQUIRES_NEW) public String cancel(Long id,Instant now,Duration grace){
         Order o=orders.findForStatusUpdate(id).orElse(null);
@@ -24,7 +25,7 @@ public class AbandonedOrderWorker {
         if(result!=PaymentReconciliationService.Result.UNPAID)return result.name();
         o.setStatus("CANCELLED");o.setPaymentStatus("CANCELLED");o.setCancelReason("Tự hủy do quá "+grace.toHours()+" giờ sau hạn thanh toán PayOS.");o.setUpdatedAt(now);
         payments.findByOrderId(id).ifPresent(p->{p.setStatus("CANCELLED");p.setUpdatedAt(now);payments.save(p);});
-        stock.release(o);vouchers.release(o);orders.save(o);
+        stock.release(o);vouchers.release(o);if(orderPromotions!=null)orderPromotions.releaseOrderPromotions(o);orders.save(o);
         notifications.create(o.getCustomer(),"Đơn hàng tự động hủy","Đơn #"+o.getOrderCode()+" đã quá thời gian thanh toán và được hủy; sản phẩm và lượt voucher đã được giải phóng.","ORDER_AUTO_CANCELLED",id);return "CANCELLED";
     }
     @Transactional(propagation=Propagation.REQUIRES_NEW) public void expire(Long id,Instant now){

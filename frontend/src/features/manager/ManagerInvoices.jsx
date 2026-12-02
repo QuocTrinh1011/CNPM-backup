@@ -98,7 +98,7 @@ export default function ManagerInvoices() {
             <>
               <Table
                 className="invoice-table"
-                headers={['Mã hóa đơn', 'Khách hàng', 'Tạm tính', 'Giảm giá', 'Tổng thanh toán', 'Thanh toán', 'Trạng thái đơn', 'Thao tác']}
+                headers={['Mã hóa đơn', 'Ngày lập', 'Tạm tính', 'Giảm giá', 'Tổng thanh toán', 'Thanh toán', 'Trạng thái đơn', 'Thao tác']}
                 empty={{ description: 'Thử đổi từ khóa, trạng thái thanh toán hoặc khoảng ngày.' }}
               >
                 {invoices.map(invoice => {
@@ -109,11 +109,9 @@ export default function ManagerInvoices() {
                     <tr key={invoice.id}>
                       <td data-label="Mã hóa đơn">
                         <span className="admin-order-code-badge">#{invoice.orderCode}</span>
-                        <small className="admin-table-subline">{date(invoice.createdAt)}</small>
                       </td>
-                      <td data-label="Khách hàng">
-                        <b>{invoice.customer?.fullName || '—'}</b>
-                        <small className="admin-table-subline">{invoice.customer?.email || ''}</small>
+                      <td data-label="Ngày lập">
+                        <span>{date(invoice.createdAt)}</span>
                       </td>
                       <td data-label="Tạm tính">{money(subtotal)}</td>
                       <td data-label="Giảm giá">

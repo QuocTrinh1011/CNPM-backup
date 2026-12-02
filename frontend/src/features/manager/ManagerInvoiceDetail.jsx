@@ -65,6 +65,23 @@ export default function ManagerInvoiceDetail({ orderId, onClose, focusTarget }) 
               {paymentLabels[order.paymentStatus] || order.paymentStatus || '—'}
             </span>
           </div>
+          <h3>Sản phẩm</h3>
+          <Table
+            headers={['Sản phẩm', 'SL', 'Đơn giá', 'Thành tiền']}
+            empty={{ description: 'Chưa có sản phẩm trong hóa đơn.' }}
+          >
+            {(order.items || []).map(item => {
+              const variant = [item.size, item.color].filter(Boolean).join(' / ');
+              return (
+                <tr key={item.id}>
+                  <td data-label="Sản phẩm"><b>{item.product?.name || 'Sản phẩm'}</b>{variant && <small className="admin-table-subline">{variant}</small>}</td>
+                  <td data-label="SL">{item.quantity}</td>
+                  <td data-label="Đơn giá">{money(item.unitPrice)}</td>
+                  <td data-label="Thành tiền"><b>{money(Number(item.unitPrice || 0) * item.quantity)}</b></td>
+                </tr>
+              );
+            })}
+          </Table>
           <div className="admin-detail-grid">
             <div>
               <span><User size={12} className="manager-inline-icon" />Khách hàng</span>
@@ -94,23 +111,6 @@ export default function ManagerInvoiceDetail({ orderId, onClose, focusTarget }) 
               </div>
             )}
           </div>
-          <h3>Sản phẩm</h3>
-          <Table
-            headers={['Sản phẩm', 'SL', 'Đơn giá', 'Thành tiền']}
-            empty={{ description: 'Chưa có sản phẩm trong hóa đơn.' }}
-          >
-            {(order.items || []).map(item => {
-              const variant = [item.size, item.color].filter(Boolean).join(' / ');
-              return (
-                <tr key={item.id}>
-                  <td data-label="Sản phẩm"><b>{item.product?.name || 'Sản phẩm'}</b>{variant && <small className="admin-table-subline">{variant}</small>}</td>
-                  <td data-label="SL">{item.quantity}</td>
-                  <td data-label="Đơn giá">{money(item.unitPrice)}</td>
-                  <td data-label="Thành tiền"><b>{money(Number(item.unitPrice || 0) * item.quantity)}</b></td>
-                </tr>
-              );
-            })}
-          </Table>
           <h3>Chi tiết khuyến mãi</h3>
           <Table
             headers={['Loại', 'Chi tiết áp dụng', 'Giảm']}

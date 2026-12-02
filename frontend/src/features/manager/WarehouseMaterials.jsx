@@ -80,10 +80,10 @@ export default function WarehouseMaterials() {
 
   if (materials === null && !error) return <PanelLoading />;
   return <section className="admin-panel warehouse-workspace">
-    <PanelTitle title="Nguyên liệu và nhập kho" subtitle="Theo dõi tồn nguyên liệu, lập danh mục và ghi nhận phiếu nhập từ nhà cung cấp." />
+    <PanelTitle title="Nguyên liệu và nhập kho" subtitle="Theo dõi tồn nguyên liệu, lập danh sách và ghi nhận phiếu nhập từ nhà cung cấp." />
     <Tabs
       tabs={[
-        { key: 'materials', label: 'Danh mục nguyên liệu', icon: <Boxes size={16} /> },
+        { key: 'materials', label: 'Danh sách nguyên liệu', icon: <Boxes size={16} /> },
         { key: 'receipts', label: 'Phiếu nhập nguyên liệu', icon: <ClipboardPlus size={16} /> },
       ]}
       value={mode}
@@ -102,7 +102,7 @@ export default function WarehouseMaterials() {
         </div>
         <div className="warehouse-actions"><button className="admin-primary" disabled={busy}>{busy ? 'Đang lưu…' : editing ? 'Lưu nguyên liệu' : 'Lưu nguyên liệu'}</button>{editing && <button type="button" className="admin-action" onClick={() => { setEditing(null); setForm({ code: '', name: '', unit: '' }); }}>Hủy sửa</button>}</div>
       </form>
-      <div className="warehouse-section-head"><h3>Danh mục nguyên liệu</h3><button type="button" className="admin-action" onClick={retry}>Tải lại</button></div>
+      <div className="warehouse-section-head"><h3>Danh sách nguyên liệu</h3><button type="button" className="admin-action" onClick={retry}>Tải lại</button></div>
       <Table headers={['Mã', 'Nguyên liệu', 'Đơn vị', 'Tồn khả dụng', 'Trạng thái', 'Thao tác']}>
         {(materials || []).map(material => <tr key={material.id}><td>{material.code}</td><td>{material.name}</td><td>{material.unit}</td><td>{material.availableQuantity}</td><td>{material.active ? 'Đang sử dụng' : 'Ngừng sử dụng'}</td><td><button type="button" className="admin-action" onClick={() => { setEditing(material); setForm({ code: material.code, name: material.name, unit: material.unit }); }}>Sửa</button></td></tr>)}
       </Table>

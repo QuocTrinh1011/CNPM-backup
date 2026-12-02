@@ -7,8 +7,8 @@ export const dateLabel = value => {
 };
 export const percentLabel = value => `${Number(value || 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%`;
 export const blankCampaign = () => ({ code: '', name: '', startDate: '', endDate: '', productRules: [], invoiceRules: [], voucherRules: [] });
-export const blankProductRule = () => ({ productId: '', discountPercent: '' });
-export const blankInvoiceRule = () => ({ minimumInvoiceAmount: '', discountPercent: '' });
+export const blankProductRule = () => ({ productId: '', discountPercent: '', quantityLimit: '' });
+export const blankInvoiceRule = () => ({ tierName: '', minimumInvoiceAmount: '', discountPercent: '' });
 export const blankVoucherRule = () => ({ voucherId: '', discountPercent: '' });
 export async function readAllPages(loadPage) {
   const first = await loadPage(0);
@@ -26,8 +26,16 @@ export function toForm(campaign) {
     name: campaign.name || '',
     startDate: campaign.startDate || '',
     endDate: campaign.endDate || '',
-    productRules: (campaign.productRules || []).map(rule => ({ productId: String(rule.productId), discountPercent: String(rule.discountPercent) })),
-    invoiceRules: (campaign.invoiceRules || []).map(rule => ({ minimumInvoiceAmount: String(rule.minimumInvoiceAmount), discountPercent: String(rule.discountPercent) })),
+    productRules: (campaign.productRules || []).map(rule => ({
+      productId: String(rule.productId),
+      discountPercent: String(rule.discountPercent),
+      quantityLimit: rule.quantityLimit == null ? '' : String(rule.quantityLimit),
+    })),
+    invoiceRules: (campaign.invoiceRules || []).map(rule => ({
+      tierName: rule.tierName || '',
+      minimumInvoiceAmount: String(rule.minimumInvoiceAmount),
+      discountPercent: String(rule.discountPercent),
+    })),
     voucherRules: (campaign.voucherRules || []).map(rule => ({ voucherId: String(rule.voucherId), discountPercent: String(rule.discountPercent) })),
   };
 }

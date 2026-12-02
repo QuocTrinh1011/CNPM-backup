@@ -36,6 +36,15 @@ public class OrderPromotionDetail {
     @Column(name = "discount_amount", nullable = false, precision = 15, scale = 2)
     private BigDecimal discountAmount = BigDecimal.ZERO;
 
+    @Column(name = "product_rule_id")
+    private Long productRuleId;
+
+    @Column(name = "applied_quantity", nullable = false)
+    private int appliedQuantity = 0;
+
+    @Column(name = "released_at")
+    private Instant releasedAt;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -58,6 +67,12 @@ public class OrderPromotionDetail {
     public void setDiscountPercent(BigDecimal discountPercent) { this.discountPercent = discountPercent; }
     public BigDecimal getDiscountAmount() { return discountAmount; }
     public void setDiscountAmount(BigDecimal discountAmount) { this.discountAmount = discountAmount; }
+    public Long getProductRuleId() { return productRuleId; }
+    public void setProductRuleId(Long productRuleId) { this.productRuleId = productRuleId; }
+    public int getAppliedQuantity() { return appliedQuantity; }
+    public void setAppliedQuantity(int appliedQuantity) { this.appliedQuantity = appliedQuantity; }
+    public Instant getReleasedAt() { return releasedAt; }
+    public void setReleasedAt(Instant releasedAt) { this.releasedAt = releasedAt; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

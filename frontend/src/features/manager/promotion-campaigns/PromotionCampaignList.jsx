@@ -2,7 +2,7 @@ import React from 'react';
 import { BadgePercent, ChevronLeft, ChevronRight, Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { dateLabel } from './promotionCampaignUtils';
 
-export function PromotionCampaignList({ campaigns, setPage, totalPages, searchText, setSearchText, search, listLoading, listError, notice, searchCampaigns, openCreate, openDetail, openEdit, saving, deletingId, deleteCampaign, currentPage }) {
+export function PromotionCampaignList({ campaigns, setPage, totalPages, searchText, setSearchText, search, listLoading, listError, notice, searchCampaigns, openCreate, openDetail, openEdit, saving, deletingId, deleteCampaign, currentPage, selectedDetailId = null }) {
   return (
     <>
     <div className="promotion-page-heading">
@@ -27,7 +27,7 @@ export function PromotionCampaignList({ campaigns, setPage, totalPages, searchTe
         <tbody>
           {listLoading && campaigns.length === 0 && <tr><td colSpan="4"><p className="promotion-empty" role="status">Đang tải chiến dịch...</p></td></tr>}
           {!listLoading && campaigns.length === 0 && <tr><td colSpan="4"><p className="promotion-empty">{search ? 'Không tìm thấy chiến dịch phù hợp.' : 'Chưa có chiến dịch khuyến mãi.'}</p></td></tr>}
-          {campaigns.map(campaign => <tr key={campaign.id}>
+          {campaigns.map(campaign => <tr key={campaign.id} className={selectedDetailId === campaign.id ? 'is-selected' : undefined}>
             <td><strong>{campaign.name}</strong><small className="promotion-code">{campaign.code}</small></td>
             <td>{dateLabel(campaign.startDate)} – {dateLabel(campaign.endDate)}</td>
             <td><div className="promotion-counts"><span>SP {campaign.productRuleCount}</span><span>Hóa đơn {campaign.invoiceRuleCount}</span><span>Voucher {campaign.voucherRuleCount}</span></div></td>

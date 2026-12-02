@@ -33,6 +33,16 @@ export function PanelLoading() {
   );
 }
 
+function withTableCellLabels(cells, headers, index = { value: 0 }) {
+  return React.Children.map(cells, cell => {
+    if (!React.isValidElement(cell)) return cell;
+    if (cell.type === React.Fragment) {
+      return React.cloneElement(cell, {}, withTableCellLabels(cell.props.children, headers, index));
+    }
+    return React.cloneElement(cell, { 'data-label': headers[index.value++] });
+  });
+}
+
 export function Table({ headers, children, className = '', loading = false, skeletonRows = 5, empty, sticky = false, ariaLabel }) {
   const hasRows = React.Children.count(children) > 0;
   const emptyCopy = typeof empty === 'object' && empty ? empty : { description: empty };
@@ -58,7 +68,9 @@ export function Table({ headers, children, className = '', loading = false, skel
               </tr>
             ))
           ) : hasRows ? (
-            React.Children.map(children,row=>React.isValidElement(row)?React.cloneElement(row,{},React.Children.map(row.props.children,(cell,index)=>React.isValidElement(cell)?React.cloneElement(cell,{'data-label':headers[index]}):cell)):row)
+            React.Children.map(children, row => React.isValidElement(row)
+              ? React.cloneElement(row, {}, withTableCellLabels(row.props.children, headers))
+              : row)
           ) : (
             <tr>
               <td className="admin-table-empty" colSpan={headers.length}>

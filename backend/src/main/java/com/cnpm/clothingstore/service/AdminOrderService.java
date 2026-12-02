@@ -34,6 +34,7 @@ public class AdminOrderService extends AdminServiceSupport {
     private final NotificationService notifications;
     private final VoucherService vouchers;
     private final StockService stock;
+    @org.springframework.beans.factory.annotation.Autowired(required = false) private OrderPromotionService orderPromotions;
     @org.springframework.beans.factory.annotation.Autowired
     public AdminOrderService(OrderRepository orders, NotificationService notifications, VoucherService vouchers, PaymentRepository payments, StockService stock) { this.orders = orders; this.notifications = notifications; this.vouchers=vouchers; this.payments=payments; this.stock=stock; }
     public Page<Order> list(String status, int page, int size) {
@@ -66,7 +67,7 @@ public class AdminOrderService extends AdminServiceSupport {
                 if (reason.equals(order.getCancelReason())) return order;
                 throw new ApiException(HttpStatus.CONFLICT, "CANCEL_REASON_ALREADY_SET", "Đơn hàng đã có lý do hủy, không thể ghi đè.");
             }
-            if (!"CANCELLED".equals(order.getStatus())) { stock.release(order); vouchers.release(order); }
+            if (!"CANCELLED".equals(order.getStatus())) { stock.release(order); vouchers.release(order); if (orderPromotions != null) orderPromotions.releaseOrderPromotions(order); }
             if ("PAYOS".equals(order.getPaymentMethod()) && "PENDING".equals(order.getPaymentStatus())) {
                 order.setPaymentStatus("CANCELLED");
                 payments.findByOrderId(order.getId()).ifPresent(payment -> { payment.setStatus("CANCELLED"); payment.setUpdatedAt(Instant.now()); payments.save(payment); });

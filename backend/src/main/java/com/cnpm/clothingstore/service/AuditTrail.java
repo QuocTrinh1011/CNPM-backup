@@ -15,8 +15,8 @@ import java.util.*;
 public class AuditTrail {
     public static final String ACTOR_ATTRIBUTE="com.cnpm.clothingstore.service.AuditTrail.actor";
     public record Actor(Long id,String name,String role) {}
-    public record PromotionProductRuleSnapshot(Long productId,BigDecimal discountPercent) {}
-    public record PromotionInvoiceRuleSnapshot(BigDecimal minimumInvoiceAmount,BigDecimal discountPercent) {}
+    public record PromotionProductRuleSnapshot(Long productId,BigDecimal discountPercent,Integer quantityLimit) {}
+    public record PromotionInvoiceRuleSnapshot(BigDecimal minimumInvoiceAmount,BigDecimal discountPercent,String tierName) {}
     public record PromotionVoucherRuleSnapshot(Long voucherId,BigDecimal discountPercent) {}
     public record PromotionCampaignSnapshot(Long id,String code,String name,LocalDate startDate,LocalDate endDate,
             List<PromotionProductRuleSnapshot> productRules,List<PromotionInvoiceRuleSnapshot> invoiceRules,

@@ -28,7 +28,7 @@ test('Sales manager loads orders, invoices, vouchers, promotion campaigns, and r
   await signIn(page, MANAGER_SALES_EMAIL);
   await expectRouteAndApi(page, '/manager/orders', 'Đơn hàng', '/api/manager/orders');
   await expectRouteAndApi(page, '/manager/invoices', 'Hóa đơn', '/api/manager/orders');
-  await expectRouteAndApi(page, '/manager/vouchers', 'Voucher', '/api/manager/vouchers');
+  await expectRouteAndApi(page, '/manager/vouchers', 'Khuyến mãi', '/api/manager/vouchers');
   await expectRouteAndApi(page, '/manager/promotions', 'Chiến dịch khuyến mãi', '/api/manager/promotions');
   await expectRouteAndApi(page, '/manager/reports', 'Báo cáo', '/api/manager/reports');
   await expect(page.getByRole('heading', { name: 'Xu hướng thu chi' })).toBeVisible();

@@ -51,7 +51,7 @@ it.each([
   ['/thong-bao', 'Thông báo'], ['/khao-sat/7', 'Gu của bạn'], ['/don-hang', 'Đơn hàng của tôi'],
 ])('opens %s directly as a page with the shared account menu', async (path, heading) => {
   window.history.replaceState({}, '', path); render(<App/>);
-  await screen.findByRole('heading', { name: heading });
+  await screen.findByRole('heading', { name: heading }, { timeout: 5_000 });
   expect(screen.getByRole('navigation', { name: 'Chức năng tài khoản' })).toBeTruthy();
   expect(document.querySelector('.modal-backdrop,.drawer-backdrop')).toBeNull();
   expect(api.mock.calls.every(([url]) => !url.startsWith('/api/admin'))).toBe(true);

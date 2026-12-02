@@ -482,6 +482,8 @@ CREATE TABLE IF NOT EXISTS promotion_product_rules (
     campaign_id BIGINT NOT NULL REFERENCES promotion_campaigns(id) ON DELETE CASCADE,
     product_id BIGINT NOT NULL REFERENCES products(product_id) ON DELETE RESTRICT,
     discount_percent NUMERIC(5,2) NOT NULL CHECK (discount_percent > 0 AND discount_percent <= 100),
+    quantity_limit INTEGER CHECK (quantity_limit IS NULL OR quantity_limit > 0),
+    used_quantity INTEGER NOT NULL DEFAULT 0 CHECK (used_quantity >= 0),
     CONSTRAINT uq_promotion_product_rule UNIQUE(campaign_id,product_id)
 );
 
@@ -490,6 +492,7 @@ CREATE TABLE IF NOT EXISTS promotion_invoice_rules (
     campaign_id BIGINT NOT NULL REFERENCES promotion_campaigns(id) ON DELETE CASCADE,
     minimum_invoice_amount NUMERIC(15,2) NOT NULL CHECK (minimum_invoice_amount >= 0),
     discount_percent NUMERIC(5,2) NOT NULL CHECK (discount_percent > 0 AND discount_percent <= 100),
+    tier_name VARCHAR(60),
     CONSTRAINT uq_promotion_invoice_rule UNIQUE(campaign_id,minimum_invoice_amount)
 );
 
@@ -502,6 +505,25 @@ CREATE TABLE IF NOT EXISTS promotion_voucher_rules (
 );
 CREATE INDEX IF NOT EXISTS idx_promotion_campaign_dates ON promotion_campaigns(start_date,end_date);
 
+CREATE TABLE IF NOT EXISTS promotion_invoice_presets (
+    id BIGSERIAL PRIMARY KEY,
+    tier_name VARCHAR(60) NOT NULL,
+    minimum_invoice_amount NUMERIC(15,2) NOT NULL CHECK (minimum_invoice_amount >= 0),
+    discount_percent NUMERIC(5,2) NOT NULL CHECK (discount_percent > 0 AND discount_percent <= 100),
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS promotion_product_presets (
+    id BIGSERIAL PRIMARY KEY,
+    product_id BIGINT NOT NULL REFERENCES products(product_id) ON DELETE RESTRICT,
+    discount_percent NUMERIC(5,2) NOT NULL CHECK (discount_percent > 0 AND discount_percent <= 100),
+    quantity_limit INTEGER CHECK (quantity_limit IS NULL OR quantity_limit > 0),
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT uq_promotion_product_preset UNIQUE(product_id)
+);
+
 CREATE TABLE IF NOT EXISTS order_promotion_details (
     id BIGSERIAL PRIMARY KEY,
     order_id BIGINT NOT NULL REFERENCES orders(order_id) ON DELETE CASCADE,
@@ -512,6 +534,9 @@ CREATE TABLE IF NOT EXISTS order_promotion_details (
     target_label VARCHAR(255) NOT NULL,
     discount_percent NUMERIC(5,2),
     discount_amount NUMERIC(15,2) NOT NULL DEFAULT 0,
+    product_rule_id BIGINT REFERENCES promotion_product_rules(id) ON DELETE SET NULL,
+    applied_quantity INTEGER NOT NULL DEFAULT 0,
+    released_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_order_promotion_details_order ON order_promotion_details(order_id, id);

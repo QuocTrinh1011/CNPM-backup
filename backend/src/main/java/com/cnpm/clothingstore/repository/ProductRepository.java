@@ -9,5 +9,14 @@ public interface ProductRepository extends JpaRepository<Product,Long>, JpaSpeci
     Page<Product> searchCatalogFiltered(@Param("keyword") String keyword,@Param("category") String category,@Param("subCategory") String subCategory,@Param("gender") String gender,@Param("minPrice") BigDecimal minPrice,@Param("maxPrice") BigDecimal maxPrice,@Param("onSale") boolean onSale,Pageable pageable);
     default Page<Product> searchCatalog(String keyword,String category,String gender,BigDecimal minPrice,BigDecimal maxPrice,Pageable pageable){return searchCatalogFiltered(keyword,category,"",gender,minPrice,maxPrice,false,pageable);}
     @Query("select distinct p.categoryEntity.name from Product p where p.active=true and p.categoryEntity is not null order by p.categoryEntity.name") List<String> findActiveCategories();
+    @Query("select p.id as productId, p.name as productName, p.price as regularPrice, p.salePrice as salePrice from Product p where p.active=true and p.salePrice is not null and p.salePrice > 0 and p.salePrice < p.price order by p.name")
+    List<CurrentSaleProduct> findCurrentSaleProducts();
     @Lock(LockModeType.PESSIMISTIC_WRITE) @Query("select p from Product p where p.id=:id") Optional<Product> findLockedById(@Param("id") Long id);
+
+    interface CurrentSaleProduct {
+        Long getProductId();
+        String getProductName();
+        BigDecimal getRegularPrice();
+        BigDecimal getSalePrice();
+    }
 }

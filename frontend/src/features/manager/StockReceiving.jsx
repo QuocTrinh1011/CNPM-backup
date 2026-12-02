@@ -162,6 +162,14 @@ export default function StockReceiving() {
               <button type="button" className="manager-icon-btn" aria-label="Đóng chi tiết phiếu nhập" onClick={() => setDetailId(null)}><X size={18} /></button>
             </div>
             {detailLoading ? <p role="status">Đang tải...</p> : detailError ? <InlineNotice tone="danger">{detailError}</InlineNotice> : detail && <>
+              <h4>Danh sách sản phẩm nhập</h4>
+              <div className="stock-table-scroll">
+                <table className="stock-items-table">
+                  <thead><tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+                  <tbody>{detail.items.map(item => <tr key={item.id}><td>{item.productName}</td><td>{item.quantity}</td><td>{money(item.unitCost)}</td><td>{money(item.lineTotal)}</td></tr>)}</tbody>
+                  <tfoot><tr><th colSpan="3">Tổng phiếu</th><th>{money(detail.totalCost)}</th></tr></tfoot>
+                </table>
+              </div>
               <div className="admin-detail-grid">
                 <div>
                   <span><Truck size={12} className="manager-inline-icon" />Nhà cung cấp</span>
@@ -178,14 +186,6 @@ export default function StockReceiving() {
                     <b>{detail.note}</b>
                   </div>
                 )}
-              </div>
-              <h4>Danh sách sản phẩm nhập</h4>
-              <div className="stock-table-scroll">
-                <table className="stock-items-table">
-                  <thead><tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
-                  <tbody>{detail.items.map(item => <tr key={item.id}><td>{item.productName}</td><td>{item.quantity}</td><td>{money(item.unitCost)}</td><td>{money(item.lineTotal)}</td></tr>)}</tbody>
-                  <tfoot><tr><th colSpan="3">Tổng phiếu</th><th>{money(detail.totalCost)}</th></tr></tfoot>
-                </table>
               </div>
               <div className="admin-dialog-actions"><button type="button" className="admin-action" onClick={() => setDetailId(null)}>Đóng</button></div>
             </>}

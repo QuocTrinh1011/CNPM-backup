@@ -122,7 +122,7 @@ async function createProductionFixture(page, runId) {
   ]));
   await expect(page.getByRole('status').filter({ hasText: receipt.receiptCode })).toContainText(receipt.receiptCode);
 
-  await page.getByRole('tab', { name: 'Danh mục nguyên liệu' }).click();
+  await page.getByRole('tab', { name: 'Danh sách nguyên liệu' }).click();
   await expect(materialRow.locator('td').nth(3)).toHaveText(new RegExp(`^${MATERIAL_QUANTITY}(?:\\.000)?$`));
 
   await page.goto(`${MANAGER_ORIGIN}/manager/recipes`);

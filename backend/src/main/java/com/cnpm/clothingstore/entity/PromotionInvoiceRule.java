@@ -20,6 +20,9 @@ public class PromotionInvoiceRule {
     @Column(name = "discount_percent", nullable = false, precision = 5, scale = 2)
     private BigDecimal discountPercent;
 
+    @Column(name = "tier_name", length = 60)
+    private String tierName;
+
     public PromotionInvoiceRule() {}
 
     public Long getId() { return id; }
@@ -29,4 +32,6 @@ public class PromotionInvoiceRule {
     public void setMinimumInvoiceAmount(BigDecimal minimumInvoiceAmount) { this.minimumInvoiceAmount = minimumInvoiceAmount; }
     public BigDecimal getDiscountPercent() { return discountPercent; }
     public void setDiscountPercent(BigDecimal discountPercent) { this.discountPercent = discountPercent; }
+    public String getTierName() { return tierName; }
+    public void setTierName(String tierName) { this.tierName = tierName; }
 }

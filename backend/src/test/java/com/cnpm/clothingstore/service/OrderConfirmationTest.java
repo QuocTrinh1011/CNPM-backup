@@ -119,7 +119,8 @@ class OrderConfirmationTest {
     @Test void waivesShippingWhenPostVoucherAmountIsExactly399000() {
         Product product = new Product(); org.springframework.test.util.ReflectionTestUtils.setField(product,"id",1L); product.setName("Áo"); product.setPrice(new BigDecimal("420000")); product.setStock(5); product.setActive(true);
         when(products.findLockedById(1L)).thenReturn(Optional.of(product));
-        doAnswer(invocation -> { ((Order) invocation.getArgument(2)).setDiscountAmount(new BigDecimal("21000")); return null; })
+        StoreVoucher voucher = voucher("TEST21");
+        doAnswer(invocation -> { ((Order) invocation.getArgument(2)).setDiscountAmount(new BigDecimal("21000")); return voucher; })
             .when(vouchers).reserve(eq("TEST21"),any(),any());
         User customer = new User(); org.springframework.test.util.ReflectionTestUtils.setField(customer,"id",2L);
 
@@ -133,7 +134,8 @@ class OrderConfirmationTest {
     @Test void payosUsesShippingFeeWhenVoucherLowersAmountBelowThreshold() {
         Product product = new Product(); org.springframework.test.util.ReflectionTestUtils.setField(product,"id",1L); product.setName("Áo"); product.setPrice(new BigDecimal("420000")); product.setStock(5); product.setActive(true);
         when(products.findLockedById(1L)).thenReturn(Optional.of(product));
-        doAnswer(invocation -> { ((Order) invocation.getArgument(2)).setDiscountAmount(new BigDecimal("21001")); return null; })
+        StoreVoucher voucher = voucher("TEST21");
+        doAnswer(invocation -> { ((Order) invocation.getArgument(2)).setDiscountAmount(new BigDecimal("21001")); return voucher; })
             .when(vouchers).reserve(eq("TEST21"),any(),any());
         when(payos.createPaymentLink(any(Order.class))).thenReturn(new PayosService.Link("link", "https://example.com/payment", "000201"));
         User customer = new User(); org.springframework.test.util.ReflectionTestUtils.setField(customer,"id",2L);
@@ -265,5 +267,13 @@ class OrderConfirmationTest {
         assertEquals("PAID",service.syncPayment(customer,9L).paymentStatus());
         assertEquals("PAID",service.syncPayment(customer,9L).paymentStatus());
         verify(notifications,times(1)).create(eq(customer),anyString(),anyString(),eq("PAYMENT_CONFIRMED"),eq(9L));
+    }
+
+    private StoreVoucher voucher(String code) {
+        StoreVoucher voucher = new StoreVoucher();
+        voucher.setCode(code);
+        voucher.setDiscountType("PERCENTAGE");
+        voucher.setDiscountValue(new BigDecimal("5"));
+        return voucher;
     }
 }

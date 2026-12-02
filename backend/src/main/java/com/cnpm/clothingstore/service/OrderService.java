@@ -29,6 +29,12 @@ public class OrderService {
     private final OrderRepository orders;
     @org.springframework.beans.factory.annotation.Autowired private AbandonedOrderWorker expiryWorker;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOrderPromotionService(OrderPromotionService orderPromotions) {
+        this.orderCheckoutWorkflow.setOrderPromotions(orderPromotions);
+        this.customerOrderActions.setOrderPromotions(orderPromotions);
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
     public OrderService(OrderRepository orders, ProductRepository products, CartItemRepository carts,
                         PaymentRepository payments, PaymentAttemptRepository attempts, PaymentWebhookEventRepository webhookEvents,

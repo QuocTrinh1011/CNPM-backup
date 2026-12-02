@@ -28,7 +28,7 @@ export default function WarehouseRecipes() {
       if (controller.signal.aborted) return;
       setProducts((productPage?.content || []).filter(product => product.active !== false));
       setMaterials((rawMaterials || []).filter(material => material.active));
-    }).catch(failure => { if (!controller.signal.aborted) setError(failure.message || 'Không tải được danh mục sản phẩm và nguyên liệu.'); })
+    }).catch(failure => { if (!controller.signal.aborted) setError(failure.message || 'Không tải được danh sách sản phẩm và nguyên liệu.'); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [reload]);

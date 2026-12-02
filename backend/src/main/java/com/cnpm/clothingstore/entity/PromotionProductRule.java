@@ -20,6 +20,12 @@ public class PromotionProductRule {
     @Column(name = "discount_percent", nullable = false, precision = 5, scale = 2)
     private BigDecimal discountPercent;
 
+    @Column(name = "quantity_limit")
+    private Integer quantityLimit;
+
+    @Column(name = "used_quantity", nullable = false)
+    private int usedQuantity = 0;
+
     public PromotionProductRule() {}
 
     public Long getId() { return id; }
@@ -29,4 +35,8 @@ public class PromotionProductRule {
     public void setProductId(Long productId) { this.productId = productId; }
     public BigDecimal getDiscountPercent() { return discountPercent; }
     public void setDiscountPercent(BigDecimal discountPercent) { this.discountPercent = discountPercent; }
+    public Integer getQuantityLimit() { return quantityLimit; }
+    public void setQuantityLimit(Integer quantityLimit) { this.quantityLimit = quantityLimit; }
+    public int getUsedQuantity() { return usedQuantity; }
+    public void setUsedQuantity(int usedQuantity) { this.usedQuantity = usedQuantity; }
 }

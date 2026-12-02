@@ -92,9 +92,8 @@ test('HR manages employee access, reports, attendance, payroll, and employee sel
     });
 
     const memberId = await createEmployee(page, member, leaderId);
-    const payrollPeriodIndex = (memberId - 1) % 900;
-    const payrollYear = year + Math.floor(payrollPeriodIndex / 12);
-    const payrollMonth = payrollPeriodIndex % 12 + 1;
+    const payrollYear = year;
+    const payrollMonth = month;
     await createEmployee(page, resignee);
     await createEmployee(page, archived);
 
@@ -233,23 +232,23 @@ test('HR manages employee access, reports, attendance, payroll, and employee sel
       await page.getByRole('button', { name: 'Lưu cấu hình' }).click();
       expect((await saveRules).status()).toBe(201);
     }
-    const payrollPeriodForm = page.locator('form.hr-filter-row');
-    await payrollPeriodForm.locator('input[type="number"]').first().fill(String(payrollYear));
-    await payrollPeriodForm.locator('select').selectOption(String(payrollMonth));
+    const payrollPeriodForm = page.locator('form.hr-payroll-period-card');
+    await payrollPeriodForm.getByLabel('Tháng').selectOption(String(payrollMonth));
     const generatePayroll = apiResponse(page, '/api/manager/hr/payroll-periods', 'POST');
     await page.getByRole('button', { name: 'Tạo kỳ lương nháp' }).click();
     const payrollResponse = await generatePayroll;
     expect(payrollResponse.status()).toBe(201);
     expect(await payrollResponse.json()).toMatchObject({ year: payrollYear, month: payrollMonth, status: 'DRAFT' });
-    await expect(page.locator('.hr-period-actions')).toContainText(`Kỳ ${payrollYear}/${String(payrollMonth).padStart(2, '0')} · DRAFT`);
+    await expect(payrollPeriodForm.locator('h3')).toContainText(`${payrollYear}/${String(payrollMonth).padStart(2, '0')}`);
+    await expect(payrollPeriodForm.locator('.hr-payroll-status-actions .hr-period-badge')).toHaveText('Bản nháp');
     const reviewPayroll = apiResponse(page, `/api/manager/hr/payroll-periods/${payrollYear}/${payrollMonth}/review`, 'POST');
     await page.getByRole('button', { name: 'Duyệt kỳ lương' }).click();
     expect((await reviewPayroll).status()).toBe(200);
-    await expect(page.locator('.hr-period-actions')).toContainText('REVIEWED');
+    await expect(payrollPeriodForm.locator('.hr-payroll-status-actions .hr-period-badge')).toHaveText('Đã duyệt');
     const publishPayroll = apiResponse(page, `/api/manager/hr/payroll-periods/${payrollYear}/${payrollMonth}/publish`, 'POST');
     await page.getByRole('button', { name: 'Công bố phiếu lương' }).click();
     expect((await publishPayroll).status()).toBe(200);
-    await expect(page.locator('.hr-period-actions')).toContainText('PUBLISHED');
+    await expect(payrollPeriodForm.locator('.hr-payroll-status-actions .hr-period-badge')).toHaveText('Đã công bố');
 
     const leaderSession = await signIn(leaderPage, leader.email, EMPLOYEE_PASSWORD);
     const teamResponse = await leaderPage.request.get(`${API_ORIGIN}/api/manager/me/team`, {
@@ -273,17 +272,6 @@ test('HR manages employee access, reports, attendance, payroll, and employee sel
       };
     });
     await memberPage.goto(`${MANAGER_ORIGIN}/manager/my-payslips`);
-    const payrollYearInput = memberPage.getByLabel('Năm', { exact: true });
-    if (await payrollYearInput.inputValue() !== String(payrollYear)) {
-      const payslips = memberPage.waitForResponse(response => {
-        const url = new URL(response.url());
-        return url.pathname === '/api/manager/me/payslips'
-          && response.request().method() === 'GET'
-          && url.searchParams.get('year') === String(payrollYear);
-      });
-      await payrollYearInput.fill(String(payrollYear));
-      expect((await payslips).status()).toBe(200);
-    }
     await expect(memberPage.locator('.hr-payslip').filter({ hasText: member.employeeCode })).toContainText('PUBLISHED');
     await memberPage.locator('.hr-payslip').filter({ hasText: member.employeeCode }).getByRole('button', { name: 'In phiếu tháng' }).click();
     await memberPage.waitForFunction(() => window.__printSnapshots?.length === 1);
