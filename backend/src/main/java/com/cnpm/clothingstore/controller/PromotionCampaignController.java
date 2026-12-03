@@ -3,7 +3,6 @@ package com.cnpm.clothingstore.controller;
 import com.cnpm.clothingstore.service.PromotionCampaignService;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,15 +43,10 @@ public class PromotionCampaignController {
     }
 
     @PutMapping("/{id}")
-    public PromotionCampaignService.CampaignDetail replace(
+    public PromotionCampaignService.CampaignDetail update(
             @PathVariable Long id,
             @RequestBody PromotionCampaignService.CampaignWriteInput input) {
         return service.replace(id, input);
     }
 
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
-    }
 }

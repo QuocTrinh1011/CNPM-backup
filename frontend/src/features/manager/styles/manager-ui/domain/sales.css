@@ -19,18 +19,18 @@
   color: var(--admin-success);
 }
 
-.manager-shell .invoice-layout {
+.manager-shell :is(.invoice-layout, .order-layout) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 16px;
 }
 
-.manager-shell .invoice-layout.has-detail {
+.manager-shell :is(.invoice-layout, .order-layout).has-detail {
   grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.8fr);
 }
 
-.manager-shell .invoice-list {
+.manager-shell :is(.invoice-list, .order-list) {
   min-width: 0;
 }
 
@@ -46,7 +46,7 @@
   white-space: nowrap;
 }
 
-.manager-shell .invoice-detail-panel {
+.manager-shell :is(.invoice-detail-panel, .order-detail-panel) {
   position: sticky;
   top: 12px;
   width: auto;
@@ -61,7 +61,7 @@
   box-shadow: var(--admin-shadow-md);
 }
 
-.manager-shell .invoice-detail-head {
+.manager-shell :is(.invoice-detail-head, .order-detail-head) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -70,25 +70,34 @@
   border-bottom: 1px solid var(--admin-border);
 }
 
-.manager-shell .invoice-detail-head h2 {
+.manager-shell :is(.invoice-detail-head, .order-detail-head) h2 {
   margin: 0;
   font-size: 19px;
   font-weight: 750;
   letter-spacing: -.02em;
 }
 
-.manager-shell .invoice-detail-panel .admin-detail-grid {
+.manager-shell :is(.invoice-detail-panel, .order-detail-panel) .admin-detail-grid {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.manager-shell .invoice-detail-panel .admin-detail-grid .admin-detail-wide {
+.manager-shell :is(.invoice-detail-panel, .order-detail-panel) .admin-detail-grid .admin-detail-wide {
   grid-column: 1;
 }
 
-.manager-shell .invoice-detail-panel h3 {
+.manager-shell :is(.invoice-detail-panel, .order-detail-panel) h3 {
   margin: 20px 0 10px;
   font-size: 15.5px;
   font-weight: 750;
+}
+
+.manager-shell .order-detail-head + .admin-status {
+  margin-top: 14px;
+}
+
+.manager-shell .order-layout.has-detail tr:has(button[aria-expanded="true"]) td,
+.manager-shell .order-layout.has-detail .admin-order-card:has(button[aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--admin-input) 65%, var(--admin-card));
 }
 
 .manager-shell .invoice-detail-panel td b {
@@ -269,8 +278,14 @@
 }
 
 @media (max-width: 1150px) {
-  .manager-shell .invoice-layout.has-detail {
+  .manager-shell :is(.invoice-layout, .order-layout).has-detail {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .manager-shell .order-detail-panel {
+    grid-row: 1;
+    position: static;
+    max-height: none;
   }
 }
 
@@ -282,7 +297,7 @@
 }
 
 @media (max-width: 600px) {
-  .manager-shell .invoice-detail-panel {
+  .manager-shell :is(.invoice-detail-panel, .order-detail-panel) {
     padding: 16px;
   }
 

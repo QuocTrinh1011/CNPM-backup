@@ -40,7 +40,9 @@ export function CartDrawer({ page = false, cart, onClose, onUpdate, updatingKeys
                 />
                 <div className="cart-line-info">
                   <h3>{item.name}</h3>
-                  <small>{money(item.unitPrice)}</small>
+                  <small>{item.discountedQuantity > 0 && item.discountedQuantity < item.quantity
+                    ? `${item.discountedQuantity} × ${money(item.salePrice)} + ${item.quantity - item.discountedQuantity} × ${money(item.regularPrice)}`
+                    : money(item.unitPrice)}</small>
                   <small>{[item.color, item.size].filter(Boolean).join(' · ')}</small>
                   {!canBuyLine(item) && <small className="shop-field-error">{Number(item.stock) > 0 ? `Chỉ còn ${item.stock} sản phẩm. Vui lòng giảm số lượng.` : 'Sản phẩm đã hết hàng.'}</small>}
                   <div className="quantity">

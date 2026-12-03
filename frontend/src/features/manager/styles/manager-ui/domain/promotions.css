@@ -202,7 +202,39 @@
   gap: 5px;
 }
 
-/* Editor contents (rendered inside ManagerDialog) */
+.manager-shell .promotion-editor-panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(14px, 1.5vw, 22px);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-panel);
+  background: var(--admin-card);
+  container-type: inline-size;
+}
+
+.manager-shell .promotion-editor-fields :is(.promotion-campaign-fields, .promotion-rule-row) label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--admin-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.manager-shell .promotion-editor-fields :is(input:not([type="checkbox"]), select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--manager-radius-control);
+  background: var(--admin-card);
+  color: var(--admin-text);
+  font: inherit;
+  font-size: 14px;
+}
+
 .manager-shell .promotion-editor-form {
   display: grid;
   gap: 12px;
@@ -261,27 +293,23 @@
 
 .manager-shell .promotion-rule-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(120px, .65fr) 36px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
   align-items: end;
-  gap: 10px;
+  gap: 8px;
 }
 
-.manager-shell .promotion-remove-rule {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 38px;
-  padding: 0;
-  border: 1px solid var(--admin-border);
-  border-radius: var(--manager-radius-control);
-  background: var(--admin-card);
+.manager-shell .promotion-rule-row > :first-child {
+  grid-column: span 2;
+}
+
+.manager-shell .promotion-rule-row > button {
+  grid-column: 3;
+  grid-row: 1;
   color: var(--admin-danger);
-  cursor: pointer;
 }
 
-.manager-shell .promotion-remove-rule:hover {
-  border-color: color-mix(in srgb, var(--admin-danger) 40%, var(--admin-border));
-  background: var(--admin-danger-soft);
+.manager-shell .promotion-rule-row p {
+  margin: 4px 0 0;
 }
 
 .manager-shell .promotion-rule-empty {
@@ -452,10 +480,6 @@
   font-size: 13.5px;
 }
 
-.manager-shell .promotion-rule-row.is-three-cols {
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr) minmax(0, .75fr) 38px;
-}
-
 .manager-shell .promotion-preset-picks {
   display: flex;
   flex-wrap: wrap;
@@ -487,9 +511,9 @@
   cursor: pointer;
 }
 
-@media (max-width: 720px) {
-  .manager-shell .promotion-rule-row.is-three-cols {
-    grid-template-columns: 1fr;
+@container (max-width: 320px) {
+  .manager-shell .promotion-campaign-fields {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -504,10 +528,33 @@
   grid-template-columns: minmax(0, 1.3fr) minmax(340px, 0.85fr);
 }
 
+.manager-shell .promotion-split-layout.has-editor {
+  grid-template-columns: minmax(0, 1fr) minmax(410px, 1.2fr);
+}
+
 .manager-shell .promotion-split-main {
   display: grid;
   gap: 16px;
   min-width: 0;
+}
+
+.manager-shell .promotion-split-layout:is(.has-detail, .has-editor) .promotion-table {
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.manager-shell .promotion-split-layout:is(.has-detail, .has-editor) .promotion-table :is(th, td) {
+  padding-inline: 8px;
+  overflow-wrap: anywhere;
+}
+
+.manager-shell .promotion-split-layout:is(.has-detail, .has-editor) .promotion-table th:last-child {
+  width: 96px;
+  white-space: nowrap;
+}
+
+.manager-shell .promotion-split-layout:is(.has-detail, .has-editor) .promotion-row-actions {
+  flex-wrap: nowrap;
 }
 
 .manager-shell .promotion-table tbody tr.is-selected {
@@ -585,7 +632,7 @@
 }
 
 @media (max-width: 1100px) {
-  .manager-shell .promotion-split-layout.has-detail {
+  .manager-shell .promotion-split-layout:is(.has-detail, .has-editor) {
     grid-template-columns: minmax(0, 1fr);
   }
   .manager-shell .promotion-detail-panel {
@@ -608,8 +655,4 @@
     flex-direction: column;
   }
 
-  .manager-shell .promotion-rule-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) 36px;
-    gap: 7px;
-  }
 }

@@ -41,6 +41,19 @@ public final class OrderCheckoutWorkflow {
         this.orderPromotions = orderPromotions;
     }
 
+    private BigDecimal addItem(Order order, Product product, RequestedItem line) {
+        BigDecimal unitPrice = product.getPrice();
+        OrderItem item = new OrderItem();
+        item.setOrder(order);
+        item.setProduct(product);
+        item.setQuantity(line.quantity());
+        item.setSize(line.size());
+        item.setColor(line.color());
+        item.setUnitPrice(unitPrice);
+        order.getItems().add(item);
+        return unitPrice.multiply(BigDecimal.valueOf(line.quantity()));
+    }
+
     public Checkout create(User customer, CheckoutRequest request) {
         if (request.deliveryAddress() == null || request.deliveryAddress().isBlank()) throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CART", "Vui lòng nhập địa chỉ giao hàng.");
         String method = request.paymentMethod() == null ? "PAYOS" : request.paymentMethod().toUpperCase(Locale.ROOT);
@@ -59,13 +72,17 @@ public final class OrderCheckoutWorkflow {
         requested = grouped.values().stream().sorted(Comparator.comparing(RequestedItem::productId)).toList();
         Instant now = Instant.now(); Order order = new Order(); order.setCustomer(customer); order.setOrderCode(nextCode()); order.setDeliveryAddress(request.deliveryAddress().trim()); order.setPaymentMethod(method); order.setCreatedAt(now); order.setUpdatedAt(now); order.setStatus("PENDING"); order.setPaymentStatus("COD".equals(method) ? "COD" : "PENDING"); order.setExpiresAt("COD".equals(method) ? null : now.plus(Duration.ofMinutes(15)));
         BigDecimal subtotal = BigDecimal.ZERO;
+        Map<Long, Product> lockedProducts = new HashMap<>();
         for (RequestedItem line : requested) {
             if (line == null || line.productId() == null || line.quantity() < 1) throw OrderInput.invalidCart();
-            Product product = stock.lockProduct(line.productId()).filter(Product::isActive).orElseThrow(OrderInput::invalidCart); OrderInput.validateVariant(product, line.size(), line.color());
+            Product product = lockedProducts.computeIfAbsent(line.productId(), id ->
+                    stock.lockProduct(id).filter(Product::isActive).orElseThrow(OrderInput::invalidCart));
+            OrderInput.validateVariant(product, line.size(), line.color());
             if (line.quantity() > product.getStock()) throw new ApiException(HttpStatus.CONFLICT, "OUT_OF_STOCK", "Sản phẩm " + product.getName() + " không đủ số lượng.");
-            product.setStock(product.getStock() - line.quantity()); product.setUpdatedAt(now); products.save(product);
-            OrderItem item = new OrderItem(); item.setOrder(order); item.setProduct(product); item.setQuantity(line.quantity()); item.setSize(OrderInput.clean(line.size())); item.setColor(OrderInput.clean(line.color())); item.setUnitPrice(CartService.price(product)); order.getItems().add(item);
-            subtotal = subtotal.add(item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+            subtotal = subtotal.add(addItem(order, product, line));
+            product.setStock(product.getStock() - line.quantity());
+            product.setUpdatedAt(now);
+            products.save(product);
         }
         BigDecimal campaignDiscount = orderPromotions == null
                 ? BigDecimal.ZERO

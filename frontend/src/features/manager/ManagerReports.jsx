@@ -52,7 +52,7 @@ function DetailReport({ type, data }) {
         <td>{row.fullName || "Hệ thống / Không xác định"}</td><td>{row.email || "—"}</td><td>{row.receiptCount}</td><td>{money(row.totalReceiptCost)}</td>
       </tr>} />;
   }
-  return <ReportTable name="Sản phẩm nổi bật" headers={["Sản phẩm", "Danh mục", "Màu", "Cỡ", "Đã bán", "Doanh thu"]}
+  return <ReportTable name="Sản phẩm nổi bật" headers={["Sản phẩm", "Danh sách", "Màu", "Cỡ", "Đã bán", "Doanh thu"]}
     rows={data.topProducts || []} renderRow={row => <tr key={JSON.stringify([row.productId, row.color, row.size])}>
       <td><b>{row.productName || "Sản phẩm"}</b></td><td>{row.categoryName || "—"}</td>
       <td><span className="manager-report-color"><i className="manager-report-color-dot" data-color={row.color || "unknown"} />{row.color || "Chưa phân loại"}</span></td>

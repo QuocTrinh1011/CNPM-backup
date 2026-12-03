@@ -189,13 +189,13 @@ export default function Products({ notify, readOnly = false }) {
       <PanelTitle title="Danh sách sản phẩm" subtitle="Quản lý catalog và tồn kho." />
 
       {categories.length > 0 && (
-        <div className="admin-category-pills" role="tablist" aria-label="Lọc theo danh mục">
+        <div className="admin-category-pills" role="tablist" aria-label="Lọc theo danh sách">
           <button
             type="button"
             className={`admin-category-pill ${!selectedCategory ? "active" : ""}`}
             onClick={() => setSelectedCategory("")}
           >
-            Tất cả danh mục
+            Tất cả danh sách
           </button>
           {categories.map((cat) => (
             <button
@@ -233,7 +233,7 @@ export default function Products({ notify, readOnly = false }) {
           <input
             type="search"
             className="admin-search-input"
-            placeholder="Tìm theo tên hoặc danh mục..."
+            placeholder="Tìm theo tên hoặc danh sách..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -277,7 +277,7 @@ export default function Products({ notify, readOnly = false }) {
         <label>Sắp xếp<select value={filters.sort} onChange={e=>changeFilters({sort:e.target.value})}><option value="createdAt">Ngày tạo</option><option value="name">Tên</option><option value="price">Giá</option><option value="stock">Tồn kho</option></select></label>
         <label>Thứ tự<select value={filters.direction} onChange={e=>changeFilters({direction:e.target.value})}><option value="DESC">Giảm dần</option><option value="ASC">Tăng dần</option></select></label>
       </div>
-      <Table className="manager-product-table" headers={readOnly ? ["Sản phẩm", "Danh mục", "Giá", "Tồn kho"] : ["Sản phẩm", "Danh mục", "Giá", "Tồn kho", ""]}>
+      <Table className="manager-product-table" headers={readOnly ? ["Sản phẩm", "Danh sách", "Giá", "Tồn kho"] : ["Sản phẩm", "Danh sách", "Giá", "Tồn kho", ""]}>
         {filteredProducts.map((product) => (
           <tr key={product.id}>
             <td>
@@ -370,7 +370,7 @@ export default function Products({ notify, readOnly = false }) {
                 </div>
 
                 <div className="admin-form-group">
-                  <label htmlFor="prod-category">DANH MỤC *</label>
+                  <label htmlFor="prod-category">DANH SÁCH *</label>
                   <input
                     id="prod-category"
                     required

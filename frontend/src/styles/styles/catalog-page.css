@@ -1,4 +1,4 @@
-/* Trang danh mục riêng: không còn cuộn từ menu về catalog ở trang chủ */
+/* Trang danh sách riêng: không còn cuộn từ menu về catalog ở trang chủ */
 .site-shell:not(.catalog-page) .catalog-section { display:none; }
 .catalog-page .hero,
 .catalog-page .category-strip,

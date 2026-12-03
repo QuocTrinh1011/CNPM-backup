@@ -22,6 +22,6 @@ export const ACCOUNT_GROUPS = [
 
 export const DIRECTORY_TITLES = {
   accounts: { title: 'Tài khoản nội bộ', desc: 'Quản trị Admin, các vai trò Manager và danh bạ nhân viên', icon: ShieldCheck },
-  products: { title: 'Tra cứu sản phẩm', desc: 'Tìm sản phẩm theo danh mục, nhà cung cấp, giá bán và tồn kho', icon: Package },
+  products: { title: 'Tra cứu sản phẩm', desc: 'Tìm sản phẩm theo danh sách, nhà cung cấp, giá bán và tồn kho', icon: Package },
   suppliers: { title: 'Nhà cung cấp', desc: 'Tra cứu đối tác theo mã, thông tin liên hệ và trạng thái hoạt động', icon: Truck },
 };

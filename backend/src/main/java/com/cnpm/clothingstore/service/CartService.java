@@ -5,7 +5,8 @@ import com.cnpm.clothingstore.entity.*; import com.cnpm.clothingstore.exception.
 @Service
 public class CartService {
     private final CartItemRepository carts; private final ProductRepository products;
-    public CartService(CartItemRepository carts,ProductRepository products){this.carts=carts;this.products=products;}
+    private final CampaignProductPricing pricing;
+    public CartService(CartItemRepository carts,ProductRepository products, CampaignProductPricing pricing){this.carts=carts;this.products=products;this.pricing=pricing;}
     @Transactional(readOnly=true) public CartSummary get(User customer){return summary(carts.findByCustomerIdOrderByIdAsc(customer.getId()));}
     @Transactional public synchronized CartSummary replace(User customer,List<LineRequest> lines){
         Map<VariantKey,LineRequest> requested=new LinkedHashMap<>();
@@ -42,10 +43,38 @@ public class CartService {
     }
     private ApiException invalid(){return new ApiException(HttpStatus.BAD_REQUEST,"INVALID_CART","Thông tin giỏ hàng chưa hợp lệ.");}
     private String normalize(String value){return value==null||value.isBlank()?null:value.trim();}
-    private CartSummary summary(List<CartItem> items){BigDecimal subtotal=BigDecimal.ZERO;int count=0;List<CartLine> lines=new ArrayList<>();for(CartItem i:items){BigDecimal price=price(i.getProduct());BigDecimal total=price.multiply(BigDecimal.valueOf(i.getQuantity()));subtotal=subtotal.add(total);count+=i.getQuantity();lines.add(new CartLine(i.getProduct().getId(),i.getProduct().getName(),i.getProduct().getImageUrl(),price,i.getQuantity(),total,i.getProduct().getStock(),i.getSize(),i.getColor()));}return new CartSummary(lines,subtotal,count);}
-    public static BigDecimal price(Product p){return p.getSalePrice()!=null?p.getSalePrice():p.getPrice();}
+    private CartSummary summary(List<CartItem> items) {
+        BigDecimal subtotal = BigDecimal.ZERO;
+        int count = 0;
+        List<CartLine> lines = new ArrayList<>();
+        var offers = items.isEmpty() ? Map.<Long, CampaignProductPricing.Offer>of() : pricing.currentOffers();
+        Map<Long, Integer> available = new HashMap<>();
+        for (CartItem item : items) {
+            Product product = item.getProduct();
+            var offer = offers.get(product.getId());
+            BigDecimal salePrice = offer == null ? null : offer.salePrice(product.getPrice());
+            BigDecimal regularPrice = product.getPrice();
+            int quantity = item.getQuantity();
+            Integer quota = offer == null ? null : offer.remaining();
+            int discounted = salePrice == null ? 0 : quantity;
+            if (quota != null) {
+                int remaining = available.getOrDefault(product.getId(), quota);
+                discounted = Math.min(discounted, remaining);
+                available.put(product.getId(), remaining - discounted);
+            }
+            BigDecimal total = regularPrice.multiply(BigDecimal.valueOf(quantity));
+            if (discounted > 0) total = total.subtract(CampaignProductPricing.discount(regularPrice, discounted, offer.percent()));
+            subtotal = subtotal.add(total);
+            count += quantity;
+            lines.add(new CartLine(product.getId(), product.getName(), product.getImageUrl(),
+                    discounted > 0 ? salePrice : regularPrice, quantity, total, product.getStock(),
+                    item.getSize(), item.getColor(), regularPrice, salePrice, quota, discounted));
+        }
+        return new CartSummary(lines, subtotal, count);
+    }
     public record LineRequest(Long productId,int quantity,String size,String color){}
     private record VariantKey(Long productId,String size,String color){}
-    public record CartLine(Long productId,String name,String imageUrl,BigDecimal unitPrice,int quantity,BigDecimal lineTotal,int stock,String size,String color){}
+    public record CartLine(Long productId,String name,String imageUrl,BigDecimal unitPrice,int quantity,BigDecimal lineTotal,int stock,String size,String color,
+                           BigDecimal regularPrice,BigDecimal salePrice,Integer catalogSaleRemaining,int discountedQuantity){}
     public record CartSummary(List<CartLine> items,BigDecimal subtotal,int itemCount){}
 }

@@ -103,6 +103,31 @@ class OrderConfirmationTest {
         verify(carts).findByCustomerIdOrderByIdAsc(2L); verifyNoInteractions(payos);
         verify(payments).save(argThat(p -> "PENDING".equals(p.getStatus())));
     }
+    @Test void checkoutChargesRegularPriceForLegacyCatalogSale() {
+        Product product = new Product();
+        org.springframework.test.util.ReflectionTestUtils.setField(product, "id", 1L);
+        product.setName("Áo");
+        product.setPrice(new BigDecimal("100000"));
+        product.setSalePrice(new BigDecimal("80000"));
+        product.setCatalogSaleLimit(5);
+        product.setSizes("M,L");
+        product.setStock(20);
+        product.setActive(true);
+        when(products.findLockedById(1L)).thenReturn(Optional.of(product));
+        User customer = new User();
+        org.springframework.test.util.ReflectionTestUtils.setField(customer, "id", 2L);
+
+        var first = service.create(customer, new OrderService.CheckoutRequest("Địa chỉ", "COD", null, List.of(
+                new OrderService.RequestedItem(1L, 3, "M", null),
+                new OrderService.RequestedItem(1L, 3, "L", null))));
+        assertEquals(0, new BigDecimal("600000").compareTo(first.order().totalAmount()));
+        assertEquals(5, product.getCatalogSaleRemaining());
+
+        var next = service.create(customer, new OrderService.CheckoutRequest("Địa chỉ", "COD", null,
+                List.of(new OrderService.RequestedItem(1L, 1, "M", null))));
+        assertEquals(0, new BigDecimal("130000").compareTo(next.order().totalAmount()));
+    }
+
     @Test void codBelowThresholdAddsShippingFeeToOrderAndPayment() {
         Product product = new Product(); org.springframework.test.util.ReflectionTestUtils.setField(product,"id",1L); product.setName("Áo"); product.setPrice(new BigDecimal("398999")); product.setStock(5); product.setActive(true);
         when(products.findLockedById(1L)).thenReturn(Optional.of(product));

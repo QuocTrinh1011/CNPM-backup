@@ -31,7 +31,7 @@ export function ProductSummary({ page, quickView, product, user, sale, openVouch
             <p className="quick-view-sku">SKU: {product.sku || product.productCode || product.code || product.id}</p>
           )}
           <div className="modal-price">
-            <strong>{money(product.salePrice || product.price)}</strong>
+            <strong>{money(product.salePrice ?? product.price)}</strong>
             {sale > 0 && (
               <>
                 <del>{money(product.price)}</del>

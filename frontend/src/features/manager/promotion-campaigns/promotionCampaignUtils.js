@@ -7,9 +7,15 @@ export const dateLabel = value => {
 };
 export const percentLabel = value => `${Number(value || 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%`;
 export const blankCampaign = () => ({ code: '', name: '', startDate: '', endDate: '', productRules: [], invoiceRules: [], voucherRules: [] });
-export const blankProductRule = () => ({ productId: '', discountPercent: '', quantityLimit: '' });
-export const blankInvoiceRule = () => ({ tierName: '', minimumInvoiceAmount: '', discountPercent: '' });
-export const blankVoucherRule = () => ({ voucherId: '', discountPercent: '' });
+export const campaignForm = campaign => ({
+  code: campaign.code || '',
+  name: campaign.name || '',
+  startDate: campaign.startDate || '',
+  endDate: campaign.endDate || '',
+  productRules: (campaign.productRules || []).map(rule => ({ ...rule, productId: String(rule.productId) })),
+  invoiceRules: (campaign.invoiceRules || []).map(rule => ({ ...rule, maxDiscountAmount: rule.maxDiscountAmount ?? '' })),
+  voucherRules: (campaign.voucherRules || []).map(rule => ({ ...rule, voucherId: String(rule.voucherId) })),
+});
 export async function readAllPages(loadPage) {
   const first = await loadPage(0);
   const records = [...(first.content || [])];
@@ -20,22 +26,10 @@ export async function readAllPages(loadPage) {
   return records;
 }
 
-export function toForm(campaign) {
-  return {
-    code: campaign.code || '',
-    name: campaign.name || '',
-    startDate: campaign.startDate || '',
-    endDate: campaign.endDate || '',
-    productRules: (campaign.productRules || []).map(rule => ({
-      productId: String(rule.productId),
-      discountPercent: String(rule.discountPercent),
-      quantityLimit: rule.quantityLimit == null ? '' : String(rule.quantityLimit),
-    })),
-    invoiceRules: (campaign.invoiceRules || []).map(rule => ({
-      tierName: rule.tierName || '',
-      minimumInvoiceAmount: String(rule.minimumInvoiceAmount),
-      discountPercent: String(rule.discountPercent),
-    })),
-    voucherRules: (campaign.voucherRules || []).map(rule => ({ voucherId: String(rule.voucherId), discountPercent: String(rule.discountPercent) })),
-  };
-}
+export const voucherDiscountLabel = voucher =>
+  voucher.discountType === 'PERCENTAGE' ? percentLabel(voucher.discountValue) : money(voucher.discountValue);
+
+export const voucherCapLabel = voucher => {
+  const cap = voucher.discountType === 'FIXED_AMOUNT' ? voucher.discountValue : voucher.maxDiscountAmount;
+  return cap == null ? 'Không giới hạn' : money(cap);
+};

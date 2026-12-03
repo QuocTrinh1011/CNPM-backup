@@ -64,7 +64,7 @@ export function ProductCard({ product, onOpen, onQuickView, isWishlisted, onWish
       <div className="product-info">
         <h3><button type="button" onClick={onOpen}>{product.name}</button></h3>
         <div className="price-row">
-          <strong>{cardPrice(product.salePrice || product.price)}</strong>
+          <strong>{cardPrice(product.salePrice ?? product.price)}</strong>
           {sale > 0 && <del>{cardPrice(product.price)}</del>}
           {sale > 0 && <span className="product-discount">-{sale}%</span>}
         </div>

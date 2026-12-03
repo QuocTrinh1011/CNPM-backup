@@ -52,6 +52,12 @@ public class Product {
     @Column(name = "sale_price", precision = 15, scale = 2)
     private BigDecimal salePrice;
 
+    @Column(name = "catalog_sale_limit")
+    private Integer catalogSaleLimit;
+
+    @Column(name = "catalog_sale_used", nullable = false)
+    private int catalogSaleUsed;
+
     @Column(name = "quantity_remaining", nullable = false)
     private int stock;
 
@@ -92,8 +98,19 @@ public class Product {
     public void setColors(String value) { colors = value; }
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal value) { price = value; }
-    public BigDecimal getSalePrice() { return salePrice; }
+    public BigDecimal getSalePrice() {
+        return catalogSaleLimit != null && catalogSaleUsed >= catalogSaleLimit ? null : salePrice;
+    }
     public void setSalePrice(BigDecimal value) { salePrice = value; }
+    @JsonIgnore public BigDecimal getConfiguredSalePrice() { return salePrice; }
+    @JsonIgnore public Integer getCatalogSaleLimit() { return catalogSaleLimit; }
+    public void setCatalogSaleLimit(Integer value) { catalogSaleLimit = value; }
+    @JsonIgnore public int getCatalogSaleUsed() { return catalogSaleUsed; }
+    public Integer getCatalogSaleRemaining() {
+        return catalogSaleLimit == null ? null : Math.max(0, catalogSaleLimit - catalogSaleUsed);
+    }
+    public void reserveCatalogSale(int quantity) { catalogSaleUsed = Math.addExact(catalogSaleUsed, quantity); }
+    public void releaseCatalogSale(int quantity) { catalogSaleUsed = Math.max(0, catalogSaleUsed - quantity); }
     public int getStock() { return stock; }
     public void setStock(int value) { stock = value; }
     public String getImageUrl() { return imageUrl; }

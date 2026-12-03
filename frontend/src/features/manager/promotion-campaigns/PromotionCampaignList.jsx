@@ -1,13 +1,13 @@
 import React from 'react';
-import { BadgePercent, ChevronLeft, ChevronRight, Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { BadgePercent, ChevronLeft, ChevronRight, Eye, Pencil, Plus, Search } from 'lucide-react';
 import { dateLabel } from './promotionCampaignUtils';
 
-export function PromotionCampaignList({ campaigns, setPage, totalPages, searchText, setSearchText, search, listLoading, listError, notice, searchCampaigns, openCreate, openDetail, openEdit, saving, deletingId, deleteCampaign, currentPage, selectedDetailId = null }) {
+export function PromotionCampaignList({ campaigns, setPage, totalPages, searchText, setSearchText, search, listLoading, listError, notice, searchCampaigns, openCreate, openDetail, openEdit, saving, currentPage, selectedCampaignId = null }) {
   return (
     <>
     <div className="promotion-page-heading">
       <div><span className="promotion-kicker"><BadgePercent size={15} /> ƯU ĐÃI CỬA HÀNG</span><h2>Chiến dịch khuyến mãi</h2><p>Quản lý chiến dịch và các quy tắc theo sản phẩm, hóa đơn hoặc voucher.</p></div>
-      <button type="button" className="admin-primary" onClick={openCreate}><Plus size={16} /> Tạo chiến dịch</button>
+      <button type="button" className="admin-primary" disabled={saving} onClick={openCreate}><Plus size={16} /> Tạo chiến dịch</button>
     </div>
 
     {notice && <p className="promotion-notice" role="status">{notice}</p>}
@@ -27,14 +27,13 @@ export function PromotionCampaignList({ campaigns, setPage, totalPages, searchTe
         <tbody>
           {listLoading && campaigns.length === 0 && <tr><td colSpan="4"><p className="promotion-empty" role="status">Đang tải chiến dịch...</p></td></tr>}
           {!listLoading && campaigns.length === 0 && <tr><td colSpan="4"><p className="promotion-empty">{search ? 'Không tìm thấy chiến dịch phù hợp.' : 'Chưa có chiến dịch khuyến mãi.'}</p></td></tr>}
-          {campaigns.map(campaign => <tr key={campaign.id} className={selectedDetailId === campaign.id ? 'is-selected' : undefined}>
+          {campaigns.map(campaign => <tr key={campaign.id} className={selectedCampaignId === campaign.id ? 'is-selected' : undefined}>
             <td><strong>{campaign.name}</strong><small className="promotion-code">{campaign.code}</small></td>
             <td>{dateLabel(campaign.startDate)} – {dateLabel(campaign.endDate)}</td>
             <td><div className="promotion-counts"><span>SP {campaign.productRuleCount}</span><span>Hóa đơn {campaign.invoiceRuleCount}</span><span>Voucher {campaign.voucherRuleCount}</span></div></td>
             <td><div className="promotion-row-actions">
-              <button type="button" className="admin-action" aria-label={`Xem ${campaign.name}`} title="Xem chi tiết" onClick={() => openDetail(campaign.id)}><Eye size={15} /></button>
-              <button type="button" className="admin-action" aria-label={`Sửa ${campaign.name}`} title="Chỉnh sửa" disabled={saving || deletingId !== null} onClick={() => openEdit(campaign)}><Pencil size={15} /></button>
-              <button type="button" className="admin-action promotion-delete" aria-label={`Xóa ${campaign.name}`} title="Xóa chiến dịch" disabled={deletingId !== null} onClick={() => deleteCampaign(campaign)}><Trash2 size={15} /></button>
+              <button type="button" className="admin-action" aria-label={`Xem ${campaign.name}`} title="Xem chi tiết" disabled={saving} onClick={() => openDetail(campaign.id)}><Eye size={15} /></button>
+              <button type="button" className="admin-action" aria-label={`Sửa ${campaign.name}`} title="Sửa chiến dịch" disabled={saving} onClick={() => openEdit(campaign.id)}><Pencil size={15} /></button>
             </div></td>
           </tr>)}
         </tbody>

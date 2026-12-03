@@ -39,9 +39,10 @@ it('automatically displays a new order and refreshes an open payment detail', as
   exists = true; await tick();
   expect(screen.getAllByText('#9009').length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole('button', { name: 'Chi tiết', exact: true })); await flush();
-  expect(screen.getByRole('dialog').textContent).toContain('Chờ thanh toán');
+  const detail = screen.getByRole('complementary', { name: 'Đơn hàng #9009' });
+  expect(detail.textContent).toContain('Chờ thanh toán');
   paid = true; await tick();
-  expect(screen.getByRole('dialog').textContent).toContain('Đã thanh toán');
+  expect(detail.textContent).toContain('Đã thanh toán');
   fireEvent.click(screen.getByLabelText('Đóng chi tiết')); await flush();
   const calls = adminApi.mock.calls.filter(([url]) => url === '/api/manager/orders/9').length;
   await tick();

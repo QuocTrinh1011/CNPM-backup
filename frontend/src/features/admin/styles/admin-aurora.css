@@ -379,6 +379,12 @@
 .admin-shell.internal-portal .internal-filters button { min-height: 44px; }
 .admin-shell.internal-portal .admin-table-wrap { max-width: 100%; overflow-x: auto; }
 .admin-shell.internal-portal td { overflow-wrap: anywhere; }
+
+.admin-shell.internal-portal .internal-product-code {
+  display: inline-block;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
 .admin-shell.internal-portal :is(button,a,input,select,textarea):focus-visible { outline: 3px solid var(--admin-primary); outline-offset: 3px; }
 .admin-shell.internal-portal .internal-login { margin: auto; max-width: 500px; }
 .admin-shell.internal-portal .internal-login::before { pointer-events: none; }

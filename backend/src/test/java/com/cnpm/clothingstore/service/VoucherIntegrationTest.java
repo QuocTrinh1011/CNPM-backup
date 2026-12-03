@@ -527,6 +527,116 @@ class VoucherIntegrationTest {
         mvc.perform(post(path+"/sync").header("Authorization",strangerToken)).andExpect(status().isNotFound());
         mvc.perform(post(path+"/retry").header("Authorization",strangerToken)).andExpect(status().isNotFound());
     }
+    @Autowired PromotionCampaignService campaignService;
+    @Autowired CartService customerCart;
+    @Autowired PromotionRuleLibraryService ruleLibrary;
+
+    @Test void productCampaignDiscountsOnlyAvailableUnitsFromTheRegularPrice() {
+        tx.executeWithoutResult(status -> {
+            var stored = products.findById(product.getId()).orElseThrow();
+            stored.setSalePrice(new BigDecimal("40000"));
+        });
+        var today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+        var campaign = campaignService.create(new PromotionCampaignService.CampaignWriteInput(code, "Demo",
+                today, today, List.of(new PromotionCampaignService.ProductRuleInput(product.getId(),
+                        new BigDecimal("10"), 2)), List.of(), List.of()));
+        try {
+            var offer = ruleLibrary.list().currentCampaignProductOffers().stream()
+                    .filter(item -> item.productId().equals(product.getId())).findFirst().orElseThrow();
+            assertEquals(0, new BigDecimal("100000").compareTo(offer.regularPrice()));
+            assertEquals(0, new BigDecimal("90000").compareTo(offer.salePrice()));
+            var cart = customerCart.add(customer, product.getId(), 3, null, null);
+            assertEquals(2, cart.items().getFirst().discountedQuantity());
+            assertEquals(0, new BigDecimal("280000").compareTo(cart.subtotal()));
+            var result = orders.create(customer, new OrderService.CheckoutRequest("Address", "COD", null,
+                    List.of(new OrderService.RequestedItem(product.getId(), 3, null, null))));
+            assertEquals(0, new BigDecimal("20000").compareTo(result.order().discountAmount()));
+            assertEquals(0, new BigDecimal("310000").compareTo(result.order().totalAmount()));
+            var nextCart = customerCart.add(customer, product.getId(), 3, null, null);
+            assertEquals(0, nextCart.items().getFirst().discountedQuantity());
+            assertEquals(0, new BigDecimal("300000").compareTo(nextCart.subtotal()));
+            Long ruleId = campaign.productRules().getFirst().id();
+            campaignService.updateProductRule(campaign.id(), ruleId,
+                    new PromotionCampaignService.ProductRuleInput(product.getId(), new BigDecimal("15"), 4));
+            var revisedRule = campaignService.get(campaign.id()).productRules().getFirst();
+            assertEquals(ruleId, revisedRule.id());
+            assertEquals(2, revisedRule.usedQuantity());
+            assertEquals(0, new BigDecimal("270000").compareTo(customerCart.get(customer).subtotal()));
+        } finally {
+            campaignService.delete(campaign.id());
+        }
+    }
+
+    @Test void campaignDisplaysTheLiveVoucherDiscountAndCap() throws Exception {
+        var voucher = admin.create(input(code, "PERCENTAGE", "10", 5));
+        var fixed = admin.create(input(code + "FIX", "FIXED_AMOUNT", "20000", 5));
+        var today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+        var campaign = campaignService.create(new PromotionCampaignService.CampaignWriteInput(code, "Demo",
+                today, today, List.of(), List.of(), List.of(
+                        new PromotionCampaignService.VoucherRuleInput(voucher.id()),
+                        new PromotionCampaignService.VoucherRuleInput(fixed.id()))));
+        try {
+            var before = campaign.voucherRules().getFirst();
+            assertEquals(0, new BigDecimal("10").compareTo(before.discountValue()));
+            admin.update(voucher.id(), mapper.readTree("{\"discountValue\":15,\"maxDiscountAmount\":12000}"));
+            var linked = campaignService.get(campaign.id()).voucherRules();
+            assertEquals(0, new BigDecimal("15").compareTo(linked.getFirst().discountValue()));
+            assertEquals(0, new BigDecimal("12000").compareTo(linked.getFirst().maxDiscountAmount()));
+            assertEquals("FIXED_AMOUNT", linked.getLast().discountType());
+            assertEquals(0, new BigDecimal("20000").compareTo(linked.getLast().discountValue()));
+            assertEquals(0, new BigDecimal("12000").compareTo(checkout("COD").order().discountAmount()));
+        } finally {
+            campaignService.delete(campaign.id());
+        }
+    }
+
+    @Test void invoiceTierCapsTheAmountChargedAtCheckout() {
+        var today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+        var cap = new BigDecimal("30000");
+        var campaign = campaignService.create(new PromotionCampaignService.CampaignWriteInput(code, "Demo",
+                today, today, List.of(), List.of(new PromotionCampaignService.InvoiceRuleInput(
+                        new BigDecimal("200000"), new BigDecimal("20"), "Mức 1", cap)), List.of()));
+        try {
+            var result = orders.create(customer, new OrderService.CheckoutRequest("Address", "COD", null,
+                    List.of(new OrderService.RequestedItem(product.getId(), 3, null, null))));
+            assertEquals(0, cap.compareTo(result.order().discountAmount()));
+            assertEquals(0, new BigDecimal("300000").compareTo(result.order().totalAmount()));
+            Long ruleId = campaign.invoiceRules().getFirst().id();
+            campaignService.updateInvoiceRule(campaign.id(), ruleId, new PromotionCampaignService.InvoiceRuleInput(
+                    new BigDecimal("200000"), new BigDecimal("20"), "Mức 1", new BigDecimal("20000")));
+            var next = orders.create(customer, new OrderService.CheckoutRequest("Address", "COD", null,
+                    List.of(new OrderService.RequestedItem(product.getId(), 3, null, null))));
+            assertEquals(0, new BigDecimal("20000").compareTo(next.order().discountAmount()));
+        } finally {
+            campaignService.delete(campaign.id());
+        }
+    }
+
+    @Test void deletingPromotionPresetsReturnsNoContentAndRemovesThemFromLibrary() throws Exception {
+        User sales = new User();
+        sales.setEmail(code + "-sales@example.test");
+        sales.setFullName("Sales");
+        sales.setPasswordHash("test-only");
+        sales.setRole("MANAGER_SALES");
+        users.save(sales);
+        String token = "Bearer " + jwt.issue(sales.getId(), "MANAGER_SALES");
+        String library = "/api/manager/promotion-library";
+        var presets = Map.of(
+                "products", Map.of("productId", product.getId(), "discountPercent", 5, "active", false),
+                "invoices", Map.of("tierName", code, "minimumInvoiceAmount", 100000, "discountPercent", 5, "maxDiscountAmount", 12000));
+        for (var preset : presets.entrySet()) {
+            var created = mvc.perform(post(library + "/" + preset.getKey()).header("Authorization", token)
+                    .contentType("application/json").content(mapper.writeValueAsString(preset.getValue())))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+            long id = mapper.readTree(created).path("id").asLong();
+            if (preset.getKey().equals("invoices")) assertEquals(12000, mapper.readTree(created).path("maxDiscountAmount").asInt());
+            String url = library + "/" + preset.getKey() + "/" + id;
+            mvc.perform(delete(url).header("Authorization", token))
+                    .andExpect(status().isNoContent()).andExpect(content().string(""));
+            mvc.perform(delete(url).header("Authorization", token)).andExpect(status().isNotFound());
+        }
+    }
+
     @Test void httpApiRequiresAdminAndRetainsPublicPreviewContract() throws Exception {
         mvc.perform(get("/api/manager/vouchers")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/manager/vouchers").header("Authorization","Bearer "+jwt.issue(customer.getId(),"CUSTOMER"))).andExpect(status().isForbidden());

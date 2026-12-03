@@ -165,7 +165,7 @@ export default function StorefrontMenuDrawer({
 
               {/* Product Categories */}
               <div className="shop-menu-section">
-                <p className="shop-menu-section-title">DANH MỤC SẢN PHẨM</p>
+                <p className="shop-menu-section-title">DANH SÁCH SẢN PHẨM</p>
                 <div className="shop-menu-nav-list">
                   <button type="button" className="shop-menu-nav-item" onClick={() => {
               setMobileMenuOpen(false);

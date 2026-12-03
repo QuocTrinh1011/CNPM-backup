@@ -23,6 +23,8 @@ ALTER TABLE products ADD COLUMN IF NOT EXISTS gender VARCHAR(20) NOT NULL DEFAUL
 ALTER TABLE products ADD COLUMN IF NOT EXISTS description VARCHAR(4000);
 ALTER TABLE products ADD COLUMN IF NOT EXISTS material VARCHAR(255);
 ALTER TABLE products ADD COLUMN IF NOT EXISTS sale_price NUMERIC(12,2);
+ALTER TABLE products ADD COLUMN IF NOT EXISTS catalog_sale_limit INTEGER CHECK (catalog_sale_limit > 0);
+ALTER TABLE products ADD COLUMN IF NOT EXISTS catalog_sale_used INTEGER NOT NULL DEFAULT 0 CHECK (catalog_sale_used >= 0);
 ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url VARCHAR(2000);
 ALTER TABLE products ADD COLUMN IF NOT EXISTS color_images JSONB NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS badge VARCHAR(80);
@@ -103,6 +105,7 @@ CREATE TABLE IF NOT EXISTS order_items (
 
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS size VARCHAR(1000);
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS color VARCHAR(1000);
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS catalog_sale_reserved BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE TABLE IF NOT EXISTS cart_items (
     id BIGSERIAL PRIMARY KEY,
@@ -488,6 +491,7 @@ CREATE TABLE IF NOT EXISTS promotion_product_rules (
 );
 
 CREATE TABLE IF NOT EXISTS promotion_invoice_rules (
+    max_discount_amount NUMERIC(15,2) CHECK (max_discount_amount > 0),
     id BIGSERIAL PRIMARY KEY,
     campaign_id BIGINT NOT NULL REFERENCES promotion_campaigns(id) ON DELETE CASCADE,
     minimum_invoice_amount NUMERIC(15,2) NOT NULL CHECK (minimum_invoice_amount >= 0),
@@ -506,6 +510,7 @@ CREATE TABLE IF NOT EXISTS promotion_voucher_rules (
 CREATE INDEX IF NOT EXISTS idx_promotion_campaign_dates ON promotion_campaigns(start_date,end_date);
 
 CREATE TABLE IF NOT EXISTS promotion_invoice_presets (
+    max_discount_amount NUMERIC(15,2) CHECK (max_discount_amount > 0),
     id BIGSERIAL PRIMARY KEY,
     tier_name VARCHAR(60) NOT NULL,
     minimum_invoice_amount NUMERIC(15,2) NOT NULL CHECK (minimum_invoice_amount >= 0),

@@ -39,7 +39,8 @@ class ManagerRoleAccessPolicyTest {
                     new RouteCase("GET", "/api/manager/products/not-a-number", Set.of()),
                     new RouteCase("GET", "/api/manager/products/12/unknown", Set.of()),
                     new RouteCase("GET", "/api/manager/suppliers/12", Set.of()),
-                    new RouteCase("GET", "/api/manager/audit-logs", Set.of())
+                    new RouteCase("GET", "/api/manager/audit-logs", Set.of()),
+                    new RouteCase("DELETE", "/api/manager/promotions/12", Set.of())
             ).toList()) {
                 assertTrue(policy.rolesFor(route.method(), route.path()).isEmpty(), route.toString());
                 assertFalse(policy.allows(role, route.method(), route.path()), role + " " + route);
@@ -203,7 +204,8 @@ class ManagerRoleAccessPolicyTest {
                 route("POST", "/api/manager/promotions", sales),
                 route("GET", "/api/manager/promotions/12", sales),
                 route("PUT", "/api/manager/promotions/12", sales),
-                route("DELETE", "/api/manager/promotions/12", sales)
+                route("PATCH", "/api/manager/promotion-library/campaigns/12/products/3", sales),
+                route("PATCH", "/api/manager/promotion-library/campaigns/12/invoices/5", sales)
         );
     }
 

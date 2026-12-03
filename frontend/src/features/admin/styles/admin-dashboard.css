@@ -339,7 +339,7 @@
 
 .admin-hot-col-chart {
   display: grid;
-  grid-template-columns: repeat(var(--hot-group-count, 4), minmax(68px, 1fr));
+  grid-template-columns: repeat(var(--hot-group-count, 4), minmax(max(68px, calc(var(--hot-product-count) * 13px)), 1fr));
   gap: 14px;
   align-items: end;
   min-height: 210px;

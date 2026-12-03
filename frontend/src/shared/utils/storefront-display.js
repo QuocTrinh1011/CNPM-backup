@@ -30,7 +30,7 @@ export const surveyOptions = (value) => {
 };
 
 export const discount = (product) =>
-  product?.salePrice && product.salePrice < product.price
+  product?.salePrice != null && product.salePrice < product.price
     ? Math.round((1 - product.salePrice / product.price) * 100)
     : 0;
 

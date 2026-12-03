@@ -9,16 +9,15 @@ export default function PromotionCampaigns() {
   const {
     campaigns, setPage, totalPages, searchText, setSearchText, search,
     listLoading, listError, notice, products, vouchers, invoicePresets, productPresets,
-    optionsLoading, optionsError, editor, setEditor, editingId, setEditingId,
-    formError, saving, detailId, detail, detailLoading, detailError, deletingId,
-    closeDetail, productNames, voucherCodes, searchCampaigns, openCreate,
-    openEdit, openDetail, updateRule, addRule, removeRule, saveCampaign,
-    deleteCampaign, currentPage,
+    optionsLoading, optionsError, editor, setEditor, editingId, closeEditor,
+    formError, saving, detailId, detail, detailLoading, detailError,
+    closeDetail, productNames, searchCampaigns, openCreate,
+    openDetail, openEdit, saveCampaign, currentPage,
   } = campaignState;
 
   return (
     <section className="admin-panel promotion-campaigns">
-      <div className={`promotion-split-layout${detailId !== null ? ' has-detail' : ''}`}>
+      <div className={`promotion-split-layout${editor ? ' has-editor' : detailId !== null ? ' has-detail' : ''}`}>
         <div className="promotion-split-main">
           <PromotionCampaignList
             campaigns={campaigns}
@@ -35,13 +34,28 @@ export default function PromotionCampaigns() {
             openDetail={openDetail}
             openEdit={openEdit}
             saving={saving}
-            deletingId={deletingId}
-            deleteCampaign={deleteCampaign}
             currentPage={currentPage}
-            selectedDetailId={detailId}
+            selectedCampaignId={editingId ?? detailId}
           />
         </div>
-        {detailId !== null && (
+        {editor ? (
+          <PromotionCampaignEditor
+            editor={editor}
+            setEditor={setEditor}
+            closeEditor={closeEditor}
+            saving={saving}
+            optionsLoading={optionsLoading}
+            optionsError={optionsError}
+            saveCampaign={saveCampaign}
+            products={products}
+            vouchers={vouchers}
+            invoicePresets={invoicePresets}
+            productPresets={productPresets}
+            productNames={productNames}
+            editing={editingId !== null}
+            formError={formError}
+          />
+        ) : detailId !== null && (
           <PromotionCampaignDetails
             detailId={detailId}
             closeDetail={closeDetail}
@@ -49,30 +63,9 @@ export default function PromotionCampaigns() {
             detailError={detailError}
             detail={detail}
             productNames={productNames}
-            voucherCodes={voucherCodes}
           />
         )}
       </div>
-      <PromotionCampaignEditor
-        editor={editor}
-        setEditor={setEditor}
-        editingId={editingId}
-        setEditingId={setEditingId}
-        saving={saving}
-        optionsError={optionsError}
-        saveCampaign={saveCampaign}
-        optionsLoading={optionsLoading}
-        products={products}
-        vouchers={vouchers}
-        invoicePresets={invoicePresets}
-        productPresets={productPresets}
-        addRule={addRule}
-        productNames={productNames}
-        voucherCodes={voucherCodes}
-        updateRule={updateRule}
-        removeRule={removeRule}
-        formError={formError}
-      />
     </section>
   );
 }

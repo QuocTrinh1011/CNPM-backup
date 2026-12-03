@@ -50,11 +50,15 @@ public class StockService {
     public void release(Order order, AuditTrail.Actor actor) {
         if (order.isStockReleased()) return;
         Map<Long, Integer> quantities = new TreeMap<>();
+        Map<Long, Integer> saleQuantities = new TreeMap<>();
         order.getItems().forEach(item -> quantities.merge(item.getProduct().getId(), item.getQuantity(), Math::addExact));
+        order.getItems().stream().filter(item -> item.isCatalogSaleReserved()).forEach(item ->
+                saleQuantities.merge(item.getProduct().getId(), item.getQuantity(), Math::addExact));
         quantities.forEach((id, quantity) -> {
             Product product = lockProduct(id).orElseThrow(() -> new ApiException(
                 HttpStatus.CONFLICT, "STOCK_RELEASE_FAILED", "Không tìm thấy sản phẩm để hoàn kho. Vui lòng kiểm tra đơn hàng."));
             product.setStock(Math.addExact(product.getStock(), quantity));
+            product.releaseCatalogSale(saleQuantities.getOrDefault(id, 0));
             product.setUpdatedAt(Instant.now());
             products.save(product);
             movements.recordChangeAs(actor, InventoryItemType.PRODUCT, id, InventoryLocation.SELLABLE, null,

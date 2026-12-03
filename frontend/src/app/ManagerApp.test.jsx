@@ -319,8 +319,10 @@ describe("manager navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sau" }));
     await waitFor(() => expect(adminApi.mock.calls.some(([url]) => url.includes("page=1"))).toBe(true));
     fireEvent.click(screen.getByRole("button", { name: "Chi tiết" }));
-    await screen.findByRole("dialog");
-    expect(screen.getByRole("dialog").textContent).toContain("Thanh toán khi nhận hàng");
+    const detail = await screen.findByRole("complementary", { name: "Đơn hàng #9009" });
+    expect(detail.textContent).toContain("Thanh toán khi nhận hàng");
+    expect([...detail.querySelectorAll("h3")].map(heading => heading.textContent)).toEqual(["Sản phẩm", "Thông tin khách hàng và đơn hàng"]);
+    expect(detail.textContent.indexOf("Tổng tiền")).toBeLessThan(detail.textContent.indexOf("Thông tin khách hàng"));
     expect(adminApi).toHaveBeenCalledWith("/api/manager/orders/9", expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { hasReturn, showReturn, returnLabel } from "../../../shared/utils/order-display";
 import { useManagerFilters, managerQuery, vietnamDateRange } from "../../../shared/hooks/useManagerFilters";
@@ -41,6 +41,7 @@ export default function Orders({ notify }) {
   const summaryEndpoint=useCallback(()=>'/api/manager/orders/summary?'+managerQuery({q:query.q,paymentStatus:query.paymentStatus,paymentReview:query.paymentReview,from:query.from,to:query.to}),[query.q,query.paymentStatus,query.paymentReview,query.from,query.to]);
   const {data:counts}=useManagerList(summaryEndpoint);
   const [detailId, setDetailId] = useState(null);
+  const detailOpener = useRef(null);
   const detailEndpoint = useCallback(() => adminEndpoints.order(detailId), [detailId]);
   const { data: detailData, loading: detailLoading, error: detailError, load: reloadDetail } =
     useManagerList(detailEndpoint, { enabled: detailId !== null });
@@ -90,9 +91,14 @@ export default function Orders({ notify }) {
       setUpdatingId(null);
     }
   };
-  const showDetail = (id) => {
+  const showDetail = (id, opener) => {
+    detailOpener.current = opener;
     if (detailId === id) void reloadDetail();
     else setDetailId(id);
+  };
+  const closeDetail = () => {
+    setDetailId(null);
+    detailOpener.current?.focus();
   };
   const orders = pageData(data);
   const filteredOrders = useMemo(() => filters.paymentMethod ? orders.filter(order => order.paymentMethod === filters.paymentMethod) : orders, [orders, filters.paymentMethod]);
@@ -180,11 +186,13 @@ export default function Orders({ notify }) {
           </>
         }
       />
+      <div className={`order-layout${detail ? " has-detail" : ""}`}>
+      <div className="order-list">
       <div className="admin-order-table">
         <Table
           headers={[
-            "Mã đơn / Ngày",
-            "Khách hàng",
+            "Mã đơn",
+            "Ngày lập hóa đơn",
             "Thanh toán",
             "Tổng tiền",
             "Trạng thái",
@@ -195,23 +203,8 @@ export default function Orders({ notify }) {
             <tr key={order.id}>
               <td>
                 <span className="admin-order-code-badge">#{order.orderCode}</span>
-                <small className="admin-table-subline">
-                  {formatDate(order.createdAt)}
-                </small>
               </td>
-              <td>
-                <div className="admin-table-customer">
-                  <span className="admin-customer-avatar">
-                    {(order.customer?.fullName || "C").trim().slice(0, 1).toUpperCase()}
-                  </span>
-                  <div>
-                    <b>{order.customer?.fullName || "Customer"}</b>
-                    <small className="admin-table-subline">
-                      {order.customer?.email || ""}
-                    </small>
-                  </div>
-                </div>
-              </td>
+              <td>{formatDate(order.createdAt)}</td>
               <td>
                 <span className="admin-payment-method">
                   {paymentMethodLabels[order.paymentMethod] ||
@@ -266,7 +259,8 @@ export default function Orders({ notify }) {
                   </select>
                   <button
                     className="admin-action"
-                    onClick={() => showDetail(order.id)}
+                    aria-expanded={detailId === order.id}
+                    onClick={event => showDetail(order.id, event.currentTarget)}
                   >
                     Chi tiết
                   </button>
@@ -285,7 +279,6 @@ export default function Orders({ notify }) {
                 <OrderBadge status={order.status} order={order} />
               </div>
               <small>{formatDate(order.createdAt)}</small>
-              <p>{order.customer?.fullName || "Customer"}</p>
               <p>
                 {paymentMethodLabels[order.paymentMethod] ||
                   order.paymentMethod ||
@@ -315,7 +308,8 @@ export default function Orders({ notify }) {
                 </select>
                 <button
                   className="admin-action"
-                  onClick={() => showDetail(order.id)}
+                  aria-expanded={detailId === order.id}
+                  onClick={event => showDetail(order.id, event.currentTarget)}
                 >
                   Xem chi tiết
                 </button>
@@ -334,6 +328,20 @@ export default function Orders({ notify }) {
         totalElements={data?.totalElements}
         onPage={setPage}
       />
+      </div>
+      {detail && (
+        <ManagerOrderDetail
+          key={detailId}
+          inline
+          detail={detail}
+          loading={detailLoading || (!detailError && detailData?.id !== detailId)}
+          error={detailError}
+          onRetry={() => reloadDetail()}
+          onClose={closeDetail}
+          onCancel={openCancel}
+        />
+      )}
+      </div>
       {cancelOrder && (
         <ManagerDialog
           open
@@ -390,7 +398,6 @@ export default function Orders({ notify }) {
           </form>
         </ManagerDialog>
       )}
-      {detail && !cancelOrder && <ManagerOrderDetail detail={detail} loading={detailLoading} error={detailError} onRetry={() => showDetail(detail.id)} onClose={() => setDetailId(null)} onCancel={openCancel} />}
     </div>
   );
 }

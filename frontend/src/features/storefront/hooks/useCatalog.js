@@ -6,7 +6,7 @@ const CATALOG_FETCH_PAGE_SIZE = 48;
 const isDiscountedProduct = product => {
   const price = Number(product?.price);
   const salePrice = Number(product?.salePrice);
-  return Number.isFinite(price) && Number.isFinite(salePrice) && salePrice > 0 && salePrice < price;
+  return product?.salePrice != null && Number.isFinite(price) && Number.isFinite(salePrice) && salePrice >= 0 && salePrice < price;
 };
 
 export default function useCatalog(showNotice) {

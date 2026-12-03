@@ -26,7 +26,7 @@ export function DirectoryTable({ data, error, kind, canEditCurrentGroup, page, s
                 {data.content.map((row) => (
                   <tr key={row.id} className={kind === 'products' && selectedProductId === row.id ? 'is-selected' : undefined}>
                     <td>
-                      <span style={{ fontFamily: 'monospace', fontWeight: '600', padding: '3px 8px', borderRadius: '6px', background: 'var(--admin-input)', color: 'var(--admin-primary)', border: '1px solid var(--admin-border)' }}>
+                      <span className={kind === 'products' ? 'internal-product-code' : undefined} style={{ fontFamily: 'monospace', fontWeight: '600', padding: '3px 8px', borderRadius: '6px', background: 'var(--admin-input)', color: 'var(--admin-primary)', border: '1px solid var(--admin-border)' }}>
                         {row.code || row.id}
                       </span>
                     </td>

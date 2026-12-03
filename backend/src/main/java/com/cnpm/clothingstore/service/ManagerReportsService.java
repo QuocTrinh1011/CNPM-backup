@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
+import java.util.stream.IntStream;
 
 @Service
 public class ManagerReportsService {
@@ -30,7 +30,25 @@ public class ManagerReportsService {
     private static final String CAPTURED_ORDER = "o.status <> 'CANCELLED' AND "
             + "(o.payment_status = 'PAID' OR "
             + "(o.payment_method = 'COD' AND o.cod_collected_at IS NOT NULL))";
-    private static final String UNKNOWN_EMPLOYEE = "Hệ thống / Không xác định";
+    private static final String INCOME_AMOUNT = "CASE WHEN o.payment_method = 'COD' "
+            + "THEN COALESCE(o.cod_collected_amount, o.total_amount) ELSE o.total_amount END";
+    private static final String RECEIVED_AT = "r.received_at";
+    private static final String RECEIPT_PERIOD = "r.received_at >= :from AND r.received_at < :to";
+    private static final String ORDER_PERIOD = CAPTURED_ORDER
+            + " AND " + INCOME_AT + " >= :from AND " + INCOME_AT + " < :to";
+    private static final String RECEIPTS = """
+            (SELECT created_by, received_at, total_cost, 'stock'::text AS source FROM stock_receipts
+             UNION ALL
+             SELECT created_by, received_at, total_cost, 'raw_material'::text AS source FROM raw_material_receipts) r
+            """.stripTrailing();
+    private static final String RECEIPT_CREATOR_ID = "CASE WHEN u.customer_id IS NULL THEN NULL ELSE r.created_by END";
+    private static final String RECEIPT_CREATOR_NAME = "CASE WHEN u.customer_id IS NULL "
+            + "THEN 'Hệ thống / Không xác định' ELSE u.full_name END";
+    private static final String RECEIPT_CREATOR_COLUMNS = RECEIPT_CREATOR_ID + " AS employee_id, "
+            + RECEIPT_CREATOR_NAME + " AS full_name, u.email AS email";
+    private static final String RECEIPT_CREATOR_GROUP = " GROUP BY " + RECEIPT_CREATOR_ID + ", "
+            + RECEIPT_CREATOR_NAME + ", u.email";
+    private static final String JOIN_RECEIPT_CREATOR = " LEFT JOIN customers u ON u.customer_id = r.created_by";
     private final NamedParameterJdbcTemplate db;
 
     public ManagerReportsService(NamedParameterJdbcTemplate db) {
@@ -45,12 +63,7 @@ public class ManagerReportsService {
         int year = requestedYear == null
                 ? clock.instant().atZone(REPORT_ZONE).getYear()
                 : requestedYear;
-        if (year < 1900 || year > 9999
-                || quarter != null && (quarter < 1 || quarter > 4)
-                || month != null && (month < 1 || month > 12)
-                || quarter != null && month != null) {
-            throw invalidPeriod();
-        }
+        validatePeriod(year, quarter, month);
 
         LocalDate startDate = month != null
                 ? YearMonth.of(year, month).atDay(1)
@@ -71,10 +84,7 @@ public class ManagerReportsService {
     }
 
     static List<TrendBucket> trendBuckets(int year, Integer quarter, Integer month) {
-        if (year < 1900 || year > 9999 || quarter != null && (quarter < 1 || quarter > 4)
-                || month != null && (month < 1 || month > 12) || quarter != null && month != null) {
-            throw invalidPeriod();
-        }
+        validatePeriod(year, quarter, month);
         int count = month != null ? YearMonth.of(year, month).lengthOfMonth() : quarter != null ? 3 : 12;
         List<TrendBucket> buckets = new ArrayList<>(count);
         for (int value = 1; value <= count; value++) {
@@ -115,52 +125,29 @@ public class ManagerReportsService {
         int year = requestedYear == null
                 ? Clock.system(REPORT_ZONE).instant().atZone(REPORT_ZONE).getYear()
                 : requestedYear;
-        if (year < 1900 || year > 9999) {
-            throw invalidPeriod();
-        }
+        validatePeriod(year, null, null);
 
-        List<Integer> bucketKeys;
-        List<String> columns;
-        LocalDate startDate;
-        LocalDate endDate;
-        String datePart;
-        if ("year".equals(mode)) {
-            int fromYear = year - 3;
-            bucketKeys = List.of(fromYear, fromYear + 1, fromYear + 2, year);
-            columns = bucketKeys.stream().map(String::valueOf).toList();
-            startDate = LocalDate.of(fromYear, 1, 1);
-            endDate = LocalDate.of(year + 1, 1, 1);
-            datePart = "YEAR";
-        } else if ("month".equals(mode)) {
-            bucketKeys = java.util.stream.IntStream.rangeClosed(1, 12).boxed().toList();
-            columns = bucketKeys.stream().map(m -> "T" + m).toList();
-            startDate = LocalDate.of(year, 1, 1);
-            endDate = LocalDate.of(year + 1, 1, 1);
-            datePart = "MONTH";
-        } else {
-            bucketKeys = List.of(1, 2, 3, 4);
-            columns = List.of("Q1", "Q2", "Q3", "Q4");
-            startDate = LocalDate.of(year, 1, 1);
-            endDate = LocalDate.of(year + 1, 1, 1);
-            datePart = "QUARTER";
-        }
+        int firstYear = "year".equals(mode) ? year - 3 : year;
+        String datePart = mode.toUpperCase(Locale.ROOT);
+        List<Integer> bucketKeys = switch (mode) {
+            case "year" -> List.of(firstYear, firstYear + 1, firstYear + 2, year);
+            case "month" -> IntStream.rangeClosed(1, 12).boxed().toList();
+            default -> List.of(1, 2, 3, 4);
+        };
+        String prefix = switch (mode) {
+            case "month" -> "T";
+            case "quarter" -> "Q";
+            default -> "";
+        };
+        List<String> columns = bucketKeys.stream().map(key -> prefix + key).toList();
+        Map<String, Object> args = periodArgs(
+                LocalDate.of(firstYear, 1, 1).atStartOfDay(REPORT_ZONE).toInstant(),
+                LocalDate.of(year + 1, 1, 1).atStartOfDay(REPORT_ZONE).toInstant());
 
-        Map<String, Object> args = new LinkedHashMap<>();
-        args.put("from", Timestamp.from(startDate.atStartOfDay(REPORT_ZONE).toInstant()));
-        args.put("to", Timestamp.from(endDate.atStartOfDay(REPORT_ZONE).toInstant()));
-
-        String incomeBucket = "CAST(EXTRACT(" + datePart + " FROM (" + INCOME_AT + " AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
-        String expenseBucket = "CAST(EXTRACT(" + datePart + " FROM (r.received_at AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
-        String incomeAmount = "CASE WHEN o.payment_method = 'COD' THEN COALESCE(o.cod_collected_amount, o.total_amount) ELSE o.total_amount END";
-
-        Map<Integer, BigDecimal> incomeByBucket = aggregates("SELECT " + incomeBucket + " AS bucket, "
-                + "COALESCE(SUM(" + incomeAmount + "), 0) AS amount FROM orders o WHERE " + CAPTURED_ORDER
-                + " AND " + INCOME_AT + " >= :from AND " + INCOME_AT + " < :to GROUP BY bucket", args);
-        Map<Integer, BigDecimal> expenseByBucket = aggregates("SELECT " + expenseBucket + " AS bucket, "
-                + "COALESCE(SUM(r.total_cost), 0) AS amount FROM ("
-                + "SELECT received_at, total_cost FROM stock_receipts "
-                + "UNION ALL SELECT received_at, total_cost FROM raw_material_receipts"
-                + ") r WHERE r.received_at >= :from AND r.received_at < :to GROUP BY bucket", args);
+        String incomeBucket = bucket(datePart, INCOME_AT);
+        String expenseBucket = bucket(datePart, RECEIVED_AT);
+        Map<Integer, BigDecimal> incomeByBucket = incomeByBucket(incomeBucket, args);
+        Map<Integer, BigDecimal> expenseByBucket = expenseByBucket(expenseBucket, args);
 
         List<BigDecimal> incomes = new ArrayList<>(bucketKeys.size());
         List<BigDecimal> expenses = new ArrayList<>(bucketKeys.size());
@@ -189,7 +176,7 @@ public class ManagerReportsService {
                 + "FROM orders o JOIN order_items i ON i.order_id = o.order_id "
                 + "JOIN products p ON p.product_id = i.product_id "
                 + "JOIN categories c ON c.category_id = p.category_id "
-                + "WHERE " + CAPTURED_ORDER + " AND " + INCOME_AT + " >= :from AND " + INCOME_AT + " < :to "
+                + "WHERE " + ORDER_PERIOD + " "
                 + "GROUP BY p.product_id, p.name, c.name, bucket ORDER BY p.name ASC";
         Map<Long, MatrixAccumulator> grouped = new LinkedHashMap<>();
         for (Map<String, Object> row : db.queryForList(sql, args)) {
@@ -206,16 +193,10 @@ public class ManagerReportsService {
     }
 
     private List<MatrixRow> matrixEmployees(List<Integer> bucketKeys, String bucketExpr, Map<String, Object> args) {
-        String creatorId = "CASE WHEN u.customer_id IS NULL THEN NULL ELSE r.created_by END";
-        String fullName = "CASE WHEN u.customer_id IS NULL THEN '" + UNKNOWN_EMPLOYEE + "' ELSE u.full_name END";
-        String email = "CASE WHEN u.customer_id IS NULL THEN NULL ELSE u.email END";
-        String sql = "SELECT " + creatorId + " AS employee_id, " + fullName + " AS full_name, " + email + " AS email, "
+        String sql = "SELECT " + RECEIPT_CREATOR_COLUMNS + ", "
                 + bucketExpr + " AS bucket, COUNT(*) AS cnt, COALESCE(SUM(r.total_cost), 0) AS amount "
-                + "FROM (SELECT created_by, received_at, total_cost FROM stock_receipts "
-                + "UNION ALL SELECT created_by, received_at, total_cost FROM raw_material_receipts) r "
-                + "LEFT JOIN customers u ON u.customer_id = r.created_by "
-                + "WHERE r.received_at >= :from AND r.received_at < :to "
-                + "GROUP BY " + creatorId + ", " + fullName + ", " + email + ", bucket ORDER BY full_name ASC";
+                + "FROM " + RECEIPTS + JOIN_RECEIPT_CREATOR + " WHERE " + RECEIPT_PERIOD
+                + RECEIPT_CREATOR_GROUP + ", bucket ORDER BY full_name ASC";
         Map<String, MatrixAccumulator> grouped = new LinkedHashMap<>();
         for (Map<String, Object> row : db.queryForList(sql, args)) {
             Long id = nullableNumber(row.get("employee_id"));
@@ -267,8 +248,8 @@ public class ManagerReportsService {
     }
 
     public ProductQuarterlyMatrix productQuarterlyMatrix(long productId) {
-        String yearExpr = "CAST(EXTRACT(YEAR FROM (" + INCOME_AT + " AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
-        String quarterExpr = "CAST(EXTRACT(QUARTER FROM (" + INCOME_AT + " AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
+        String yearExpr = bucket("YEAR", INCOME_AT);
+        String quarterExpr = bucket("QUARTER", INCOME_AT);
         String sql = "SELECT " + yearExpr + " AS report_year, " + quarterExpr + " AS report_quarter, "
                 + "COALESCE(SUM(i.quantity), 0) AS quantity_sold, "
                 + "COALESCE(SUM(i.quantity * i.unit_price), 0) AS total_revenue "
@@ -298,17 +279,12 @@ public class ManagerReportsService {
     }
 
     private Summary summary(Map<String, Object> args) {
-        String incomeAmount = "CASE WHEN o.payment_method = 'COD' "
-                + "THEN COALESCE(o.cod_collected_amount, o.total_amount) ELSE o.total_amount END";
-        Map<String, Object> income = db.queryForMap("SELECT COALESCE(SUM(" + incomeAmount + "), 0) AS amount, "
-                + "COUNT(*) AS transaction_count FROM orders o WHERE " + CAPTURED_ORDER
-                + " AND " + INCOME_AT + " >= :from AND " + INCOME_AT + " < :to", args);
+        Map<String, Object> income = db.queryForMap("SELECT COALESCE(SUM(" + INCOME_AMOUNT + "), 0) AS amount, "
+                + "COUNT(*) AS transaction_count FROM orders o WHERE " + ORDER_PERIOD, args);
         Map<String, Object> expenses = db.queryForMap("SELECT COALESCE(SUM(r.total_cost), 0) AS amount, "
                 + "COUNT(*) FILTER (WHERE r.source = 'stock') AS stock_receipt_count, "
                 + "COUNT(*) FILTER (WHERE r.source = 'raw_material') AS raw_material_receipt_count "
-                + "FROM (SELECT received_at, total_cost, 'stock'::text AS source FROM stock_receipts "
-                + "UNION ALL SELECT received_at, total_cost, 'raw_material'::text AS source FROM raw_material_receipts) r "
-                + "WHERE r.received_at >= :from AND r.received_at < :to", args);
+                + "FROM " + RECEIPTS + " WHERE " + RECEIPT_PERIOD, args);
         BigDecimal totalIncome = decimal(income.get("amount"));
         BigDecimal totalExpense = decimal(expenses.get("amount"));
         return new Summary(totalIncome, totalExpense, totalIncome.subtract(totalExpense),
@@ -317,37 +293,21 @@ public class ManagerReportsService {
     }
 
     private List<Integer> availableYears(int currentYear) {
-        String orderYear = "CAST(EXTRACT(YEAR FROM (" + INCOME_AT
-                + " AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
-        String receiptYear = "CAST(EXTRACT(YEAR FROM (r.received_at AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
-        String rawMaterialReceiptYear = "CAST(EXTRACT(YEAR FROM (r.received_at AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
-        List<Map<String, Object>> rows = db.queryForList("SELECT report_year FROM (SELECT " + orderYear
-                + " AS report_year FROM orders o WHERE " + CAPTURED_ORDER + " UNION SELECT " + receiptYear
-                + " AS report_year FROM stock_receipts r UNION SELECT " + rawMaterialReceiptYear
-                + " AS report_year FROM raw_material_receipts r) years ORDER BY report_year DESC", Map.of());
-        TreeSet<Integer> sorted = new TreeSet<>(Comparator.reverseOrder());
-        for (Map<String, Object> row : rows) sorted.add(Math.toIntExact(number(row.get("report_year"))));
-        sorted.add(currentYear);
-        List<Integer> result = new ArrayList<>(sorted);
+        List<Integer> years = db.queryForList(
+                "SELECT COALESCE(" + bucket("YEAR", INCOME_AT) + ", 0) AS report_year FROM orders o WHERE " + CAPTURED_ORDER
+                        + " UNION SELECT COALESCE(" + bucket("YEAR", RECEIVED_AT) + ", 0) FROM " + RECEIPTS
+                        + " ORDER BY report_year DESC",
+                Map.of(), Integer.class);
+        List<Integer> result = new ArrayList<>(years);
         result.remove(Integer.valueOf(currentYear));
-        result.add(0, currentYear);
+        result.addFirst(currentYear);
         return result;
     }
 
     private List<TrendBucket> trend(PeriodWindow window, Map<String, Object> args) {
         String part = window.month() == null ? "MONTH" : "DAY";
-        String incomeBucket = "CAST(EXTRACT(" + part + " FROM (" + INCOME_AT
-                + " AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
-        String expenseBucket = "CAST(EXTRACT(" + part + " FROM (r.received_at AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
-        String incomeAmount = "CASE WHEN o.payment_method = 'COD' "
-                + "THEN COALESCE(o.cod_collected_amount, o.total_amount) ELSE o.total_amount END";
-        Map<Integer, BigDecimal> income = aggregates("SELECT " + incomeBucket + " AS bucket, "
-                + "COALESCE(SUM(" + incomeAmount + "), 0) AS amount FROM orders o WHERE " + CAPTURED_ORDER
-                + " AND " + INCOME_AT + " >= :from AND " + INCOME_AT + " < :to GROUP BY bucket", args);
-        Map<Integer, BigDecimal> expense = aggregates("SELECT " + expenseBucket + " AS bucket, "
-                + "COALESCE(SUM(r.total_cost), 0) AS amount FROM (SELECT received_at, total_cost FROM stock_receipts "
-                + "UNION ALL SELECT received_at, total_cost FROM raw_material_receipts) r "
-                + "WHERE r.received_at >= :from AND r.received_at < :to GROUP BY bucket", args);
+        Map<Integer, BigDecimal> income = incomeByBucket(bucket(part, INCOME_AT), args);
+        Map<Integer, BigDecimal> expense = expenseByBucket(bucket(part, RECEIVED_AT), args);
 
         List<TrendBucket> result = new ArrayList<>();
         List<TrendBucket> emptyBuckets = trendBuckets(window.year(), window.quarter(), window.month());
@@ -359,6 +319,21 @@ public class ManagerReportsService {
                     expense.getOrDefault(bucket, BigDecimal.ZERO)));
         }
         return result;
+    }
+
+    private Map<Integer, BigDecimal> incomeByBucket(String bucket, Map<String, Object> args) {
+        return aggregates("SELECT " + bucket + " AS bucket, COALESCE(SUM(" + INCOME_AMOUNT
+                + "), 0) AS amount FROM orders o WHERE " + ORDER_PERIOD + " GROUP BY bucket", args);
+    }
+
+    private Map<Integer, BigDecimal> expenseByBucket(String bucket, Map<String, Object> args) {
+        return aggregates("SELECT " + bucket + " AS bucket, COALESCE(SUM(r.total_cost), 0) AS amount FROM "
+                + RECEIPTS + " WHERE " + RECEIPT_PERIOD + " GROUP BY bucket", args);
+    }
+
+    private static String bucket(String datePart, String timestampExpression) {
+        return "CAST(EXTRACT(" + datePart + " FROM (" + timestampExpression
+                + " AT TIME ZONE '" + REPORT_ZONE.getId() + "')) AS INTEGER)";
     }
 
     private Map<Integer, BigDecimal> aggregates(String sql, Map<String, Object> args) {
@@ -375,8 +350,7 @@ public class ManagerReportsService {
                 + "COALESCE(SUM(i.quantity * i.unit_price), 0) AS total_revenue "
                 + "FROM orders o JOIN order_items i ON i.order_id = o.order_id "
                 + "JOIN products p ON p.product_id = i.product_id "
-                + "JOIN categories c ON c.category_id = p.category_id WHERE " + CAPTURED_ORDER
-                + " AND " + INCOME_AT + " >= :from AND " + INCOME_AT + " < :to "
+                + "JOIN categories c ON c.category_id = p.category_id WHERE " + ORDER_PERIOD + " "
                 + "GROUP BY p.product_id, p.name, c.name, i.color, i.size "
                 + "ORDER BY total_revenue DESC, quantity_sold DESC, p.product_id ASC LIMIT 10";
         return db.queryForList(sql, args).stream().map(row -> new ProductVariant(number(row.get("product_id")),
@@ -387,8 +361,7 @@ public class ManagerReportsService {
     private List<CustomerSpend> topCustomers(Map<String, Object> args) {
         String sql = "SELECT c.customer_id, c.full_name, c.email, COUNT(*) AS order_count, "
                 + "COALESCE(SUM(o.total_amount), 0) AS total_spent FROM orders o "
-                + "JOIN customers c ON c.customer_id = o.customer_id WHERE " + CAPTURED_ORDER
-                + " AND " + INCOME_AT + " >= :from AND " + INCOME_AT + " < :to "
+                + "JOIN customers c ON c.customer_id = o.customer_id WHERE " + ORDER_PERIOD + " "
                 + "GROUP BY c.customer_id, c.full_name, c.email "
                 + "ORDER BY total_spent DESC, order_count DESC, c.customer_id ASC LIMIT 10";
         return db.queryForList(sql, args).stream().map(row -> new CustomerSpend(number(row.get("customer_id")),
@@ -397,29 +370,23 @@ public class ManagerReportsService {
     }
 
     private List<EmployeeActivity> employeeActivities(Map<String, Object> args) {
-        String creatorId = "CASE WHEN u.customer_id IS NULL THEN NULL ELSE r.created_by END";
-        String fullName = "CASE WHEN u.customer_id IS NULL THEN '" + UNKNOWN_EMPLOYEE + "' ELSE u.full_name END";
-        String email = "CASE WHEN u.customer_id IS NULL THEN NULL ELSE u.email END";
-        String sql = "SELECT " + creatorId + " AS employee_id, " + fullName + " AS full_name, " + email
-                + " AS email, COUNT(*) AS receipt_count, COALESCE(SUM(r.total_cost), 0) AS total_receipt_cost "
-                + "FROM stock_receipts r LEFT JOIN customers u ON u.customer_id = r.created_by "
-                + "WHERE r.received_at >= :from AND r.received_at < :to GROUP BY " + creatorId + ", " + fullName
-                + ", " + email + " ORDER BY total_receipt_cost DESC, receipt_count DESC, full_name ASC";
+        String sql = "SELECT " + RECEIPT_CREATOR_COLUMNS
+                + ", COUNT(*) AS receipt_count, COALESCE(SUM(r.total_cost), 0) AS total_receipt_cost "
+                + "FROM stock_receipts r" + JOIN_RECEIPT_CREATOR + " WHERE " + RECEIPT_PERIOD
+                + RECEIPT_CREATOR_GROUP + " ORDER BY total_receipt_cost DESC, receipt_count DESC, full_name ASC";
         return db.queryForList(sql, args).stream().map(row -> new EmployeeActivity(nullableNumber(row.get("employee_id")),
                 string(row.get("full_name")), string(row.get("email")), number(row.get("receipt_count")),
                 decimal(row.get("total_receipt_cost")))).toList();
     }
 
     private List<QuarterlyProductActivity> quarterlyProducts(Map<String, Object> args) {
-        String quarter = "CAST(EXTRACT(QUARTER FROM (" + INCOME_AT
-                + " AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
+        String quarter = bucket("QUARTER", INCOME_AT);
         String sql = "SELECT p.product_id, p.name AS product_name, c.name AS category_name, " + quarter
                 + " AS report_quarter, COALESCE(SUM(i.quantity), 0) AS quantity_sold, "
                 + "COALESCE(SUM(i.quantity * i.unit_price), 0) AS total_revenue "
                 + "FROM orders o JOIN order_items i ON i.order_id = o.order_id "
                 + "JOIN products p ON p.product_id = i.product_id "
-                + "JOIN categories c ON c.category_id = p.category_id WHERE " + CAPTURED_ORDER
-                + " AND " + INCOME_AT + " >= :from AND " + INCOME_AT + " < :to "
+                + "JOIN categories c ON c.category_id = p.category_id WHERE " + ORDER_PERIOD + " "
                 + "GROUP BY p.product_id, p.name, c.name, report_quarter "
                 + "ORDER BY p.name ASC, report_quarter ASC";
         return db.queryForList(sql, args).stream().map(row -> new QuarterlyProductActivity(
@@ -429,16 +396,11 @@ public class ManagerReportsService {
     }
 
     private List<QuarterlyEmployeeActivity> quarterlyEmployeeActivities(Map<String, Object> args) {
-        String creatorId = "CASE WHEN u.customer_id IS NULL THEN NULL ELSE r.created_by END";
-        String fullName = "CASE WHEN u.customer_id IS NULL THEN '" + UNKNOWN_EMPLOYEE + "' ELSE u.full_name END";
-        String email = "CASE WHEN u.customer_id IS NULL THEN NULL ELSE u.email END";
-        String quarter = "CAST(EXTRACT(QUARTER FROM (r.received_at AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER)";
-        String sql = "SELECT " + creatorId + " AS employee_id, " + fullName + " AS full_name, " + email
-                + " AS email, " + quarter + " AS report_quarter, COUNT(*) AS receipt_count, "
+        String quarter = bucket("QUARTER", RECEIVED_AT);
+        String sql = "SELECT " + RECEIPT_CREATOR_COLUMNS + ", " + quarter + " AS report_quarter, COUNT(*) AS receipt_count, "
                 + "COALESCE(SUM(r.total_cost), 0) AS total_receipt_cost "
-                + "FROM stock_receipts r LEFT JOIN customers u ON u.customer_id = r.created_by "
-                + "WHERE r.received_at >= :from AND r.received_at < :to "
-                + "GROUP BY " + creatorId + ", " + fullName + ", " + email + ", report_quarter "
+                + "FROM stock_receipts r" + JOIN_RECEIPT_CREATOR + " WHERE " + RECEIPT_PERIOD
+                + RECEIPT_CREATOR_GROUP + ", report_quarter "
                 + "ORDER BY full_name ASC, report_quarter ASC";
         return db.queryForList(sql, args).stream().map(row -> new QuarterlyEmployeeActivity(
                 nullableNumber(row.get("employee_id")), string(row.get("full_name")), string(row.get("email")),
@@ -447,10 +409,20 @@ public class ManagerReportsService {
     }
 
     private static Map<String, Object> periodArgs(PeriodWindow window) {
-        Map<String, Object> args = new LinkedHashMap<>();
-        args.put("from", Timestamp.from(window.fromInclusive()));
-        args.put("to", Timestamp.from(window.toExclusive()));
-        return args;
+        return periodArgs(window.fromInclusive(), window.toExclusive());
+    }
+
+    private static Map<String, Object> periodArgs(Instant from, Instant to) {
+        return Map.of("from", Timestamp.from(from), "to", Timestamp.from(to));
+    }
+
+    private static void validatePeriod(int year, Integer quarter, Integer month) {
+        if (year < 1900 || year > 9999
+                || quarter != null && (quarter < 1 || quarter > 4)
+                || month != null && (month < 1 || month > 12)
+                || quarter != null && month != null) {
+            throw invalidPeriod();
+        }
     }
 
     private static BigDecimal decimal(Object value) {

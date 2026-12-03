@@ -69,7 +69,7 @@ export default function StorefrontHeader({
     },
     ...(topCategories.length ? [{ title: "ÁO NAM", links: topCategories.map(category => ({ label: category, category })) }] : []),
     ...(bottomCategories.length ? [{ title: "QUẦN NAM", links: bottomCategories }] : []),
-    ...(otherCategories.length ? [{ title: "DANH MỤC KHÁC", links: otherCategories.map(category => ({ label: category, category })) }] : []),
+    ...(otherCategories.length ? [{ title: "DANH SÁCH KHÁC", links: otherCategories.map(category => ({ label: category, category })) }] : []),
   ];
 
   useEffect(() => () => {
@@ -128,7 +128,7 @@ export default function StorefrontHeader({
             >
               SẢN PHẨM <ChevronDown size={14} aria-hidden="true" />
             </button>
-            {productsMenuOpen && <div className="shop-mega-menu" id="shop-products-mega-menu" aria-label="Danh mục sản phẩm">
+            {productsMenuOpen && <div className="shop-mega-menu" id="shop-products-mega-menu" aria-label="Danh sách sản phẩm">
               {productMenuColumns.map(column => <section className="shop-mega-menu-column" key={column.title}>
                 <h2>{column.title}</h2>
                 <ul>

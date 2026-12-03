@@ -61,10 +61,7 @@ public class OrderPromotionService {
                 if (updated == 0) continue;
             }
 
-            BigDecimal lineDiscount = item.getUnitPrice()
-                    .multiply(BigDecimal.valueOf(eligibleQty))
-                    .multiply(percent)
-                    .divide(HUNDRED, 2, RoundingMode.HALF_UP);
+            BigDecimal lineDiscount = CampaignProductPricing.discount(item.getUnitPrice(), eligibleQty, percent);
             if (lineDiscount.signum() <= 0) continue;
 
             totalProductDiscount = totalProductDiscount.add(lineDiscount);
@@ -87,18 +84,20 @@ public class OrderPromotionService {
         BigDecimal invoiceDiscount = BigDecimal.ZERO;
         if (afterProduct.signum() > 0) {
             List<Map<String, Object>> invoiceCandidates = db.queryForList(
-                    "SELECT r.id AS rule_id, r.minimum_invoice_amount, r.discount_percent, r.tier_name, "
+                    "SELECT r.id AS rule_id, r.minimum_invoice_amount, r.discount_percent, r.tier_name, r.max_discount_amount, "
                             + "c.id AS campaign_id, c.campaign_code, c.name AS campaign_name "
                             + "FROM promotion_invoice_rules r "
                             + "JOIN promotion_campaigns c ON c.id = r.campaign_id "
                             + "WHERE c.start_date <= :today AND c.end_date >= :today "
                             + "AND r.minimum_invoice_amount <= :amount "
-                            + "ORDER BY r.discount_percent DESC, r.minimum_invoice_amount DESC, r.id ASC LIMIT 1",
+                            + "ORDER BY LEAST(:amount * r.discount_percent / 100, COALESCE(r.max_discount_amount, :amount)) DESC, r.discount_percent DESC, r.minimum_invoice_amount DESC, r.id ASC LIMIT 1",
                     Map.of("today", java.sql.Date.valueOf(today), "amount", afterProduct));
             if (!invoiceCandidates.isEmpty()) {
                 Map<String, Object> bestInvoice = invoiceCandidates.get(0);
                 BigDecimal percent = (BigDecimal) bestInvoice.get("discount_percent");
                 invoiceDiscount = afterProduct.multiply(percent).divide(HUNDRED, 2, RoundingMode.HALF_UP);
+                BigDecimal cap = (BigDecimal) bestInvoice.get("max_discount_amount");
+                if (cap != null) invoiceDiscount = invoiceDiscount.min(cap);
                 if (invoiceDiscount.signum() > 0) {
                     String tierName = (String) bestInvoice.get("tier_name");
                     BigDecimal minAmt = (BigDecimal) bestInvoice.get("minimum_invoice_amount");

@@ -1,7 +1,7 @@
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { api, endpoints } from "../../../api/api";
 import { readGuestCart, saveGuestCart, clearGuestCart } from "./guest-cart-storage";
-import { useCartSelection, transferGuestSelection } from "../cart-selection";
+import { summarizeCart, useCartSelection, transferGuestSelection } from "../cart-selection";
 export default function useCustomerCart({
   user,
   sessionChecking,
@@ -18,6 +18,25 @@ export default function useCustomerCart({
   userRef.current = user;
   const cartUpdateLocks = useRef(new Set());
   const [updatingCartKeys, setUpdatingCartKeys] = useState([]);
+  useEffect(() => {
+    if (!cartOpen || user || sessionChecking || sessionError) return;
+    const productIds = [...new Set(readGuestCart().items.map(item => item.productId))];
+    if (!productIds.length) return;
+    let open = true;
+    Promise.allSettled(productIds.map(id => api(endpoints.product(id)))).then(results => {
+      if (!open || userRef.current) return;
+      const products = new Map(results
+        .filter(result => result.status === "fulfilled" && result.value?.id != null)
+        .map(result => [result.value.id, result.value]));
+      setCart(current => summarizeCart(current.items.map(item => {
+        const product = products.get(item.productId);
+        if (!product) return item;
+        return { ...item, regularPrice: product.price, salePrice: product.salePrice,
+          catalogSaleRemaining: product.catalogSaleRemaining, stock: product.stock };
+      })));
+    });
+    return () => { open = false; };
+  }, [cartOpen, user, sessionChecking, sessionError]);
   const selection = useCartSelection({
     owner: user ? `customer-${user.id}` : 'guest',
     cart,
@@ -92,24 +111,26 @@ export default function useCustomerCart({
     const items = existing ? cart.items.map(item => item.productId === product.id && item.size === variant.size && item.color === variant.color ? {
       ...item,
       quantity: item.quantity + quantity,
-      lineTotal: Number(item.unitPrice) * (item.quantity + quantity)
+      unitPrice: product.salePrice ?? product.price,
+      regularPrice: product.price,
+      salePrice: product.salePrice,
+      catalogSaleRemaining: product.catalogSaleRemaining,
+      lineTotal: Number(product.salePrice ?? product.price) * (item.quantity + quantity)
     } : item) : [...cart.items, {
       productId: product.id,
       name: product.name,
       imageUrl: product.imageUrl,
-      unitPrice: product.salePrice || product.price,
+      unitPrice: product.salePrice ?? product.price,
+      regularPrice: product.price,
+      salePrice: product.salePrice,
+      catalogSaleRemaining: product.catalogSaleRemaining,
       quantity,
-      lineTotal: Number(product.salePrice || product.price) * quantity,
+      lineTotal: Number(product.salePrice ?? product.price) * quantity,
       stock: product.stock,
       size: variant.size,
       color: variant.color
     }];
-    const subtotal = items.reduce((sum, item) => sum + Number(item.lineTotal), 0);
-    const nextCart = {
-      items,
-      subtotal,
-      itemCount: items.reduce((sum, item) => sum + item.quantity, 0)
-    };
+    const nextCart = summarizeCart(items);
     setCart(nextCart);
     saveGuestCart(nextCart);
     return nextCart;
@@ -160,11 +181,7 @@ export default function useCustomerCart({
         quantity: nextQuantity,
         lineTotal: Number(item.unitPrice) * nextQuantity
       } : item);
-      const nextCart = {
-        items: nextItems,
-        subtotal: nextItems.reduce((sum, item) => sum + Number(item.unitPrice) * item.quantity, 0),
-        itemCount: nextItems.reduce((sum, item) => sum + item.quantity, 0)
-      };
+      const nextCart = summarizeCart(nextItems);
       setCart(nextCart);
       saveGuestCart(nextCart);
     } else {

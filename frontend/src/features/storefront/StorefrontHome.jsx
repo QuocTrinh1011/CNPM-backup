@@ -84,7 +84,7 @@ export default function StorefrontHome({
     <section className="shop-collections" aria-labelledby="shop-collection-title">
       <div className="shop-section-title">
         <div><p className="shop-eyebrow">TÌM PHONG CÁCH CỦA BẠN</p><h2 id="shop-collection-title">Tủ đồ, theo cách của bạn.</h2></div>
-        <button className="shop-text-link" onClick={() => onCatalog('')}>Tất cả danh mục <ArrowUpRight size={18} /></button>
+        <button className="shop-text-link" onClick={() => onCatalog('')}>Tất cả danh sách <ArrowUpRight size={18} /></button>
       </div>
       <div className="shop-collection-grid">
         {COLLECTIONS.map(([name, subtitle, number, Icon]) => {
@@ -117,7 +117,7 @@ export default function StorefrontHome({
     {loading && !products.length && <section className="shop-home-products" aria-label="Đang tải sản phẩm">
       <div className="loading-grid">{[1, 2, 3, 4].map(item => <div className="skeleton" key={item} />)}</div>
     </section>}
-    {catalogError && <section className="shop-home-products" aria-label="Danh mục sản phẩm">
+    {catalogError && <section className="shop-home-products" aria-label="Danh sách sản phẩm">
       <div className="empty-state error-state" role="alert">
         <h2>Chưa kết nối được cửa hàng</h2>
         <p>{catalogError}</p>

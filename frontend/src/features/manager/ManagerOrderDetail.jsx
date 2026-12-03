@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { adminApi } from '../../api/manager-api';
 import { useManagerReadPause } from '../../shared/hooks/useManagerResource';
 import { showReturn, displayOrderLabel, deliveryLabel, returnLabels } from '../../shared/utils/order-display';
 import '../../shared/styles/order-display.css';
 const OrderPaymentPanel=React.lazy(()=>import('./ManagerPaymentPanel'));
 export { returnLabels } from '../../shared/utils/order-display';
-import { User, Calendar, CreditCard, MapPin, RotateCcw, AlertTriangle } from 'lucide-react';
+import { User, Calendar, CreditCard, MapPin, RotateCcw, AlertTriangle, X } from 'lucide-react';
 import { ManagerDialog } from './ManagerKit';
 
 export const orderLabels = { PENDING: 'Chờ xác nhận', PENDING_PAYMENT: 'Chờ thanh toán', CONFIRMED: 'Đã xác nhận', PREPARING: 'Đang chuẩn bị', SHIPPED: 'Đang giao', DELIVERING: 'Đang giao', DELIVERED: 'Đã giao — chờ khách xác nhận', COMPLETED: 'Khách đã nhận hàng', CANCELLED: 'Đã hủy' };
@@ -13,7 +13,8 @@ export const paymentLabels = { PENDING: 'Chờ thanh toán', PAID: 'Đã thanh t
 export const money = value => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(Number(value || 0));
 export const date = value => value ? new Date(value).toLocaleString('vi-VN') : '—';
 
-export default function ManagerOrderDetail({ detail: sourceDetail, loading, error, onRetry, onClose, onCancel }) {
+export default function ManagerOrderDetail({ detail: sourceDetail, loading, error, onRetry, onClose, onCancel, inline = false }) {
+  const titleId = useId();
   const [processed, setProcessed] = useState(null);
   const [action, setAction] = useState('');
   const [note, setNote] = useState('');
@@ -37,14 +38,9 @@ export default function ManagerOrderDetail({ detail: sourceDetail, loading, erro
     finally{setBusy(false);}
   };
   const current = detail || {};
-  return (
-    <ManagerDialog
-      open
-      onClose={close}
-      size="lg"
-      closeLabel="Đóng chi tiết"
-      title={`Đơn hàng #${current.orderCode || current.id || ''}`}
-    >
+  const title = `Đơn hàng #${current.orderCode || current.id || ''}`;
+  const content = (
+    <>
       {loading ? (
         <p role="status">Đang tải chi tiết...</p>
       ) : error ? (
@@ -55,6 +51,33 @@ export default function ManagerOrderDetail({ detail: sourceDetail, loading, erro
             <span className="admin-badge-dot" />
             {displayOrderLabel(detail, orderLabels)}
           </span>
+          <h3>Sản phẩm</h3>
+          <div className="admin-detail-items">
+            {(detail.items || []).map(item => (
+              <div key={item.id} className="admin-detail-item-card">
+                <div className="admin-detail-item-main">
+                  <span className="admin-detail-item-name">
+                    {item.product?.name || 'Sản phẩm'} × {item.quantity}
+                  </span>
+                  {(item.size || item.color) && (
+                    <small className="admin-detail-item-variant">
+                      {[item.size, item.color].filter(Boolean).join(' / ')}
+                    </small>
+                  )}
+                </div>
+                <b className="admin-detail-item-price">{money(Number(item.unitPrice || 0) * item.quantity)}</b>
+              </div>
+            ))}
+          </div>
+          <div className="admin-detail-total">
+            <span>Phí giao hàng</span>
+            <strong>{Number(detail.shippingFee || 0) > 0 ? money(detail.shippingFee) : 'Miễn phí'}</strong>
+          </div>
+          <div className="admin-detail-total">
+            <span>Tổng tiền</span>
+            <strong>{money(detail.totalAmount)}</strong>
+          </div>
+          <h3>Thông tin khách hàng và đơn hàng</h3>
           <div className="admin-detail-grid">
             {showReturn(detail) && <div><span>Trạng thái giao hàng</span><b>{deliveryLabel(detail, orderLabels)}</b></div>}
             <div>
@@ -118,34 +141,27 @@ export default function ManagerOrderDetail({ detail: sourceDetail, loading, erro
               <div className="admin-dialog-actions"><button type="button" disabled={busy} onClick={close}>Quay lại</button><button className="admin-primary" disabled={busy || (action!=='APPROVED' && !note.trim())}>{busy?'Đang lưu...':'Xác nhận xử lý'}</button></div>
             </form>}
           </section>}
-          <h3>Sản phẩm</h3>
-          <div className="admin-detail-items">
-            {(detail.items || []).map(item => (
-              <div key={item.id} className="admin-detail-item-card">
-                <div className="admin-detail-item-main">
-                  <span className="admin-detail-item-name">
-                    {item.product?.name || 'Sản phẩm'} × {item.quantity}
-                  </span>
-                  {(item.size || item.color) && (
-                    <small className="admin-detail-item-variant">
-                      {[item.size, item.color].filter(Boolean).join(' / ')}
-                    </small>
-                  )}
-                </div>
-                <b className="admin-detail-item-price">{money(Number(item.unitPrice || 0) * item.quantity)}</b>
-              </div>
-            ))}
-          </div>
-          <div className="admin-detail-total">
-            <span>Phí giao hàng</span>
-            <strong>{Number(detail.shippingFee || 0) > 0 ? money(detail.shippingFee) : 'Miễn phí'}</strong>
-          </div>
-          <div className="admin-detail-total">
-            <span>Tổng tiền</span>
-            <strong>{money(detail.totalAmount)}</strong>
-          </div>
         </>
       ) : null}
-    </ManagerDialog>
+    </>
+  );
+  if (!inline) return <ManagerDialog open onClose={close} size="lg" closeLabel="Đóng chi tiết" title={title}>{content}</ManagerDialog>;
+
+  return (
+    <aside className="order-detail-panel" aria-labelledby={titleId}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && !event.defaultPrevented) {
+          event.stopPropagation();
+          close();
+        }
+      }}
+    >
+      <div className="order-detail-head">
+        <h2 id={titleId}>{title}</h2>
+        <button type="button" autoFocus className="manager-icon-btn" aria-label="Đóng chi tiết"
+          onClick={close} disabled={busy || financeEditing}><X size={18} /></button>
+      </div>
+      {content}
+    </aside>
   );
 }

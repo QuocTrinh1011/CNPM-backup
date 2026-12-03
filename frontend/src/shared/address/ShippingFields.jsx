@@ -171,7 +171,7 @@ export default function ShippingFields({ form, onChange, error, legacy, disabled
   const id = useId();
   const { province, ward } = matchAddress(form);
   return <div className="shop-shipping-location">
-    {legacy && <p className="shop-address-note">Địa chỉ đã lưu: {legacy}. Vui lòng kiểm tra và chọn lại tỉnh/phường theo danh mục mới; địa chỉ đã lưu chỉ thay đổi khi anh/chị bấm lưu.</p>}
+    {legacy && <p className="shop-address-note">Địa chỉ đã lưu: {legacy}. Vui lòng kiểm tra và chọn lại tỉnh/phường theo danh sách mới; địa chỉ đã lưu chỉ thay đổi khi anh/chị bấm lưu.</p>}
     <div className="form-two-columns">
       <label htmlFor={`${id}-province`}>
         TỈNH/THÀNH PHỐ

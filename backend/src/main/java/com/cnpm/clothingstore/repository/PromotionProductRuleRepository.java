@@ -1,22 +1,32 @@
 package com.cnpm.clothingstore.repository;
 
 import com.cnpm.clothingstore.entity.PromotionProductRule;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.time.LocalDate;
 
 public interface PromotionProductRuleRepository extends JpaRepository<PromotionProductRule, Long> {
     List<PromotionProductRule> findByCampaignIdOrderByIdAsc(Long campaignId);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from PromotionProductRule r where r.campaignId = :campaignId order by r.id")
+    List<PromotionProductRule> lockCampaignRules(@Param("campaignId") Long campaignId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<PromotionProductRule> findByIdAndCampaignId(Long id, Long campaignId);
 
     @Query(value = """
             WITH candidates AS (
                 SELECT r.id AS rule_id,
                        r.product_id AS product_id,
                        p.name AS product_name,
+                       p.price AS regular_price,
                        r.discount_percent AS discount_percent,
                        r.quantity_limit AS quantity_limit,
                        COALESCE(r.used_quantity, 0) AS used_quantity,
@@ -39,6 +49,7 @@ public interface PromotionProductRuleRepository extends JpaRepository<PromotionP
             SELECT rule_id AS "ruleId",
                    product_id AS "productId",
                    product_name AS "productName",
+                   regular_price AS "regularPrice",
                    discount_percent AS "discountPercent",
                    quantity_limit AS "quantityLimit",
                    used_quantity AS "usedQuantity",
@@ -61,6 +72,7 @@ public interface PromotionProductRuleRepository extends JpaRepository<PromotionP
         Long getRuleId();
         Long getProductId();
         String getProductName();
+        java.math.BigDecimal getRegularPrice();
         java.math.BigDecimal getDiscountPercent();
         Integer getQuantityLimit();
         Integer getUsedQuantity();

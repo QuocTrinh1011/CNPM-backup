@@ -170,7 +170,11 @@ function MatrixFinanceTable({ matrix, periodMode, year }) {
   />;
 }
 
-const HOT_PRODUCT_COLORS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'];
+const TOP_PRODUCT_LIMIT = 10;
+const HOT_PRODUCT_COLORS = [
+  '#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899',
+  '#b91c1c', '#7c3aed', '#0f766e', '#65a30d', '#475569',
+];
 
 function TopProductsChart({ products, columns, periodMode, year }) {
   const [metric, setMetric] = useState('revenue');
@@ -182,17 +186,17 @@ function TopProductsChart({ products, columns, periodMode, year }) {
         ? [String(year - 3), String(year - 2), String(year - 1), String(year)]
         : ['Q1', 'Q2', 'Q3', 'Q4'];
 
-  const top5 = useMemo(() => {
+  const topProducts = useMemo(() => {
     const list = [...(products || [])];
     list.sort((a, b) => metric === 'quantity'
       ? (Number(b.totalCount) || 0) - (Number(a.totalCount) || 0)
       : (Number(b.totalAmount) || 0) - (Number(a.totalAmount) || 0));
-    return list.slice(0, 5);
+    return list.slice(0, TOP_PRODUCT_LIMIT);
   }, [products, metric]);
 
   const maxValue = Math.max(
     1,
-    ...top5.flatMap((item) =>
+    ...topProducts.flatMap((item) =>
       safeColumns.map((_, colIndex) =>
         metric === 'quantity' ? (Number(item.counts?.[colIndex]) || 0) : (Number(item.amounts?.[colIndex]) || 0),
       ),
@@ -202,13 +206,14 @@ function TopProductsChart({ products, columns, periodMode, year }) {
   const periodHeading = periodMode === 'year'
     ? `4 năm (${safeColumns[0]}–${safeColumns[safeColumns.length - 1]})`
     : `${PERIOD_MODE_LABELS[periodMode]} (${year})`;
+  const chartTitle = `Biểu đồ cột Top ${TOP_PRODUCT_LIMIT} sản phẩm bán chạy ${periodHeading}`;
 
   return (
-    <div className="admin-hot-products-chart" aria-label={`Biểu đồ cột 5 sản phẩm hot ${periodHeading}`}>
+    <div className="admin-hot-products-chart">
       <div className="admin-stat-trend-heading">
         <div>
           <BarChart3 size={17} />
-          <strong>Biểu đồ cột Top 5 sản phẩm hot {periodHeading}</strong>
+          <strong>{chartTitle}</strong>
           <span>{metric === 'revenue' ? 'Xếp theo doanh thu' : 'Xếp theo số lượng bán'}</span>
         </div>
         <div className="admin-stat-period-modes" role="group" aria-label="Tiêu chí biểu đồ sản phẩm">
@@ -217,12 +222,12 @@ function TopProductsChart({ products, columns, periodMode, year }) {
         </div>
       </div>
 
-      {top5.length === 0 ? (
+      {topProducts.length === 0 ? (
         <p className="admin-stat-empty">Chưa có dữ liệu bán hàng trong kỳ này.</p>
       ) : (
         <>
           <div className="admin-hot-legend">
-            {top5.map((item, index) => (
+            {topProducts.map((item, index) => (
               <span key={item.id ?? index} className="admin-hot-legend-item">
                 <i style={{ backgroundColor: HOT_PRODUCT_COLORS[index] }} />
                 <b>#{index + 1} {item.name}</b>
@@ -235,11 +240,11 @@ function TopProductsChart({ products, columns, periodMode, year }) {
             ))}
           </div>
           <div className="admin-stat-chart-scroll">
-            <div className="admin-hot-col-chart" style={{ '--hot-group-count': safeColumns.length }} role="img" aria-label={`Biểu đồ cột 5 sản phẩm hot ${periodHeading}`}>
+            <div className="admin-hot-col-chart" style={{ '--hot-group-count': safeColumns.length, '--hot-product-count': topProducts.length }} role="img" aria-label={chartTitle}>
               {safeColumns.map((colLabel, colIndex) => (
                 <div className="admin-hot-col-group" key={colLabel}>
                   <div className="admin-hot-col-bars">
-                    {top5.map((item, itemIndex) => {
+                    {topProducts.map((item, itemIndex) => {
                       const val = metric === 'quantity'
                         ? (Number(item.counts?.[colIndex]) || 0)
                         : (Number(item.amounts?.[colIndex]) || 0);

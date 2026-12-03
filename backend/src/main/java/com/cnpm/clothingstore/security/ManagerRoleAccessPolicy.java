@@ -144,9 +144,11 @@ public final class ManagerRoleAccessPolicy {
         add(configured, "POST", "/api/manager/promotions", SALES);
         add(configured, "GET", "/api/manager/promotions/" + ID, SALES);
         add(configured, "PUT", "/api/manager/promotions/" + ID, SALES);
-        add(configured, "DELETE", "/api/manager/promotions/" + ID, SALES);
 
         add(configured, "GET", "/api/manager/promotion-library", SALES);
+        add(configured, "PATCH", "/api/manager/promotion-library/campaigns/" + ID + "/products/" + ID, SALES);
+        add(configured, "PATCH", "/api/manager/promotion-library/campaigns/" + ID + "/invoices/" + ID, SALES);
+        add(configured, "PATCH", "/api/manager/promotion-library/catalog-sales/" + ID, SALES);
         add(configured, "POST", "/api/manager/promotion-library/invoices", SALES);
         add(configured, "PATCH", "/api/manager/promotion-library/invoices/" + ID, SALES);
         add(configured, "DELETE", "/api/manager/promotion-library/invoices/" + ID, SALES);

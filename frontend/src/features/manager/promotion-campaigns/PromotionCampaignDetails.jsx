@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BadgePercent, X } from 'lucide-react';
-import { dateLabel, money, percentLabel } from './promotionCampaignUtils';
+import { dateLabel, money, percentLabel, voucherDiscountLabel, voucherCapLabel } from './promotionCampaignUtils';
 
 const DETAIL_TABS = [
   ['invoice', 'HĐ'],
@@ -67,13 +67,14 @@ export function PromotionCampaignDetails({ detailId, closeDetail, detailLoading,
               invoiceRules.length ? (
                 <div className="promotion-unified-table-wrap">
                   <table className="promotion-unified-table">
-                    <thead><tr><th>Mức</th><th>Điều kiện hóa đơn</th><th>Mức giảm</th></tr></thead>
+                    <thead><tr><th>Mức</th><th>Điều kiện hóa đơn</th><th>Mức giảm</th><th>Giảm tối đa</th></tr></thead>
                     <tbody>
                       {invoiceRules.map((rule, index) => (
                         <tr key={rule.id}>
                           <td><span className="promotion-type-badge is-invoice">{rule.tierName || `Mức ${index + 1}`}</span></td>
                           <td>Đơn từ {money(rule.minimumInvoiceAmount)}</td>
                           <td><b>{percentLabel(rule.discountPercent)}</b></td>
+                          <td>{rule.maxDiscountAmount == null ? "Không giới hạn" : money(rule.maxDiscountAmount)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -109,12 +110,13 @@ export function PromotionCampaignDetails({ detailId, closeDetail, detailLoading,
               voucherRules.length ? (
                 <div className="promotion-unified-table-wrap">
                   <table className="promotion-unified-table">
-                    <thead><tr><th>Mã voucher</th><th>Mức giảm</th></tr></thead>
+                    <thead><tr><th>Mã voucher</th><th>Mức giảm</th><th>Giảm tối đa</th></tr></thead>
                     <tbody>
                       {voucherRules.map(rule => (
                         <tr key={rule.id}>
-                          <td>{voucherCodes.get(String(rule.voucherId)) || `Voucher #${rule.voucherId}`}</td>
-                          <td><b>{percentLabel(rule.discountPercent)}</b></td>
+                          <td>{rule.code}</td>
+                          <td><b>{voucherDiscountLabel(rule)}</b></td>
+                          <td>{voucherCapLabel(rule)}</td>
                         </tr>
                       ))}
                     </tbody>

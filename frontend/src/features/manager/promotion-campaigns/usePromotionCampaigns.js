@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { adminApi, adminEndpoints } from '../../../api/manager-api';
-import { PAGE_SIZE, blankCampaign, readAllPages, toForm } from './promotionCampaignUtils';
+import { PAGE_SIZE, blankCampaign, campaignForm, readAllPages } from './promotionCampaignUtils';
 
 export function usePromotionCampaigns() {
   const [campaigns, setCampaigns] = useState([]);
@@ -26,7 +26,6 @@ export function usePromotionCampaigns() {
   const [detail, setDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState('');
-  const [deletingId, setDeletingId] = useState(null);
   const saveLock = useRef(false);
   const detailRequest = useRef(0);
 
@@ -78,7 +77,6 @@ export function usePromotionCampaigns() {
   useEffect(() => () => { detailRequest.current += 1; }, []);
 
   const productNames = useMemo(() => new Map(products.map(product => [String(product.id), product.name])), [products]);
-  const voucherCodes = useMemo(() => new Map(vouchers.map(voucher => [String(voucher.id), voucher.code])), [vouchers]);
 
   const searchCampaigns = event => {
     event.preventDefault();
@@ -86,26 +84,38 @@ export function usePromotionCampaigns() {
     setSearch(searchText.trim());
   };
 
-  const openCreate = () => {
+  const closeEditor = () => {
+    setEditor(null);
     setEditingId(null);
+  };
+
+  const openCreate = () => {
+    closeDetail();
     setFormError('');
+    setEditingId(null);
     setEditor(blankCampaign());
   };
 
-  const openEdit = async campaign => {
+  const openEdit = async id => {
+    closeDetail();
+    const requestId = detailRequest.current;
+    closeEditor();
     setFormError('');
     setListError('');
-    setSaving(true);
+    setEditingId(id);
+    setEditor(null);
     try {
-      const result = await adminApi(adminEndpoints.promotion(campaign.id));
-      setEditingId(result.id);
-      setEditor(toForm(result));
+      const result = await adminApi(adminEndpoints.promotion(id));
+      if (requestId === detailRequest.current) setEditor(campaignForm(result));
     } catch (error) {
+      if (requestId !== detailRequest.current) return;
+      setEditingId(null);
       setListError(error.message);
-    } finally { setSaving(false); }
+    }
   };
 
   const openDetail = async id => {
+    closeEditor();
     const requestId = detailRequest.current + 1;
     detailRequest.current = requestId;
     setDetailId(id);
@@ -121,13 +131,6 @@ export function usePromotionCampaigns() {
       if (requestId === detailRequest.current) setDetailLoading(false);
     }
   };
-
-  const updateRule = (key, index, patch) => setEditor(current => ({
-    ...current,
-    [key]: current[key].map((rule, ruleIndex) => ruleIndex === index ? { ...rule, ...patch } : rule),
-  }));
-  const addRule = (key, makeRule) => setEditor(current => ({ ...current, [key]: [...current[key], makeRule()] }));
-  const removeRule = (key, index) => setEditor(current => ({ ...current, [key]: current[key].filter((_, ruleIndex) => ruleIndex !== index) }));
 
   const saveCampaign = async event => {
     event.preventDefault();
@@ -149,33 +152,21 @@ export function usePromotionCampaigns() {
       invoiceRules: editor.invoiceRules.map((rule, index) => ({
         tierName: rule.tierName?.trim() || `Mức ${index + 1}`,
         minimumInvoiceAmount: Number(rule.minimumInvoiceAmount),
+        maxDiscountAmount: rule.maxDiscountAmount ? Number(rule.maxDiscountAmount) : null,
         discountPercent: Number(rule.discountPercent),
       })),
-      voucherRules: editor.voucherRules.map(rule => ({ voucherId: Number(rule.voucherId), discountPercent: Number(rule.discountPercent) })),
+      voucherRules: editor.voucherRules.map(rule => ({ voucherId: Number(rule.voucherId) })),
     };
     try {
-      const url = editingId === null ? adminEndpoints.createPromotion() : adminEndpoints.updatePromotion(editingId);
-      await adminApi(url, { method: editingId === null ? 'POST' : 'PUT', body: payload });
-      setEditor(null);
-      setEditingId(null);
-      setNotice(editingId === null ? 'Đã tạo chiến dịch khuyến mãi.' : 'Đã cập nhật chiến dịch khuyến mãi.');
+      const editing = editingId !== null;
+      await adminApi(editing ? adminEndpoints.updatePromotion(editingId) : adminEndpoints.createPromotion(), {
+        method: editing ? 'PUT' : 'POST', body: payload,
+      });
+      closeEditor();
+      setNotice(editing ? 'Đã cập nhật thông tin chiến dịch.' : 'Đã tạo chiến dịch khuyến mãi.');
       setRevision(value => value + 1);
     } catch (error) { setFormError(error.message); }
     finally { saveLock.current = false; setSaving(false); }
-  };
-
-  const deleteCampaign = async campaign => {
-    if (!window.confirm(`Xóa chiến dịch “${campaign.name}” và toàn bộ quy tắc của chiến dịch này?`)) return;
-    setDeletingId(campaign.id);
-    setListError('');
-    setNotice('');
-    try {
-      await adminApi(adminEndpoints.deletePromotion(campaign.id), { method: 'DELETE' });
-      setNotice(`Đã xóa chiến dịch ${campaign.code}.`);
-      if (campaigns.length === 1 && page > 0) setPage(value => value - 1);
-      setRevision(value => value + 1);
-    } catch (error) { setListError(error.message); }
-    finally { setDeletingId(null); }
   };
 
   const currentPage = totalPages === 0 ? 0 : Math.min(page, totalPages - 1);
@@ -183,10 +174,9 @@ export function usePromotionCampaigns() {
     campaigns, page, setPage, totalPages, searchText, setSearchText, search,
     listLoading, listError, setListError, notice, products, vouchers,
     invoicePresets, productPresets,
-    optionsLoading, optionsError, editor, setEditor, editingId, setEditingId,
-    formError, saving, detailId, detail, detailLoading, detailError, deletingId,
-    closeDetail, productNames, voucherCodes, searchCampaigns, openCreate,
-    openEdit, openDetail, updateRule, addRule, removeRule, saveCampaign,
-    deleteCampaign, currentPage,
+    optionsLoading, optionsError, editor, setEditor, editingId, closeEditor,
+    formError, saving, detailId, detail, detailLoading, detailError,
+    closeDetail, productNames, searchCampaigns, openCreate, openEdit,
+    openDetail, saveCampaign, currentPage,
   };
 }

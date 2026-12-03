@@ -107,7 +107,7 @@ it("creates a product with colors and no gallery URLs", async () => {
   renderProducts();
   fireEvent.click(screen.getByRole("button", { name: "Thêm sản phẩm" }));
   fireEvent.change(screen.getByLabelText("TÊN SẢN PHẨM *"), { target: { value: "Áo mới" } });
-  fireEvent.change(screen.getByLabelText("DANH MỤC *"), { target: { value: "Áo thun" } });
+  fireEvent.change(screen.getByLabelText("DANH SÁCH *"), { target: { value: "Áo thun" } });
   fireEvent.change(screen.getByLabelText("GIÁ BÁN (VNĐ) *"), { target: { value: "300000" } });
   fireEvent.change(screen.getByLabelText("TỒN KHO *"), { target: { value: "8" } });
   fireEvent.change(screen.getByLabelText("MÀU SẮC (phân cách bằng dấu phẩy)"), { target: { value: "Đen,Trắng" } });
@@ -124,7 +124,7 @@ it("blocks submission when a color image URL is invalid", () => {
   renderProducts();
   fireEvent.click(screen.getByRole("button", { name: "Thêm sản phẩm" }));
   fireEvent.change(screen.getByLabelText("TÊN SẢN PHẨM *"), { target: { value: "Áo mới" } });
-  fireEvent.change(screen.getByLabelText("DANH MỤC *"), { target: { value: "Áo thun" } });
+  fireEvent.change(screen.getByLabelText("DANH SÁCH *"), { target: { value: "Áo thun" } });
   fireEvent.change(screen.getByLabelText("GIÁ BÁN (VNĐ) *"), { target: { value: "300000" } });
   fireEvent.change(screen.getByLabelText("TỒN KHO *"), { target: { value: "8" } });
   fireEvent.change(screen.getByLabelText("MÀU SẮC (phân cách bằng dấu phẩy)"), { target: { value: "Đen" } });

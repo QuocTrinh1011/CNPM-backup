@@ -1293,7 +1293,7 @@ INSERT INTO products(
 )
 SELECT category.category_id, seed.name, seed.colors, seed.sizes, seed.price, seed.sale_price,
        seed.stock, 'NAM',
-       'Mẫu tham khảo từ danh mục công khai ICONDENIM; size và tồn kho là dữ liệu kiểm thử.',
+       'Mẫu tham khảo từ danh sách công khai ICONDENIM; size và tồn kho là dữ liệu kiểm thử.',
        NULL, seed.image_url, seed.color_images, NULL, FALSE, TRUE
 FROM seed
 JOIN categories category ON category.name = seed.category_name

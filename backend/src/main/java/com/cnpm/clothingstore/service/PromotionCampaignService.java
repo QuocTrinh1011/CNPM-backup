@@ -4,6 +4,7 @@ import com.cnpm.clothingstore.entity.PromotionCampaign;
 import com.cnpm.clothingstore.entity.PromotionInvoiceRule;
 import com.cnpm.clothingstore.entity.PromotionProductRule;
 import com.cnpm.clothingstore.entity.PromotionVoucherRule;
+import com.cnpm.clothingstore.entity.StoreVoucher;
 import com.cnpm.clothingstore.exception.ApiException;
 import com.cnpm.clothingstore.repository.CampaignRuleCount;
 import com.cnpm.clothingstore.repository.ProductRepository;
@@ -80,7 +81,7 @@ public class PromotionCampaignService extends AdminServiceSupport {
 
     @Transactional
     public CampaignDetail create(CampaignWriteInput input) {
-        ValidatedInput value = validate(input, null);
+        ValidatedInput value = validate(input);
         if (campaigns.findByCodeIgnoreCase(value.code()).isPresent()) {
             throw new ApiException(HttpStatus.CONFLICT, "PROMOTION_CODE_DUPLICATE", "Mã chiến dịch đã tồn tại.");
         }
@@ -99,20 +100,58 @@ public class PromotionCampaignService extends AdminServiceSupport {
     @Transactional
     public CampaignDetail replace(Long id, CampaignWriteInput input) {
         PromotionCampaign campaign = campaigns.lockById(id).orElseThrow(PromotionCampaignService::notFound);
-        ValidatedInput value = validate(input, campaign.getCode());
-        CampaignDetail beforeDetail = detail(campaign);
-
+        if (input == null) throw invalid("Vui lòng nhập thông tin chiến dịch.");
+        if (input.code() != null && !input.code().isBlank() && !campaign.getCode().equals(normalizeCode(input.code()))) {
+            throw invalid("Không được đổi mã chiến dịch đã tạo.");
+        }
+        ValidatedInput value = validate(new CampaignWriteInput(campaign.getCode(), input.name(),
+                input.startDate(), input.endDate(), input.productRules(), input.invoiceRules(), input.voucherRules()));
+        var existingProducts = productRules.lockCampaignRules(id);
+        var before = auditSnapshot(detail(campaign));
         apply(campaign, value);
-        campaigns.saveAndFlush(campaign);
-        productRules.deleteByCampaignId(id);
-        invoiceRules.deleteByCampaignId(id);
-        voucherRules.deleteByCampaignId(id);
-        productRules.flush();
-        saveRules(id, value);
+        saveRules(id, value, existingProducts);
+        CampaignDetail updated = detail(campaign);
+        audit("UPDATE", "PROMOTION_CAMPAIGN", id, AuditTrail.snapshot(before), auditSnapshot(updated));
+        return updated;
+    }
 
-        CampaignDetail saved = detail(campaign);
-        audit("UPDATE", "PROMOTION_CAMPAIGN", id, AuditTrail.snapshot(auditSnapshot(beforeDetail)), auditSnapshot(saved));
-        return saved;
+    @Transactional
+    public void updateProductRule(Long campaignId, Long ruleId, ProductRuleInput input) {
+        PromotionCampaign campaign = campaigns.lockById(campaignId).orElseThrow(PromotionCampaignService::notFound);
+        PromotionProductRule rule = productRules.findByIdAndCampaignId(ruleId, campaignId)
+                .orElseThrow(PromotionCampaignService::ruleNotFound);
+        if (input == null || !rule.getProductId().equals(input.productId())) {
+            throw invalid("Không được đổi sản phẩm của quy tắc hiện có.");
+        }
+        validateProductRules(List.of(input));
+        if (input.quantityLimit() != null && input.quantityLimit() < rule.getUsedQuantity()) {
+            throw invalid("Số lượng giới hạn phải từ số lượng đã dùng trở lên.");
+        }
+        var before = auditSnapshot(detail(campaign));
+        rule.setDiscountPercent(input.discountPercent());
+        rule.setQuantityLimit(input.quantityLimit());
+        audit("UPDATE", "PROMOTION_CAMPAIGN", campaignId, AuditTrail.snapshot(before), auditSnapshot(detail(campaign)));
+    }
+
+    @Transactional
+    public void updateInvoiceRule(Long campaignId, Long ruleId, InvoiceRuleInput input) {
+        PromotionCampaign campaign = campaigns.lockById(campaignId).orElseThrow(PromotionCampaignService::notFound);
+        if (input == null) throw invalid("Vui lòng nhập mức khuyến mãi hóa đơn.");
+        var rules = invoiceRules.findByCampaignIdOrderByIdAsc(campaignId);
+        var rule = rules.stream().filter(item -> item.getId().equals(ruleId)).findFirst()
+                .orElseThrow(PromotionCampaignService::ruleNotFound);
+        var proposed = new ArrayList<InvoiceRuleInput>();
+        for (var item : rules) {
+            proposed.add(item.getId().equals(ruleId) ? input : new InvoiceRuleInput(item.getMinimumInvoiceAmount(),
+                    item.getDiscountPercent(), item.getTierName(), item.getMaxDiscountAmount()));
+        }
+        validateInvoiceRules(proposed);
+        var before = auditSnapshot(detail(campaign));
+        rule.setTierName(input.tierName() == null || input.tierName().isBlank() ? rule.getTierName() : input.tierName().trim());
+        rule.setMinimumInvoiceAmount(input.minimumInvoiceAmount());
+        rule.setDiscountPercent(input.discountPercent());
+        rule.setMaxDiscountAmount(input.maxDiscountAmount());
+        audit("UPDATE", "PROMOTION_CAMPAIGN", campaignId, AuditTrail.snapshot(before), auditSnapshot(detail(campaign)));
     }
 
     @Transactional
@@ -123,15 +162,11 @@ public class PromotionCampaignService extends AdminServiceSupport {
         audit("DELETE", "PROMOTION_CAMPAIGN", id, AuditTrail.snapshot(auditSnapshot(beforeDetail)), null);
     }
 
-    private ValidatedInput validate(CampaignWriteInput input, String existingCode) {
+    private ValidatedInput validate(CampaignWriteInput input) {
         if (input == null) throw invalid("Vui lòng nhập thông tin chiến dịch.");
 
-        String code = existingCode == null ? normalizeCode(input.code()) : existingCode;
-        if (existingCode == null && code.isEmpty()) throw invalid("Vui lòng nhập mã chiến dịch.");
-        if (existingCode != null && input.code() != null && !input.code().isBlank()
-                && !normalizeCode(input.code()).equals(normalizeCode(existingCode))) {
-            throw invalid("Không được đổi mã chiến dịch đã tạo.");
-        }
+        String code = normalizeCode(input.code());
+        if (code.isEmpty()) throw invalid("Vui lòng nhập mã chiến dịch.");
         if (code.length() > 40) throw invalid("Mã chiến dịch tối đa 40 ký tự.");
 
         String name = input.name() == null ? "" : input.name().trim();
@@ -177,7 +212,15 @@ public class PromotionCampaignService extends AdminServiceSupport {
                     || value.minimumInvoiceAmount().stripTrailingZeros().scale() > 2) {
                 throw invalid("Ngưỡng hóa đơn phải là số tiền không âm, tối đa 2 chữ số thập phân.");
             }
+            if (value.tierName() != null && value.tierName().trim().length() > 60) {
+                throw invalid("Tên mức hóa đơn tối đa 60 ký tự.");
+            }
             validatePercent(value.discountPercent());
+            BigDecimal cap = value.maxDiscountAmount();
+            if (cap != null && (cap.signum() <= 0 || cap.compareTo(MAX_INVOICE_AMOUNT) > 0
+                    || cap.stripTrailingZeros().scale() > 2)) {
+                throw invalid("Mức giảm tối đa phải lớn hơn 0 và có tối đa 2 chữ số thập phân.");
+            }
             if (!thresholds.add(value.minimumInvoiceAmount().stripTrailingZeros())) {
                 throw invalid("Không được lặp ngưỡng hóa đơn trong cùng chiến dịch.");
             }
@@ -190,7 +233,6 @@ public class PromotionCampaignService extends AdminServiceSupport {
             if (value == null || value.voucherId() == null || value.voucherId() < 1) {
                 throw invalid("Vui lòng chọn voucher cho từng quy tắc.");
             }
-            validatePercent(value.discountPercent());
             if (!ids.add(value.voucherId())) throw invalid("Không được lặp voucher trong cùng chiến dịch.");
         }
         if (vouchers.findAllById(ids).size() != ids.size()) throw invalid("Có voucher không tồn tại.");
@@ -211,39 +253,69 @@ public class PromotionCampaignService extends AdminServiceSupport {
     }
 
     private void saveRules(Long campaignId, ValidatedInput value) {
+        saveRules(campaignId, value, List.of());
+    }
+
+    private void saveRules(Long campaignId, ValidatedInput value, List<PromotionProductRule> existingProducts) {
+        var productsById = existingProducts.stream().collect(
+                Collectors.toMap(PromotionProductRule::getProductId, Function.identity()));
         List<PromotionProductRule> productEntities = new ArrayList<>();
         for (ProductRuleInput input : value.productRules()) {
-            PromotionProductRule rule = new PromotionProductRule();
-            rule.setCampaignId(campaignId);
-            rule.setProductId(input.productId());
+            PromotionProductRule rule = productsById.remove(input.productId());
+            if (rule == null) {
+                rule = new PromotionProductRule();
+                rule.setCampaignId(campaignId);
+                rule.setProductId(input.productId());
+            }
+            if (input.quantityLimit() != null && input.quantityLimit() < rule.getUsedQuantity()) {
+                throw invalid("Số lượng giới hạn phải từ số lượng đã dùng trở lên.");
+            }
             rule.setDiscountPercent(input.discountPercent());
             rule.setQuantityLimit(input.quantityLimit());
             productEntities.add(rule);
         }
+        if (productsById.values().stream().anyMatch(rule -> rule.getUsedQuantity() > 0)) {
+            throw invalid("Không thể gỡ sản phẩm đã có lượt dùng ưu đãi.");
+        }
+        productRules.deleteAll(productsById.values());
         productRules.saveAll(productEntities);
 
+        var invoicesByThreshold = invoiceRules.findByCampaignIdOrderByIdAsc(campaignId).stream().collect(
+                Collectors.toMap(rule -> rule.getMinimumInvoiceAmount().stripTrailingZeros(), Function.identity()));
         List<PromotionInvoiceRule> invoiceEntities = new ArrayList<>();
         int tierIndex = 1;
         for (InvoiceRuleInput input : value.invoiceRules()) {
-            PromotionInvoiceRule rule = new PromotionInvoiceRule();
+            PromotionInvoiceRule rule = invoicesByThreshold.remove(input.minimumInvoiceAmount().stripTrailingZeros());
+            if (rule == null) rule = new PromotionInvoiceRule();
             rule.setCampaignId(campaignId);
             rule.setMinimumInvoiceAmount(input.minimumInvoiceAmount());
+            rule.setMaxDiscountAmount(input.maxDiscountAmount());
             rule.setDiscountPercent(input.discountPercent());
             String tier = input.tierName() == null ? "" : input.tierName().trim();
             rule.setTierName(tier.isEmpty() ? "Mức " + tierIndex : tier);
             tierIndex++;
             invoiceEntities.add(rule);
         }
+        invoiceRules.deleteAll(invoicesByThreshold.values());
         invoiceRules.saveAll(invoiceEntities);
 
+        var existingVouchers = voucherRules.findByCampaignIdOrderByIdAsc(campaignId).stream().collect(
+                Collectors.toMap(PromotionVoucherRule::getVoucherId, Function.identity()));
+        var voucherById = findVouchers(value.voucherRules().stream().map(VoucherRuleInput::voucherId).toList());
         List<PromotionVoucherRule> voucherEntities = new ArrayList<>();
         for (VoucherRuleInput input : value.voucherRules()) {
-            PromotionVoucherRule rule = new PromotionVoucherRule();
+            PromotionVoucherRule rule = existingVouchers.remove(input.voucherId());
+            if (rule != null) continue;
+            rule = new PromotionVoucherRule();
             rule.setCampaignId(campaignId);
             rule.setVoucherId(input.voucherId());
-            rule.setDiscountPercent(input.discountPercent());
+            StoreVoucher voucher = voucherById.get(input.voucherId());
+            if (voucher == null) throw invalid("Có voucher không tồn tại.");
+            // The legacy column requires a percentage. Actual discounts use the linked voucher.
+            rule.setDiscountPercent("PERCENTAGE".equals(voucher.getDiscountType()) ? voucher.getDiscountValue() : MAX_PERCENT);
             voucherEntities.add(rule);
         }
+        voucherRules.deleteAll(existingVouchers.values());
         voucherRules.saveAll(voucherEntities);
     }
 
@@ -254,11 +326,21 @@ public class PromotionCampaignService extends AdminServiceSupport {
         List<InvoiceRuleView> invoiceViews = invoiceRules.findByCampaignIdOrderByIdAsc(campaign.getId()).stream()
                 .sorted(java.util.Comparator.comparing(PromotionInvoiceRule::getMinimumInvoiceAmount))
                 .map(rule -> new InvoiceRuleView(rule.getId(), rule.getMinimumInvoiceAmount(),
-                        rule.getDiscountPercent(), rule.getTierName())).toList();
-        List<VoucherRuleView> voucherViews = voucherRules.findByCampaignIdOrderByIdAsc(campaign.getId()).stream()
-                .map(rule -> new VoucherRuleView(rule.getId(), rule.getVoucherId(), rule.getDiscountPercent())).toList();
+                        rule.getDiscountPercent(), rule.getTierName(), rule.getMaxDiscountAmount())).toList();
+        var linkedRules = voucherRules.findByCampaignIdOrderByIdAsc(campaign.getId());
+        var voucherById = findVouchers(linkedRules.stream().map(PromotionVoucherRule::getVoucherId).toList());
+        List<VoucherRuleView> voucherViews = linkedRules.stream().map(rule -> {
+            var voucher = voucherById.get(rule.getVoucherId());
+            return new VoucherRuleView(rule.getId(), voucher.getId(), voucher.getCode(), voucher.getDiscountType(),
+                    voucher.getDiscountValue(), voucher.getMaxDiscountAmount());
+        }).toList();
         return new CampaignDetail(campaign.getId(), campaign.getCode(), campaign.getName(), campaign.getStartDate(),
                 campaign.getEndDate(), productViews, invoiceViews, voucherViews);
+    }
+
+    private Map<Long, StoreVoucher> findVouchers(List<Long> ids) {
+        if (ids.isEmpty()) return Map.of();
+        return vouchers.findAllById(ids).stream().collect(Collectors.toMap(StoreVoucher::getId, Function.identity()));
     }
 
     private Map<Long, Long> groupedCounts(List<Long> campaignIds,
@@ -281,9 +363,9 @@ public class PromotionCampaignService extends AdminServiceSupport {
                 detail.productRules().stream().map(rule -> new AuditTrail.PromotionProductRuleSnapshot(
                         rule.productId(), rule.discountPercent(), rule.quantityLimit())).toList(),
                 detail.invoiceRules().stream().map(rule -> new AuditTrail.PromotionInvoiceRuleSnapshot(
-                        rule.minimumInvoiceAmount(), rule.discountPercent(), rule.tierName())).toList(),
+                        rule.minimumInvoiceAmount(), rule.discountPercent(), rule.tierName(), rule.maxDiscountAmount())).toList(),
                 detail.voucherRules().stream().map(rule -> new AuditTrail.PromotionVoucherRuleSnapshot(
-                        rule.voucherId(), rule.discountPercent())).toList());
+                        rule.voucherId(), rule.discountType(), rule.discountValue(), rule.maxDiscountAmount())).toList());
     }
 
     private PromotionCampaign campaign(Long id) {
@@ -302,19 +384,24 @@ public class PromotionCampaignService extends AdminServiceSupport {
         return new ApiException(HttpStatus.NOT_FOUND, "PROMOTION_NOT_FOUND", "Không tìm thấy chiến dịch.");
     }
 
+    private static ApiException ruleNotFound() {
+        return new ApiException(HttpStatus.NOT_FOUND, "PROMOTION_RULE_NOT_FOUND", "Không tìm thấy quy tắc khuyến mãi.");
+    }
+
     private record ValidatedInput(String code, String name, LocalDate startDate, LocalDate endDate,
                                   List<ProductRuleInput> productRules, List<InvoiceRuleInput> invoiceRules,
                                   List<VoucherRuleInput> voucherRules) {}
 
     public record ProductRuleInput(Long productId, BigDecimal discountPercent, Integer quantityLimit) {}
-    public record InvoiceRuleInput(BigDecimal minimumInvoiceAmount, BigDecimal discountPercent, String tierName) {}
-    public record VoucherRuleInput(Long voucherId, BigDecimal discountPercent) {}
+    public record InvoiceRuleInput(BigDecimal minimumInvoiceAmount, BigDecimal discountPercent, String tierName, BigDecimal maxDiscountAmount) {}
+    public record VoucherRuleInput(Long voucherId) {}
     public record CampaignWriteInput(String code, String name, LocalDate startDate, LocalDate endDate,
                                      List<ProductRuleInput> productRules, List<InvoiceRuleInput> invoiceRules,
                                      List<VoucherRuleInput> voucherRules) {}
     public record ProductRuleView(Long id, Long productId, BigDecimal discountPercent, Integer quantityLimit, int usedQuantity) {}
-    public record InvoiceRuleView(Long id, BigDecimal minimumInvoiceAmount, BigDecimal discountPercent, String tierName) {}
-    public record VoucherRuleView(Long id, Long voucherId, BigDecimal discountPercent) {}
+    public record InvoiceRuleView(Long id, BigDecimal minimumInvoiceAmount, BigDecimal discountPercent, String tierName, BigDecimal maxDiscountAmount) {}
+    public record VoucherRuleView(Long id, Long voucherId, String code, String discountType,
+                                  BigDecimal discountValue, BigDecimal maxDiscountAmount) {}
     public record CampaignSummary(Long id, String code, String name, LocalDate startDate, LocalDate endDate,
                                   long productRuleCount, long invoiceRuleCount, long voucherRuleCount) {}
     public record CampaignDetail(Long id, String code, String name, LocalDate startDate, LocalDate endDate,

@@ -22,6 +22,19 @@ export function transferGuestSelection(customerId) {
   saveSelection(owner, { known: [...new Set([...(current?.known || []), ...guest.known])], selected: [...(current?.selected || []).filter(key => !guestKeys.has(key)), ...guest.selected] });
 }
 export function summarizeCart(items) {
+  const available = new Map();
+  items = items.map(item => {
+    if (item.regularPrice == null) return item;
+    const remaining = available.get(item.productId) ?? item.catalogSaleRemaining;
+    const discountedQuantity = item.salePrice == null ? 0 : Math.min(item.quantity, remaining ?? item.quantity);
+    if (remaining != null) available.set(item.productId, remaining - discountedQuantity);
+    return {
+      ...item,
+      discountedQuantity,
+      unitPrice: discountedQuantity > 0 ? item.salePrice : item.regularPrice,
+      lineTotal: discountedQuantity * Number(item.salePrice) + (item.quantity - discountedQuantity) * Number(item.regularPrice),
+    };
+  });
   return { items, subtotal: items.reduce((sum, item) => sum + Number(item.lineTotal), 0), itemCount: items.reduce((sum, item) => sum + Number(item.quantity), 0) };
 }
 export function subtractPurchased(cart, purchased) {
