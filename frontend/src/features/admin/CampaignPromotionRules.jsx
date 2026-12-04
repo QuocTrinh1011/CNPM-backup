@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
 import { adminApi, adminEndpoints } from "../../api/manager-api";
-import { money, percentLabel, readAllPages } from "../manager/promotion-campaigns/promotionCampaignUtils";
+import { money, percentLabel, readAllPages } from "../../shared/utils/promotion-utils";
 
 export default function CampaignPromotionRules({ kind, products, revision, onEdit }) {
   const [open, setOpen] = useState(false);

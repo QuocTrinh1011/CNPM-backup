@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { dateLabel, money, percentLabel } from "../manager/promotion-campaigns/promotionCampaignUtils";
+import { dateLabel, money, percentLabel } from "../../shared/utils/promotion-utils";
 
 const PAGE_SIZE = 20;
 const normalize = value => String(value ?? "").toLowerCase().normalize("NFD")

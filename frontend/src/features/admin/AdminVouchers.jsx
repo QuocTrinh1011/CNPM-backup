@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Plus, TicketPercent, Pencil, Power, Search, Trash2, X } from "lucide-react";
 import { adminApi, adminEndpoints } from "../../api/manager-api";
 import { useManagerList } from "../../shared/hooks/useManagerResource";
-import { readAllPages } from "../manager/promotion-campaigns/promotionCampaignUtils";
+import { readAllPages } from "../../shared/utils/promotion-utils";
 import PromotionProductLists from "./PromotionProductLists";
 import CampaignPromotionRules from "./CampaignPromotionRules";
 import "./admin-vouchers.css";

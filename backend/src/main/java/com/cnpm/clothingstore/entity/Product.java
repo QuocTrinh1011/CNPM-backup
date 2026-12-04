@@ -3,6 +3,7 @@ package com.cnpm.clothingstore.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -56,6 +57,7 @@ public class Product {
     private Integer catalogSaleLimit;
 
     @Column(name = "catalog_sale_used", nullable = false)
+    @ColumnDefault("0")
     private int catalogSaleUsed;
 
     @Column(name = "quantity_remaining", nullable = false)
