@@ -1,6 +1,7 @@
 package com.cnpm.clothingstore.service;
 import com.cnpm.clothingstore.entity.*;
 import com.cnpm.clothingstore.exception.ApiException;
+import com.cnpm.clothingstore.reporting.service.ManagerReportsService;
 import com.cnpm.clothingstore.security.JwtTokenService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;

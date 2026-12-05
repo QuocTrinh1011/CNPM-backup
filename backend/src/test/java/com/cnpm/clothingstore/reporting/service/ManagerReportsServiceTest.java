@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.reporting.service;
 
 import com.cnpm.clothingstore.exception.ApiException;
 import org.junit.jupiter.api.Test;

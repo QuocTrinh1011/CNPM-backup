@@ -35,7 +35,7 @@
 - Move: `backend/src/main/java/com/cnpm/clothingstore/controller/ManagerReportsController.java` to `backend/src/main/java/com/cnpm/clothingstore/reporting/controller/ManagerReportsController.java`
 - Move: `backend/src/main/java/com/cnpm/clothingstore/service/ManagerReportsService.java` to `backend/src/main/java/com/cnpm/clothingstore/reporting/service/ManagerReportsService.java`
 - Move: `backend/src/main/java/com/cnpm/clothingstore/service/ProductsYearlyReportService.java` to `backend/src/main/java/com/cnpm/clothingstore/reporting/service/ProductsYearlyReportService.java`
-- Modify: `backend/src/test/java/com/cnpm/clothingstore/service/ManagerReportsServiceTest.java`
+- Move: `backend/src/test/java/com/cnpm/clothingstore/service/ManagerReportsServiceTest.java` to `backend/src/test/java/com/cnpm/clothingstore/reporting/service/ManagerReportsServiceTest.java` so it stays in the service package and can access package-private report helpers.
 - Modify: `backend/src/test/java/com/cnpm/clothingstore/service/ManagerQueryIntegrationTest.java`
 
 **Interfaces:**
@@ -43,7 +43,7 @@
 - Produces: `com.cnpm.clothingstore.reporting.controller` and `.reporting.service` packages with the same public method and record names.
 
 - [ ] **Step 1: Move the four reporting classes and update package/import declarations.** Keep method bodies, mappings, constructors, SQL, and nested record declarations unchanged.
-- [ ] **Step 2: Update the two reporting test sources to import the moved service classes.** Keep test packages and assertions unchanged.
+- [ ] **Step 2: Move `ManagerReportsServiceTest` into `reporting.service` and update `ManagerQueryIntegrationTest` to import the moved report service.** Keep test assertions unchanged.
 - [ ] **Step 3: Compile production and test sources without running tests.**
 
 Run from `backend/`: `mvn -DskipTests test-compile`
@@ -53,7 +53,7 @@ Expected: `BUILD SUCCESS`; test execution is skipped.
 - [ ] **Step 4: Commit the reporting package move.**
 
 ```bash
-git add -A -- backend/src/main/java/com/cnpm/clothingstore/controller/AdminReportsController.java backend/src/main/java/com/cnpm/clothingstore/reporting/controller/AdminReportsController.java backend/src/main/java/com/cnpm/clothingstore/controller/ManagerReportsController.java backend/src/main/java/com/cnpm/clothingstore/reporting/controller/ManagerReportsController.java backend/src/main/java/com/cnpm/clothingstore/service/ManagerReportsService.java backend/src/main/java/com/cnpm/clothingstore/reporting/service/ManagerReportsService.java backend/src/main/java/com/cnpm/clothingstore/service/ProductsYearlyReportService.java backend/src/main/java/com/cnpm/clothingstore/reporting/service/ProductsYearlyReportService.java backend/src/test/java/com/cnpm/clothingstore/service/ManagerReportsServiceTest.java backend/src/test/java/com/cnpm/clothingstore/service/ManagerQueryIntegrationTest.java
+git add -A -- backend/src/main/java/com/cnpm/clothingstore/reporting backend/src/test/java/com/cnpm/clothingstore/reporting backend/src/test/java/com/cnpm/clothingstore/service/ManagerQueryIntegrationTest.java
 git commit -m "refactor: group reporting code by feature"
 ```
 
@@ -82,7 +82,7 @@ Expected: `BUILD SUCCESS`; test execution is skipped.
 - [ ] **Step 4: Commit the workforce package move.**
 
 ```bash
-git add -A -- backend/src/main/java/com/cnpm/clothingstore/controller/ManagerEmployeeController.java backend/src/main/java/com/cnpm/clothingstore/workforce/controller/ManagerEmployeeController.java backend/src/main/java/com/cnpm/clothingstore/controller/EmployeeSelfProfileController.java backend/src/main/java/com/cnpm/clothingstore/workforce/controller/EmployeeSelfProfileController.java backend/src/main/java/com/cnpm/clothingstore/controller/EmployeeAttendanceController.java backend/src/main/java/com/cnpm/clothingstore/workforce/controller/EmployeeAttendanceController.java backend/src/main/java/com/cnpm/clothingstore/controller/EmployeeLeaveController.java backend/src/main/java/com/cnpm/clothingstore/workforce/controller/EmployeeLeaveController.java backend/src/main/java/com/cnpm/clothingstore/controller/EmployeePayrollController.java backend/src/main/java/com/cnpm/clothingstore/workforce/controller/EmployeePayrollController.java backend/src/main/java/com/cnpm/clothingstore/controller/EmployeeReportController.java backend/src/main/java/com/cnpm/clothingstore/workforce/controller/EmployeeReportController.java backend/src/main/java/com/cnpm/clothingstore/service/ManagerEmployeeService.java backend/src/main/java/com/cnpm/clothingstore/workforce/service/ManagerEmployeeService.java backend/src/main/java/com/cnpm/clothingstore/service/EmployeeAccessService.java backend/src/main/java/com/cnpm/clothingstore/workforce/service/EmployeeAccessService.java backend/src/main/java/com/cnpm/clothingstore/service/EmployeeAttendanceService.java backend/src/main/java/com/cnpm/clothingstore/workforce/service/EmployeeAttendanceService.java backend/src/main/java/com/cnpm/clothingstore/service/EmployeeLeaveService.java backend/src/main/java/com/cnpm/clothingstore/workforce/service/EmployeeLeaveService.java backend/src/main/java/com/cnpm/clothingstore/service/EmployeePayrollService.java backend/src/main/java/com/cnpm/clothingstore/workforce/service/EmployeePayrollService.java backend/src/main/java/com/cnpm/clothingstore/service/EmployeeReportService.java backend/src/main/java/com/cnpm/clothingstore/workforce/service/EmployeeReportService.java backend/src/main/java/com/cnpm/clothingstore/service/PayrollCalculator.java backend/src/main/java/com/cnpm/clothingstore/workforce/payroll/PayrollCalculator.java backend/src/main/java/com/cnpm/clothingstore/service/payroll backend/src/main/java/com/cnpm/clothingstore/workforce/payroll backend/src/main/java/com/cnpm/clothingstore/dto/hr backend/src/main/java/com/cnpm/clothingstore/workforce/dto/hr backend/src/main/java/com/cnpm/clothingstore/controller/WarehouseEmployeeDirectoryController.java backend/src/test/java/com/cnpm/clothingstore/service/EmployeePayrollServiceTest.java
+git add -A -- backend/src/main/java/com/cnpm/clothingstore/workforce backend/src/main/java/com/cnpm/clothingstore/controller/WarehouseEmployeeDirectoryController.java backend/src/test/java/com/cnpm/clothingstore/service/EmployeePayrollServiceTest.java
 git commit -m "refactor: group workforce code by feature"
 ```
 
@@ -111,7 +111,7 @@ Expected: `BUILD SUCCESS`; test execution is skipped.
 - [ ] **Step 5: Commit the workforce/warehouse seam.**
 
 ```bash
-git add -A -- backend/src/main/java/com/cnpm/clothingstore/controller/WarehouseEmployeeDirectoryController.java backend/src/main/java/com/cnpm/clothingstore/warehouse/controller/WarehouseEmployeeDirectoryController.java backend/src/main/java/com/cnpm/clothingstore/workforce/dto/EmployeeDirectoryOption.java backend/src/main/java/com/cnpm/clothingstore/workforce/service/WorkforceEmployeeDirectory.java backend/src/main/java/com/cnpm/clothingstore/workforce/service/ManagerEmployeeService.java
+git add -A -- backend/src/main/java/com/cnpm/clothingstore/warehouse backend/src/main/java/com/cnpm/clothingstore/workforce
 git commit -m "refactor: isolate warehouse employee directory"
 ```
 

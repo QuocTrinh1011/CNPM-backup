@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.reporting.service;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;

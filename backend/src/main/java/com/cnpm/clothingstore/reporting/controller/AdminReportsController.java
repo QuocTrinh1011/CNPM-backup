@@ -1,7 +1,7 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.reporting.controller;
 
-import com.cnpm.clothingstore.service.ManagerReportsService;
-import com.cnpm.clothingstore.service.ProductsYearlyReportService;
+import com.cnpm.clothingstore.reporting.service.ManagerReportsService;
+import com.cnpm.clothingstore.reporting.service.ProductsYearlyReportService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
