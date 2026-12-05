@@ -124,15 +124,15 @@ git commit -m "refactor: isolate warehouse employee directory"
 - Consumes: Final package layout produced by Tasks 1–3.
 - Produces: README structure that documents `reporting`, `workforce`, and the initial `warehouse.controller` slice while identifying shared entity/repository packages.
 
-- [ ] **Step 1: Update the package tree in `backend/README.md`.** Keep run/configuration and endpoint documentation unchanged.
-- [ ] **Step 2: Review the full diff for unchanged routes, response field names, and shared persistence paths.** Run `git diff --check` and confirm no entity/repository paths moved with `git diff --name-status`.
-- [ ] **Step 3: Run the final compile-only verification.**
+- [x] **Step 1: Update the package tree in `backend/README.md`.** Keep run/configuration and endpoint documentation unchanged.
+- [x] **Step 2: Review the full diff for unchanged routes, response field names, and shared persistence paths.** Run `git diff --check` and confirm no entity/repository paths moved with `git diff --name-status`.
+- [x] **Step 3: Run the final compile-only verification.**
 
 Run from `backend/`: `mvn -DskipTests test-compile`
 
 Expected: `BUILD SUCCESS`; test execution is skipped.
 
-- [ ] **Step 4: Commit the package documentation.**
+- [x] **Step 4: Commit the package documentation.**
 
 ```bash
 git add backend/README.md

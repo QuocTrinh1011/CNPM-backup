@@ -7,13 +7,24 @@ Java 21 / Spring Boot REST backend for the Vietnamese clothing storefront and th
 ```text
 com.cnpm.clothingstore
 ├── config/       # application and infrastructure configuration
-├── controller/   # REST controllers and HTTP mapping
-├── dto/          # request/response contracts (grouped by feature)
-├── entity/       # JPA entities and relationships
+├── controller/   # REST controllers outside the extracted feature packages
+├── dto/          # shared admin, manager, and warehouse contracts
+├── entity/       # shared JPA entities and relationships
 ├── exception/    # API exception handling and error responses
-├── repository/   # Spring Data repositories
+├── reporting/
+│   ├── controller/
+│   └── service/
+├── repository/   # shared Spring Data repositories
 ├── security/     # authentication/authorization filters
-└── service/      # business use cases (ready for feature services)
+├── service/      # shared, order, and warehouse workflows
+├── warehouse/
+│   └── controller/ # warehouse employee directory endpoint
+└── workforce/
+    ├── controller/
+    ├── dto/
+    │   └── hr/
+    ├── payroll/
+    └── service/
 ```
 
 ## Run locally
