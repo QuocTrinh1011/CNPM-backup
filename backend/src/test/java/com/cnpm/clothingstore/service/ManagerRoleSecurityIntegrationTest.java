@@ -1,4 +1,5 @@
 package com.cnpm.clothingstore.service;
+import com.cnpm.clothingstore.security.TokenDigests;
 
 import com.cnpm.clothingstore.entity.Category;
 import com.cnpm.clothingstore.entity.Product;
@@ -67,11 +68,11 @@ class ManagerRoleSecurityIntegrationTest {
 
             ManagerAuthService.Session login = assertDoesNotThrow(() -> managerAuth.login(user.getEmail(), PASSWORD));
             assertEquals(role, jwt.parse("Bearer " + login.accessToken()).role());
-            assertEquals(role, refreshTokens.findForUpdate(AuthService.hash(login.refreshToken())).orElseThrow().getAudience());
+            assertEquals(role, refreshTokens.findForUpdate(TokenDigests.sha256(login.refreshToken())).orElseThrow().getAudience());
 
             ManagerAuthService.Session refreshed = managerAuth.refresh(login.refreshToken());
             assertEquals(role, jwt.parse("Bearer " + refreshed.accessToken()).role());
-            assertEquals(role, refreshTokens.findForUpdate(AuthService.hash(refreshed.refreshToken())).orElseThrow().getAudience());
+            assertEquals(role, refreshTokens.findForUpdate(TokenDigests.sha256(refreshed.refreshToken())).orElseThrow().getAudience());
         }
     }
 
@@ -81,7 +82,7 @@ class ManagerRoleSecurityIntegrationTest {
         ManagerAuthService.Session login = managerAuth.login(employee.getEmail(), PASSWORD);
 
         assertEquals("EMPLOYEE", jwt.parse("Bearer " + login.accessToken()).role());
-        assertEquals("EMPLOYEE", refreshTokens.findForUpdate(AuthService.hash(login.refreshToken()))
+        assertEquals("EMPLOYEE", refreshTokens.findForUpdate(TokenDigests.sha256(login.refreshToken()))
                 .orElseThrow().getAudience());
 
         ManagerAuthService.Session refreshed = managerAuth.refresh(login.refreshToken());
@@ -99,7 +100,7 @@ class ManagerRoleSecurityIntegrationTest {
 
         ManagerAuthService.Session current = managerAuth.login(employee.getEmail(), "EmployeePassword456!");
         managerAuth.logout(current.refreshToken());
-        assertEquals("REVOKED", refreshTokens.findForUpdate(AuthService.hash(current.refreshToken()))
+        assertEquals("REVOKED", refreshTokens.findForUpdate(TokenDigests.sha256(current.refreshToken()))
                 .orElseThrow().getStatus());
     }
 
@@ -111,7 +112,7 @@ class ManagerRoleSecurityIntegrationTest {
         users.saveAndFlush(employee);
 
         assertThrows(ApiException.class, () -> managerAuth.refresh(session.refreshToken()));
-        assertEquals("REVOKED", refreshTokens.findForUpdate(AuthService.hash(session.refreshToken()))
+        assertEquals("REVOKED", refreshTokens.findForUpdate(TokenDigests.sha256(session.refreshToken()))
                 .orElseThrow().getStatus());
     }
 

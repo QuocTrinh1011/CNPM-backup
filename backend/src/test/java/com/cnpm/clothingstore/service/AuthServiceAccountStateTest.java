@@ -5,6 +5,7 @@ import com.cnpm.clothingstore.entity.RefreshToken;
 import com.cnpm.clothingstore.entity.User;
 import com.cnpm.clothingstore.exception.ApiException;
 import com.cnpm.clothingstore.repository.*;
+import com.cnpm.clothingstore.auth.session.AuthSessionIssuer;
 import com.cnpm.clothingstore.security.JwtTokenService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,8 @@ class AuthServiceAccountStateTest {
     private final RefreshTokenRepository tokens = mock(RefreshTokenRepository.class);
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final JwtTokenService jwt = mock(JwtTokenService.class);
-    private final AuthService service = new AuthService(users, tokens, mock(PasswordResetTokenRepository.class), encoder, new ObjectMapper(), jwt);
+    private final AuthSessionIssuer sessions = mock(AuthSessionIssuer.class);
+    private final AuthService service = new AuthService(users, tokens, mock(PasswordResetTokenRepository.class), encoder, new ObjectMapper(), jwt, sessions);
     private User customer;
 
     @BeforeEach void setUp() {

@@ -1,4 +1,5 @@
 package com.cnpm.clothingstore.service;
+import com.cnpm.clothingstore.security.TokenDigests;
 
 import com.cnpm.clothingstore.entity.*;
 import com.cnpm.clothingstore.repository.*;
@@ -19,7 +20,7 @@ class ResendRecoveryTest {
     private final PasswordEncoder encoder=mock(PasswordEncoder.class);
     private final TransactionalMail mail=mock(TransactionalMail.class);
     private AuthService service() {
-        var service=new AuthService(users,sessions,tokens,encoder,null,null);
+        var service=new AuthService(users,sessions,tokens,encoder,null,null,null);
         ReflectionTestUtils.setField(service,"mail",mail);ReflectionTestUtils.setField(service,"resetCodeMinutes",15L);
         when(mail.available()).thenReturn(true);when(mail.permits("owner@example.com")).thenReturn(true);
         when(mail.link(anyString())).thenAnswer(a->"https://example.com"+a.getArgument(0));
@@ -33,7 +34,7 @@ class ResendRecoveryTest {
         var token=ArgumentCaptor.forClass(PasswordResetToken.class);verify(tokens).save(token.capture());
         var text=ArgumentCaptor.forClass(String.class);verify(mail).send(eq("owner@example.com"),anyString(),text.capture(),anyString());
         var code=text.getValue().split("&code=")[1].split("\\n")[0];
-        assertEquals(43,code.length());assertEquals(AuthService.hash(code),token.getValue().getTokenHash());
+        assertEquals(43,code.length());assertEquals(TokenDigests.sha256(code),token.getValue().getTokenHash());
         assertFalse(token.getValue().getTokenHash().contains(code));
     }
     @Test void excludesOtherRecipientsAndDoesNotRedirect(){
@@ -52,7 +53,7 @@ class ResendRecoveryTest {
         var service=service();var user=customer();var token=new PasswordResetToken();token.setCustomer(user);token.setExpiresAt(Instant.now().plusSeconds(900));
         when(users.findForPasswordReset("owner@example.com")).thenReturn(Optional.of(user));
         String secret="A".repeat(43);
-        when(tokens.findByTokenHash(AuthService.hash(secret))).thenReturn(Optional.of(token));
+        when(tokens.findByTokenHash(TokenDigests.sha256(secret))).thenReturn(Optional.of(token));
         when(encoder.encode("Password123")).thenReturn("encoded");
         service.resetPassword("owner@example.com",secret,"Password123");
         assertNotNull(token.getUsedAt());verify(sessions).revokeByUserId(7L);
@@ -70,7 +71,7 @@ class ResendRecoveryTest {
         var service=service();var user=customer();String secret="B".repeat(43);
         var expired=new PasswordResetToken();expired.setCustomer(user);expired.setExpiresAt(Instant.now().minusSeconds(1));
         when(users.findForPasswordReset("owner@example.com")).thenReturn(Optional.of(user));
-        when(tokens.findByTokenHash(AuthService.hash(secret))).thenReturn(Optional.of(expired));
+        when(tokens.findByTokenHash(TokenDigests.sha256(secret))).thenReturn(Optional.of(expired));
         assertThrows(ApiException.class,()->service.resetPassword("owner@example.com",secret,"Password123"));
         assertThrows(ApiException.class,()->service.resetPassword("owner@example.com","123456","Password123"));
         verifyNoInteractions(encoder,sessions);

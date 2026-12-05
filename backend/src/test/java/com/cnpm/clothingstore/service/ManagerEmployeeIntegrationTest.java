@@ -1,4 +1,5 @@
 package com.cnpm.clothingstore.service;
+import com.cnpm.clothingstore.security.TokenDigests;
 
 import com.cnpm.clothingstore.entity.User;
 import com.cnpm.clothingstore.repository.EmployeeProfileRepository;
@@ -99,7 +100,7 @@ class ManagerEmployeeIntegrationTest {
         entityManager.clear();
         assertThrows(com.cnpm.clothingstore.exception.ApiException.class,
                 () -> managerAuth.refresh(employeeRefreshToken));
-        assertEquals("REVOKED", refreshTokens.findForUpdate(AuthService.hash(employeeRefreshToken))
+        assertEquals("REVOKED", refreshTokens.findForUpdate(TokenDigests.sha256(employeeRefreshToken))
                 .orElseThrow().getStatus());
         mvc.perform(get("/api/manager/employees?q=" + email)
                         .header("Authorization", hrToken))

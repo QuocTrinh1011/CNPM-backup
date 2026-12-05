@@ -2,7 +2,6 @@ package com.cnpm.clothingstore.security;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.cnpm.clothingstore.service.AuthService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -50,7 +49,7 @@ final class RateLimitFilter extends OncePerRequestFilter {
 
         CachedBodyRequest wrapped = new CachedBodyRequest(request, maxBodyBytes);
         if (wrapped.bodyTooLarge()) { writeJsonError(response, 413, "PAYLOAD_TOO_LARGE", "Payload quá lớn. Giới hạn " + maxBodyBytes / 1024 + " KB.", null); return; }
-        String ipHash = AuthService.hash(clientIp(request));
+        String ipHash = TokenDigests.sha256(clientIp(request));
         if (!store.tryConsumeGlobal(ipHash)) { write429(response, store.globalRetryAfterSeconds(ipHash)); return; }
 
         String authKey = null;
@@ -73,7 +72,7 @@ final class RateLimitFilter extends OncePerRequestFilter {
             }
         } catch (Exception ignored) { }
         if (email == null || email.isBlank()) return ipHash + ":noemail";
-        return ipHash + ":" + AuthService.hash(email.trim().toLowerCase(Locale.ROOT));
+        return ipHash + ":" + TokenDigests.sha256(email.trim().toLowerCase(Locale.ROOT));
     }
 
     private String clientIp(HttpServletRequest request) {

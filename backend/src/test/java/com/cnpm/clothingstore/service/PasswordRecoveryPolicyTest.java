@@ -10,7 +10,7 @@ import static org.mockito.Mockito.*;
 class PasswordRecoveryPolicyTest {
  @Test void requiresBothExplicitFlagAndDevelopmentProfile(){
   UserRepository users=mock(UserRepository.class); PasswordResetTokenRepository tokens=mock(PasswordResetTokenRepository.class);
-  AuthService service=new AuthService(users,null,tokens,null,null,null);
+  AuthService service=new AuthService(users,null,tokens,null,null,null,null);
   MockEnvironment environment=new MockEnvironment();ReflectionTestUtils.setField(service,"environment",environment);
   assertFalse(service.passwordRecoveryEnabled());
   for(String profile:new String[]{"default","production","development"}){

@@ -38,6 +38,8 @@
 - Modify: `backend/src/main/java/com/cnpm/clothingstore/service/ManagerAuthService.java`
 - Modify: `backend/src/main/java/com/cnpm/clothingstore/security/RateLimitFilter.java`
 - Modify: `backend/src/test/java/com/cnpm/clothingstore/service/AuthServiceAccountStateTest.java` only as required by the constructor change.
+- Modify: existing hash call sites in ManagerEmployeeIntegrationTest.java, ManagerRoleSecurityIntegrationTest.java, and ResendRecoveryTest.java; keep test assertions unchanged.
+- Modify: backend/src/test/java/com/cnpm/clothingstore/service/PasswordRecoveryPolicyTest.java for the AuthService constructor change only.
 
 **Interfaces:**
 - `TokenDigests.sha256(String value)` returns the same lowercase UTF-8 SHA-256 hex string as the current `AuthService.hash`.
@@ -45,16 +47,16 @@
 - The issuer persists the refresh-token digest and expiry using the existing `RefreshTokenRepository`, then issues the access JWT through `JwtTokenService`.
 - Portal services retain their existing `Session` records and adapt the issuer result to those records. Only issuance and digest generation are shared; validation and rotation stay portal-specific.
 
-- [ ] **Step 1: Add `TokenDigests` and replace every `AuthService.hash` call.** Preserve the existing SHA-256 and lowercase hexadecimal behavior, including rate-limit IP/email bucketing.
-- [ ] **Step 2: Add `AuthSessionIssuer` and route each portal service's private `issue` method through it.** Preserve audience, family ID, refresh-token format/expiry, JWT role, and customer `expiresIn` value.
-- [ ] **Step 3: Update the existing `AuthServiceAccountStateTest` setup only to satisfy the new dependency.** Keep its assertions and behavior unchanged.
-- [ ] **Step 4: Run compile-only verification.**
+- [x] **Step 1: Add `TokenDigests` and replace every `AuthService.hash` call.** Preserve the existing SHA-256 and lowercase hexadecimal behavior, including rate-limit IP/email bucketing.
+- [x] **Step 2: Add `AuthSessionIssuer` and route each portal service's private `issue` method through it.** Preserve audience, family ID, refresh-token format/expiry, JWT role, and customer `expiresIn` value.
+- [x] **Step 3: Update the existing `AuthServiceAccountStateTest` setup only to satisfy the new dependency.** Keep its assertions and behavior unchanged.
+- [x] **Step 4: Run compile-only verification.**
 
 Run: PowerShell compile-only wrapper for this worktree, which invokes Maven `-DskipTests test-compile`.
 
 Expected: `BUILD SUCCESS`; production and test sources compile, no tests execute.
 
-- [ ] **Step 5: Commit the shared token/session work.**
+- [x] **Step 5: Commit the shared token/session work.**
 
 ```bash
 git add backend/src/main/java/com/cnpm/clothingstore/security/TokenDigests.java backend/src/main/java/com/cnpm/clothingstore/auth/session backend/src/main/java/com/cnpm/clothingstore/service/AuthService.java backend/src/main/java/com/cnpm/clothingstore/service/AdminAuthService.java backend/src/main/java/com/cnpm/clothingstore/service/ManagerAuthService.java backend/src/main/java/com/cnpm/clothingstore/security/RateLimitFilter.java backend/src/test/java/com/cnpm/clothingstore/service/AuthServiceAccountStateTest.java
