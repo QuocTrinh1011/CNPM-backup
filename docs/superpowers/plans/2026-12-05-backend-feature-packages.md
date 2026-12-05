@@ -42,15 +42,15 @@
 - Consumes: Existing `ManagerReportsService` methods and nested report records; existing `ProductsYearlyReportService.Report`.
 - Produces: `com.cnpm.clothingstore.reporting.controller` and `.reporting.service` packages with the same public method and record names.
 
-- [ ] **Step 1: Move the four reporting classes and update package/import declarations.** Keep method bodies, mappings, constructors, SQL, and nested record declarations unchanged.
-- [ ] **Step 2: Move `ManagerReportsServiceTest` into `reporting.service` and update `ManagerQueryIntegrationTest` to import the moved report service.** Keep test assertions unchanged.
-- [ ] **Step 3: Compile production and test sources without running tests.**
+- [x] **Step 1: Move the four reporting classes and update package/import declarations.** Keep method bodies, mappings, constructors, SQL, and nested record declarations unchanged.
+- [x] **Step 2: Move `ManagerReportsServiceTest` into `reporting.service` and update `ManagerQueryIntegrationTest` to import the moved report service.** Keep test assertions unchanged.
+- [x] **Step 3: Compile production and test sources without running tests.**
 
 Run from `backend/`: `mvn -DskipTests test-compile`
 
 Expected: `BUILD SUCCESS`; test execution is skipped.
 
-- [ ] **Step 4: Commit the reporting package move.**
+- [x] **Step 4: Commit the reporting package move.**
 
 ```bash
 git add -A -- backend/src/main/java/com/cnpm/clothingstore/reporting backend/src/test/java/com/cnpm/clothingstore/reporting backend/src/test/java/com/cnpm/clothingstore/service/ManagerQueryIntegrationTest.java
@@ -71,15 +71,15 @@ git commit -m "refactor: group reporting code by feature"
 - Consumes: The reporting package from Task 1 is independent. Existing shared entities, repositories, security, exception, and audit packages remain in place.
 - Produces: Workforce controller/use-case/DTO/payroll packages; `ManagerEmployeeService` remains available in `com.cnpm.clothingstore.workforce.service` until Task 3 removes its warehouse-directory method.
 
-- [ ] **Step 1: Move the workforce controller, service, payroll helper, and HR DTO files into the specified packages.** Preserve annotations, method bodies, validation, transactions, and DTO fields.
-- [ ] **Step 2: Update imports for moved types across `backend/src/main/java` and `backend/src/test/java`.** Keep `WarehouseEmployeeDirectoryController` compiling against `workforce.service.ManagerEmployeeService` for this task.
-- [ ] **Step 3: Compile production and test sources without running tests.**
+- [x] **Step 1: Move the workforce controller, service, payroll helper, and HR DTO files into the specified packages.** Preserve annotations, method bodies, validation, transactions, and DTO fields.
+- [x] **Step 2: Update imports for moved types across `backend/src/main/java` and `backend/src/test/java`.** Keep `WarehouseEmployeeDirectoryController` compiling against `workforce.service.ManagerEmployeeService` for this task.
+- [x] **Step 3: Compile production and test sources without running tests.**
 
 Run from `backend/`: `mvn -DskipTests test-compile`
 
 Expected: `BUILD SUCCESS`; test execution is skipped.
 
-- [ ] **Step 4: Commit the workforce package move.**
+- [x] **Step 4: Commit the workforce package move.**
 
 ```bash
 git add -A -- backend/src/main/java/com/cnpm/clothingstore/workforce backend/src/main/java/com/cnpm/clothingstore/controller/WarehouseEmployeeDirectoryController.java backend/src/test/java/com/cnpm/clothingstore/service/EmployeePayrollServiceTest.java
