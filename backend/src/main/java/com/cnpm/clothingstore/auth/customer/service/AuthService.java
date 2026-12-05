@@ -1,5 +1,4 @@
 package com.cnpm.clothingstore.auth.customer.service;
-import com.cnpm.clothingstore.auth.customer.service.AuthService;
 
 import com.cnpm.clothingstore.auth.session.AuthSessionIssuer;
 import com.cnpm.clothingstore.service.TransactionalMail;

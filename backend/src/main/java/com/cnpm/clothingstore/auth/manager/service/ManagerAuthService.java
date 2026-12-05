@@ -1,5 +1,4 @@
 package com.cnpm.clothingstore.auth.manager.service;
-import com.cnpm.clothingstore.auth.manager.service.ManagerAuthService;
 
 import com.cnpm.clothingstore.auth.session.AuthSessionIssuer;
 import com.cnpm.clothingstore.entity.RefreshToken;
