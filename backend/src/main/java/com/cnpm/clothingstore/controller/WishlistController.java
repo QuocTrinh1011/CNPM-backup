@@ -1,6 +1,6 @@
 package com.cnpm.clothingstore.controller;
 
-import com.cnpm.clothingstore.entity.*; import com.cnpm.clothingstore.exception.ApiException; import com.cnpm.clothingstore.repository.*; import com.cnpm.clothingstore.service.AuthService; import com.cnpm.clothingstore.service.CampaignProductPricing; import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import java.math.BigDecimal; import java.time.Instant; import java.util.*;
+import com.cnpm.clothingstore.entity.*; import com.cnpm.clothingstore.exception.ApiException; import com.cnpm.clothingstore.repository.*; import com.cnpm.clothingstore.auth.customer.service.AuthService; import com.cnpm.clothingstore.service.CampaignProductPricing; import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import java.math.BigDecimal; import java.time.Instant; import java.util.*;
 
 @RestController @RequestMapping("/api/wishlist")
 public class WishlistController {

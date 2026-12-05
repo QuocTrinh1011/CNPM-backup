@@ -1,6 +1,6 @@
 package com.cnpm.clothingstore.controller;
 
-import com.cnpm.clothingstore.entity.User; import com.cnpm.clothingstore.service.AuthService; import jakarta.validation.Valid; import jakarta.validation.constraints.*; import org.springframework.web.bind.annotation.*;
+import com.cnpm.clothingstore.entity.User; import com.cnpm.clothingstore.auth.customer.service.AuthService; import jakarta.validation.Valid; import jakarta.validation.constraints.*; import org.springframework.web.bind.annotation.*;
 
 @RestController @RequestMapping("/api/customers/me")
 public class ProfileController {

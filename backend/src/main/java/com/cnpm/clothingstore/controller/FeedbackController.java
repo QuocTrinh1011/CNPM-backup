@@ -2,7 +2,7 @@ package com.cnpm.clothingstore.controller;
 import com.cnpm.clothingstore.entity.*;
 import com.cnpm.clothingstore.exception.ApiException;
 import com.cnpm.clothingstore.repository.*;
-import com.cnpm.clothingstore.service.AuthService;
+import com.cnpm.clothingstore.auth.customer.service.AuthService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.http.*;

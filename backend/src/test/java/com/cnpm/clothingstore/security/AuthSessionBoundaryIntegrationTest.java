@@ -1,7 +1,7 @@
 package com.cnpm.clothingstore.security;
 
 import com.cnpm.clothingstore.entity.User;
-import com.cnpm.clothingstore.service.ManagerAuthService;
+import com.cnpm.clothingstore.auth.manager.service.ManagerAuthService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,6 +1,6 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.auth.admin.controller;
 
-import com.cnpm.clothingstore.service.AdminAuthService;
+import com.cnpm.clothingstore.auth.admin.service.AdminAuthService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

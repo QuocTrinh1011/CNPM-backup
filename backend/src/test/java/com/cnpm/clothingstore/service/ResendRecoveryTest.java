@@ -1,4 +1,5 @@
 package com.cnpm.clothingstore.service;
+import com.cnpm.clothingstore.auth.customer.service.AuthService;
 import com.cnpm.clothingstore.security.TokenDigests;
 
 import com.cnpm.clothingstore.entity.*;

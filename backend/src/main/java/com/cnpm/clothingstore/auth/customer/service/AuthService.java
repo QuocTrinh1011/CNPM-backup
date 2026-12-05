@@ -1,6 +1,8 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.auth.customer.service;
+import com.cnpm.clothingstore.auth.customer.service.AuthService;
 
 import com.cnpm.clothingstore.auth.session.AuthSessionIssuer;
+import com.cnpm.clothingstore.service.TransactionalMail;
 import com.fasterxml.jackson.databind.JsonNode; import com.fasterxml.jackson.databind.ObjectMapper;
 import com.cnpm.clothingstore.entity.*; import com.cnpm.clothingstore.exception.ApiException; import com.cnpm.clothingstore.repository.*; import com.cnpm.clothingstore.security.JwtTokenService;
 import com.cnpm.clothingstore.security.TokenDigests;

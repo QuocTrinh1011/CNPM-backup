@@ -1,4 +1,5 @@
 package com.cnpm.clothingstore.service;
+import com.cnpm.clothingstore.auth.manager.service.ManagerAuthService;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

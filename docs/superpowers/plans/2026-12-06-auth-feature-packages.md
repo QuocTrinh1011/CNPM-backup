@@ -77,13 +77,13 @@ git commit -m "refactor: share auth session issuance"
 - Preserves the existing public method names and portal `Session` records; changes only Java package names and imports.
 - Controller request records remain nested and unchanged so their validation and JSON mapping stay stable.
 
-- [ ] **Step 1: Move the three auth controllers and three auth services to their portal packages.** Keep endpoint annotations, method bodies, and nested request records unchanged.
-- [ ] **Step 2: Update production and test imports for moved classes.** Do not move customer business services or authorization policy into auth packages.
-- [ ] **Step 3: Run compile-only verification and inspect the package-move diff.**
+- [x] **Step 1: Move the three auth controllers and three auth services to their portal packages.** Keep endpoint annotations, method bodies, and nested request records unchanged.
+- [x] **Step 2: Update production and test imports for moved classes.** Do not move customer business services or authorization policy into auth packages.
+- [x] **Step 3: Run compile-only verification and inspect the package-move diff.**
 
 Expected: `BUILD SUCCESS`; no stale references to the old controller/service packages remain.
 
-- [ ] **Step 4: Commit the portal package move.**
+- [x] **Step 4: Commit the portal package move.**
 
 ```bash
 git add -A -- backend/src/main/java/com/cnpm/clothingstore/auth backend/src/main/java/com/cnpm/clothingstore/controller backend/src/main/java/com/cnpm/clothingstore/service backend/src/test/java

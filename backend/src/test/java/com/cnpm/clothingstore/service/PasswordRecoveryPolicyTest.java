@@ -1,4 +1,5 @@
 package com.cnpm.clothingstore.service;
+import com.cnpm.clothingstore.auth.customer.service.AuthService;
 import com.cnpm.clothingstore.exception.ApiException;
 import com.cnpm.clothingstore.repository.*;
 import org.junit.jupiter.api.Test;

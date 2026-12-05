@@ -1,6 +1,6 @@
 package com.cnpm.clothingstore.controller;
 
-import com.cnpm.clothingstore.entity.*; import com.cnpm.clothingstore.exception.ApiException; import com.cnpm.clothingstore.repository.CustomerNotificationRepository; import com.cnpm.clothingstore.service.AuthService; import jakarta.transaction.Transactional; import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import java.time.Instant; import java.util.*;
+import com.cnpm.clothingstore.entity.*; import com.cnpm.clothingstore.exception.ApiException; import com.cnpm.clothingstore.repository.CustomerNotificationRepository; import com.cnpm.clothingstore.auth.customer.service.AuthService; import jakarta.transaction.Transactional; import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import java.time.Instant; import java.util.*;
 @RestController @RequestMapping("/api/notifications") public class NotificationController {
     private final AuthService auth; private final CustomerNotificationRepository notifications; public NotificationController(AuthService auth,CustomerNotificationRepository notifications){this.auth=auth;this.notifications=notifications;}
     @GetMapping public NotificationSummary list(@RequestHeader(value="Authorization",required=false) String authorization){User c=auth.requireCustomer(authorization);return new NotificationSummary(notifications.findTop50ByCustomerIdOrderByCreatedAtDesc(c.getId()).stream().map(this::view).toList(),notifications.countByCustomerIdAndReadAtIsNull(c.getId()));}

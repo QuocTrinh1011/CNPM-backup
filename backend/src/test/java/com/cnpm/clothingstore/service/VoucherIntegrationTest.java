@@ -1,4 +1,6 @@
 package com.cnpm.clothingstore.service;
+import com.cnpm.clothingstore.auth.manager.service.ManagerAuthService;
+import com.cnpm.clothingstore.auth.admin.service.AdminAuthService;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.cnpm.clothingstore.dto.admin.AdminDtos.StatusRequest;

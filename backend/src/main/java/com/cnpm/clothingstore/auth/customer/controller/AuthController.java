@@ -1,6 +1,6 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.auth.customer.controller;
 
-import com.cnpm.clothingstore.entity.User; import com.cnpm.clothingstore.service.AuthService;
+import com.cnpm.clothingstore.entity.User; import com.cnpm.clothingstore.auth.customer.service.AuthService;
 import jakarta.servlet.http.*; import jakarta.validation.Valid; import jakarta.validation.constraints.*; import org.springframework.http.*; import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
