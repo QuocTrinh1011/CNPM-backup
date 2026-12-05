@@ -99,16 +99,16 @@ git commit -m "refactor: group workforce code by feature"
 - Consumes: Task 2's `workforce.service.ManagerEmployeeService` and shared `EmployeeProfileRepository.findActiveWarehouseEmployees()`.
 - Produces: `WorkforceEmployeeDirectory.activeWarehouseEmployees()` returning `List<EmployeeDirectoryOption>`, where the record fields are `Long id`, `String fullName`, and `String employeeCode`.
 
-- [ ] **Step 1: Add `EmployeeDirectoryOption` and `WorkforceEmployeeDirectory`.** The query maps the existing repository results to the record without changing filtering or ordering.
-- [ ] **Step 2: Remove `listActiveWarehouseEmployeeOptions()` and its warehouse DTO dependency from `ManagerEmployeeService`.** Do not change its other employee-management operations.
-- [ ] **Step 3: Move `WarehouseEmployeeDirectoryController` to `warehouse.controller` and map workforce options to the existing `WarehouseEmployeeOptionDto`.** Preserve `GET /api/manager/warehouse/employees` and response fields.
-- [ ] **Step 4: Compile production and test sources without running tests.**
+- [x] **Step 1: Add `EmployeeDirectoryOption` and `WorkforceEmployeeDirectory`.** The query maps the existing repository results to the record without changing filtering or ordering.
+- [x] **Step 2: Remove `listActiveWarehouseEmployeeOptions()` and its warehouse DTO dependency from `ManagerEmployeeService`.** Do not change its other employee-management operations.
+- [x] **Step 3: Move `WarehouseEmployeeDirectoryController` to `warehouse.controller` and map workforce options to the existing `WarehouseEmployeeOptionDto`.** Preserve `GET /api/manager/warehouse/employees` and response fields.
+- [x] **Step 4: Compile production and test sources without running tests.**
 
 Run from `backend/`: `mvn -DskipTests test-compile`
 
 Expected: `BUILD SUCCESS`; test execution is skipped.
 
-- [ ] **Step 5: Commit the workforce/warehouse seam.**
+- [x] **Step 5: Commit the workforce/warehouse seam.**
 
 ```bash
 git add -A -- backend/src/main/java/com/cnpm/clothingstore/warehouse backend/src/main/java/com/cnpm/clothingstore/workforce
