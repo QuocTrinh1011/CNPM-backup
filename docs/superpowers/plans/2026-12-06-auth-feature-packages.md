@@ -100,10 +100,10 @@ git commit -m "refactor: group auth flows by portal"
 - The README shows the three portal packages, shared session issuer, and shared `security` token/policy code.
 - No endpoint or operational documentation changes.
 
-- [ ] **Step 1: Update the backend package tree in `backend/README.md`.**
-- [ ] **Step 2: Review route annotations, cookie names/paths/attributes, request record validation, response keys, role checks, and refresh error handling against the baseline.** Confirm no entity/repository path or migration changed.
-- [ ] **Step 3: Run `git diff --check` and final compile-only verification.**
-- [ ] **Step 4: Commit the package documentation.**
+- [x] **Step 1: Update the backend package tree in `backend/README.md`.**
+- [x] **Step 2: Review route annotations, cookie names/paths/attributes, request record validation, response keys, role checks, and refresh error handling against the baseline.** Confirm no entity/repository path or migration changed.
+- [x] **Step 3: Run `git diff --check` and final compile-only verification.**
+- [x] **Step 4: Commit the package documentation.**
 
 ```bash
 git add backend/README.md
