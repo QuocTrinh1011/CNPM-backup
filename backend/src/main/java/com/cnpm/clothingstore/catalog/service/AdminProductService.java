@@ -1,4 +1,8 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.catalog.service;
+
+import com.cnpm.clothingstore.service.AdminServiceSupport;
+import com.cnpm.clothingstore.service.AuditTrail;
+import com.cnpm.clothingstore.service.InventoryMovementService;
 
 import com.cnpm.clothingstore.dto.admin.AdminDtos.ProductRequest;
 import com.cnpm.clothingstore.dto.admin.AdminDtos.StockRequest;
