@@ -1,4 +1,6 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.order.service;
+
+import com.cnpm.clothingstore.service.*;
 
 import jakarta.validation.constraints.*;
 import com.cnpm.clothingstore.entity.*;

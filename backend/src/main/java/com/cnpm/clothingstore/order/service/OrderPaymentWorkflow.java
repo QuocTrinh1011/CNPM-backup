@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.service.order;
+package com.cnpm.clothingstore.order.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.cnpm.clothingstore.entity.*;
@@ -13,7 +13,7 @@ import java.math.*;
 import java.time.*;
 import java.util.*;
 import com.cnpm.clothingstore.service.*;
-import com.cnpm.clothingstore.service.OrderService.*;
+import com.cnpm.clothingstore.order.service.OrderService.*;
 
 public final class OrderPaymentWorkflow {
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);

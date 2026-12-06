@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.service.order;
+package com.cnpm.clothingstore.order.service;
 
 import com.cnpm.clothingstore.entity.*;
 import com.cnpm.clothingstore.exception.ApiException;
@@ -11,7 +11,7 @@ import java.math.*;
 import java.time.*;
 import java.util.*;
 import com.cnpm.clothingstore.service.*;
-import com.cnpm.clothingstore.service.OrderService.*;
+import com.cnpm.clothingstore.order.service.OrderService.*;
 
 public final class OrderHistoryQuery {
     private final OrderRepository orders;

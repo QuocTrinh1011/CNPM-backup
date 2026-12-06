@@ -1,4 +1,6 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.order.service;
+
+import com.cnpm.clothingstore.service.*;
 
 import com.cnpm.clothingstore.repository.OrderRepository;
 import org.springframework.beans.factory.annotation.Value;

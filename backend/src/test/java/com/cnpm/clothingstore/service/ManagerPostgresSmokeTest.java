@@ -1,4 +1,6 @@
 package com.cnpm.clothingstore.service;
+
+import com.cnpm.clothingstore.order.service.ManagerOrderQuery;
 import com.cnpm.clothingstore.auth.customer.service.AuthService;
 import com.cnpm.clothingstore.entity.Order;
 import com.cnpm.clothingstore.entity.User;

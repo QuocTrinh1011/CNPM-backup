@@ -1,6 +1,7 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.order.service;
 
-import com.cnpm.clothingstore.service.order.*;
+import com.cnpm.clothingstore.service.*;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.cnpm.clothingstore.entity.*;
 import com.cnpm.clothingstore.repository.*;

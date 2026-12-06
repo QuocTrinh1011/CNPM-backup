@@ -1,4 +1,6 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.order.controller;
+
+import com.cnpm.clothingstore.order.service.*;
 import com.cnpm.clothingstore.dto.admin.AdminDtos.StatusRequest; import com.cnpm.clothingstore.service.*; import jakarta.validation.Valid; import org.springframework.web.bind.annotation.*; import java.time.Instant; import java.util.Map;
 @RestController @RequestMapping("/api/manager/orders") public class AdminOrderController {
  private final AdminOrderService service;private final ManagerOrderQuery query;

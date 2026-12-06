@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.service.order;
+package com.cnpm.clothingstore.order.service;
 
 import com.cnpm.clothingstore.entity.*;
 import com.cnpm.clothingstore.exception.ApiException;
@@ -10,7 +10,7 @@ import java.math.*;
 import java.time.*;
 import java.util.*;
 import com.cnpm.clothingstore.service.*;
-import com.cnpm.clothingstore.service.OrderService.*;
+import com.cnpm.clothingstore.order.service.OrderService.*;
 
 public final class OrderInput {
     public static void validateVariant(Product product, String size, String color) { if (!hasOption(product.getSizes(), size) || !hasOption(product.getColors(), color)) throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VARIANT", "Size hoặc màu sản phẩm không hợp lệ."); }

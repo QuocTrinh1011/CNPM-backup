@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.service.order;
+package com.cnpm.clothingstore.order.service;
 
 import com.cnpm.clothingstore.entity.*;
 import com.cnpm.clothingstore.repository.*;
@@ -8,7 +8,7 @@ import java.math.*;
 import java.time.*;
 import java.util.*;
 import com.cnpm.clothingstore.service.*;
-import com.cnpm.clothingstore.service.OrderService.*;
+import com.cnpm.clothingstore.order.service.OrderService.*;
 
 public final class OrderViewMapper {
     public static OrderView view(Order o) { List<OrderLineView> lines = o.getItems().stream().map(i -> new OrderLineView(i.getProduct().getId(), i.getProduct().getName(), i.getProduct().getImageUrl(), i.getQuantity(), i.getUnitPrice(), i.getUnitPrice().multiply(BigDecimal.valueOf(i.getQuantity())), i.getSize(), i.getColor())).toList(); return new OrderView(o.getId(), o.getOrderCode(), o.getStatus(), o.getPaymentStatus(), o.getPaymentMethod(), o.getDeliveryAddress(), o.getTrackingCode(), o.getCancelReason(), o.getReturnStatus(), o.getReturnReason(), o.getVoucherCode(), o.getDiscountAmount(), o.getShippingFee(), o.getTotalAmount(), o.getCreatedAt(), o.getUpdatedAt(), lines, o.getReturnRequestedAt(), o.getReturnHistory().stream().map(e->new ReturnEventView(e.getStatus(),e.getNote(),e.getCreatedAt())).toList()); }

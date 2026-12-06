@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.service.order;
+package com.cnpm.clothingstore.order.service;
 
 import com.cnpm.clothingstore.entity.*;
 import com.cnpm.clothingstore.exception.ApiException;
@@ -10,7 +10,7 @@ import java.math.*;
 import java.time.*;
 import java.util.*;
 import com.cnpm.clothingstore.service.*;
-import com.cnpm.clothingstore.service.OrderService.*;
+import com.cnpm.clothingstore.order.service.OrderService.*;
 
 public final class CustomerOrderActions {
     private static final Set<String> CUSTOMER_CANCELLABLE_STATUSES = Set.of("PENDING_PAYMENT", "PENDING", "CONFIRMED", "PREPARING");

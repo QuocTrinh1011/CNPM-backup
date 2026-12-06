@@ -16,7 +16,7 @@
 
 - Preserve every route path, HTTP method, request/response contract, validation rule, status/error code and role check.
 - Move nested controller request/response records with their controller unchanged.
-- Keep test assertions unchanged. Update imports and package references only.
+- Keep test assertions unchanged. Update imports and package references only; align a test package with a moved service when it relies on package-private service methods.
 - Do not move entities, repositories, shared DTOs, migrations, configuration or security policy.
 - Keep `DirectoryService`, `AdminServiceSupport`, `AuditTrail`, `CustomerActivityService`, `NotificationService`, `VoucherService`, `CampaignProductPricing`, `StockService` and `InventoryMovementService` shared where cross-feature callers depend on them.
 - Do not add or run tests. Use compile-only verification with `mvn -DskipTests test-compile` from `backend/`.
@@ -97,7 +97,7 @@
 **Steps:**
 
 - [ ] Move the listed order controllers and services; update package declarations and imports only.
-- [ ] Update test source references to moved order types while preserving test packages and assertions.
+- [ ] Update test source references to moved order types. Move only tests that access package-private methods into the feature package; preserve all assertions.
 - [ ] Run compile-only verification and commit: `refactor: group order flows by feature`.
 
 **Expected:** `BUILD SUCCESS`; checkout, payment, order and return contracts remain unchanged.

@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.order.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.cnpm.clothingstore.entity.Order;
