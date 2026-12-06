@@ -1,6 +1,6 @@
 package com.cnpm.clothingstore.warehouse.service;
 
- import com.cnpm.clothingstore.service.*;
+import com.cnpm.clothingstore.service.*;
 
 import static com.cnpm.clothingstore.warehouse.service.WarehouseWorkValidator.*;
 import com.cnpm.clothingstore.entity.EmployeeProfile;

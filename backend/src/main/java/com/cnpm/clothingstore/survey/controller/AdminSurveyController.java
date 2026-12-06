@@ -1,6 +1,6 @@
 package com.cnpm.clothingstore.survey.controller;
 
- import com.cnpm.clothingstore.survey.service.*;
+import com.cnpm.clothingstore.survey.service.*;
 import com.cnpm.clothingstore.entity.Survey; import com.cnpm.clothingstore.dto.admin.AdminDtos.SurveyRequest; import com.cnpm.clothingstore.survey.service.AdminSurveyService; import jakarta.validation.Valid; import jakarta.validation.constraints.*; import org.springframework.data.domain.Page; import org.springframework.web.bind.annotation.*;
 @RestController @RequestMapping("/api/manager/surveys") public class AdminSurveyController { private final AdminSurveyService service; public AdminSurveyController(AdminSurveyService service){this.service=service;}
  @GetMapping public Page<Survey> list(@RequestParam(required=false)String status,@RequestParam(defaultValue="0")int page,@RequestParam(defaultValue="20")int size){return service.list(status,page,size);}

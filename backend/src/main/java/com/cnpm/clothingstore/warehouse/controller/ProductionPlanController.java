@@ -1,6 +1,6 @@
 package com.cnpm.clothingstore.warehouse.controller;
 
- import com.cnpm.clothingstore.warehouse.service.*;
+import com.cnpm.clothingstore.warehouse.service.*;
 
 import com.cnpm.clothingstore.warehouse.service.ProductionPlanService;
 import jakarta.validation.Valid;

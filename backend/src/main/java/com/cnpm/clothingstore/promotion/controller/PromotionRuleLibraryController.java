@@ -1,6 +1,6 @@
 package com.cnpm.clothingstore.promotion.controller;
 
- import com.cnpm.clothingstore.promotion.service.*;
+import com.cnpm.clothingstore.promotion.service.*;
 
 import com.cnpm.clothingstore.promotion.service.PromotionRuleLibraryService;
 import com.cnpm.clothingstore.promotion.service.PromotionCampaignService;

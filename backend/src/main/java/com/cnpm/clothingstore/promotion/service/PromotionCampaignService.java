@@ -1,6 +1,6 @@
 package com.cnpm.clothingstore.promotion.service;
 
- import com.cnpm.clothingstore.service.*;
+import com.cnpm.clothingstore.service.*;
 
 import com.cnpm.clothingstore.entity.PromotionCampaign;
 import com.cnpm.clothingstore.entity.PromotionInvoiceRule;

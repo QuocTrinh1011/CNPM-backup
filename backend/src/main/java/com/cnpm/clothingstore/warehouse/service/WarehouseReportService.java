@@ -1,6 +1,6 @@
 package com.cnpm.clothingstore.warehouse.service;
 
- import com.cnpm.clothingstore.service.*;
+import com.cnpm.clothingstore.service.*;
 
 import com.cnpm.clothingstore.dto.warehouse.WarehouseReportDto;
 import com.cnpm.clothingstore.exception.ApiException;
