@@ -1,5 +1,6 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.audit.service;
 
+import com.cnpm.clothingstore.service.AuditTrail;
 import com.fasterxml.jackson.databind.*;
 import com.cnpm.clothingstore.entity.AuditLog;
 import com.cnpm.clothingstore.exception.ApiException;

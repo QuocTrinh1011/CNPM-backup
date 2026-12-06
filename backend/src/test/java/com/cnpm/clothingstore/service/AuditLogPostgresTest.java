@@ -1,5 +1,7 @@
 package com.cnpm.clothingstore.service;
 
+import com.cnpm.clothingstore.audit.service.AuditLogQuery;
+
 import com.cnpm.clothingstore.entity.AuditLog;
 import com.cnpm.clothingstore.repository.AuditLogRepository;
 import org.junit.jupiter.api.Test;

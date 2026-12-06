@@ -1,6 +1,6 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.audit.controller;
 
-import com.cnpm.clothingstore.service.AuditLogQuery;
+import com.cnpm.clothingstore.audit.service.AuditLogQuery;
 import org.springframework.web.bind.annotation.*;
 import java.time.Instant;
 

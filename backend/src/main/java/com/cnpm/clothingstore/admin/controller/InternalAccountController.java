@@ -1,5 +1,5 @@
-package com.cnpm.clothingstore.controller;
-import com.cnpm.clothingstore.service.InternalAccountService;
+package com.cnpm.clothingstore.admin.controller;
+import com.cnpm.clothingstore.admin.service.InternalAccountService;
 import com.cnpm.clothingstore.entity.User;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
