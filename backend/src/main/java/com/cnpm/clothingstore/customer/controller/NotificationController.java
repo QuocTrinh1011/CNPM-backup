@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.customer.controller;
 
 import com.cnpm.clothingstore.entity.*; import com.cnpm.clothingstore.exception.ApiException; import com.cnpm.clothingstore.repository.CustomerNotificationRepository; import com.cnpm.clothingstore.auth.customer.service.AuthService; import jakarta.transaction.Transactional; import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import java.time.Instant; import java.util.*;
 @RestController @RequestMapping("/api/notifications") public class NotificationController {

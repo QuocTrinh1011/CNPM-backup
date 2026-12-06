@@ -1,10 +1,10 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.customer.controller;
 
 import com.cnpm.clothingstore.dto.admin.AdminDtos.LockRequest;
 import com.cnpm.clothingstore.dto.admin.AdminDtos.AdminCustomerUpdateRequest;
 import com.cnpm.clothingstore.dto.admin.AdminDtos.AdminCustomerView;
 import com.cnpm.clothingstore.entity.User;
-import com.cnpm.clothingstore.service.AdminUserService;
+import com.cnpm.clothingstore.customer.service.AdminUserService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;

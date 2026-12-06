@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.customer.controller;
 
 import com.cnpm.clothingstore.service.CustomerProfileService;
 import org.springframework.web.bind.annotation.*;

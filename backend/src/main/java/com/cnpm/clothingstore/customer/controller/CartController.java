@@ -1,7 +1,7 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.customer.controller;
 import com.cnpm.clothingstore.auth.customer.service.AuthService;
 
-import com.cnpm.clothingstore.service.*; import com.cnpm.clothingstore.entity.User; import jakarta.validation.Valid; import jakarta.validation.constraints.*; import org.springframework.web.bind.annotation.*; import java.util.*;
+import com.cnpm.clothingstore.customer.service.CartService; import com.cnpm.clothingstore.entity.User; import jakarta.validation.Valid; import jakarta.validation.constraints.*; import org.springframework.web.bind.annotation.*; import java.util.*;
 
 @RestController @RequestMapping("/api/cart")
 public class CartController {

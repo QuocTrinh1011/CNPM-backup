@@ -4,7 +4,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-abstract class AdminServiceSupport {
+public abstract class AdminServiceSupport {
     @org.springframework.beans.factory.annotation.Autowired private AuditTrail auditTrail;
     protected java.util.Map<String,Object> snapshot(Object value){return AuditTrail.snapshot(value);}
     protected Long audit(String action,String type,Long id,java.util.Map<String,Object> before,Object after){

@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.customer.controller;
 
 import com.cnpm.clothingstore.entity.*; import com.cnpm.clothingstore.exception.ApiException; import com.cnpm.clothingstore.repository.*; import com.cnpm.clothingstore.auth.customer.service.AuthService; import com.cnpm.clothingstore.service.CampaignProductPricing; import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import java.math.BigDecimal; import java.time.Instant; import java.util.*;
 

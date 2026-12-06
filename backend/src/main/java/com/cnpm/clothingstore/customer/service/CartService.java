@@ -1,5 +1,6 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.customer.service;
 
+import com.cnpm.clothingstore.service.CampaignProductPricing;
 import com.cnpm.clothingstore.entity.*; import com.cnpm.clothingstore.exception.ApiException; import com.cnpm.clothingstore.repository.*; import org.springframework.http.HttpStatus; import org.springframework.stereotype.Service; import org.springframework.transaction.annotation.Transactional; import java.math.BigDecimal; import java.util.*;
 
 @Service

@@ -1,5 +1,7 @@
 package com.cnpm.clothingstore.service;
 
+import com.cnpm.clothingstore.customer.service.AdminUserService;
+
 import com.cnpm.clothingstore.dto.admin.AdminDtos.LockRequest;
 import com.cnpm.clothingstore.entity.User;
 import com.cnpm.clothingstore.exception.ApiException;

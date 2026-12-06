@@ -1,5 +1,5 @@
-package com.cnpm.clothingstore.controller;
-import com.cnpm.clothingstore.dto.admin.AdminDtos.*; import com.cnpm.clothingstore.entity.User; import com.cnpm.clothingstore.service.AdminUserService; import jakarta.validation.Valid; import org.springframework.data.domain.Page; import org.springframework.http.ResponseEntity; import org.springframework.web.bind.annotation.*;
+package com.cnpm.clothingstore.customer.controller;
+import com.cnpm.clothingstore.dto.admin.AdminDtos.*; import com.cnpm.clothingstore.entity.User; import com.cnpm.clothingstore.customer.service.AdminUserService; import jakarta.validation.Valid; import org.springframework.data.domain.Page; import org.springframework.http.ResponseEntity; import org.springframework.web.bind.annotation.*;
 @RestController @RequestMapping("/api/manager/users") public class AdminUserController { private final AdminUserService service; private final com.cnpm.clothingstore.service.CustomerLifecycleQuery query; public AdminUserController(AdminUserService service, com.cnpm.clothingstore.service.CustomerLifecycleQuery query){this.service=service;this.query=query;}
  @PostMapping public ResponseEntity<User> create(@Valid @RequestBody AdminUserService.CreateCustomer input){return ResponseEntity.status(201).body(service.create(input));}
  @GetMapping public com.cnpm.clothingstore.service.CustomerProfileService.Page<com.cnpm.clothingstore.service.CustomerLifecycleQuery.Customer> list(

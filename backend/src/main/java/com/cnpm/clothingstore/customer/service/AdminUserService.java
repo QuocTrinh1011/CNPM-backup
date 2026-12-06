@@ -1,4 +1,8 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.customer.service;
+
+import com.cnpm.clothingstore.service.AdminServiceSupport;
+import com.cnpm.clothingstore.service.NotificationService;
+import com.cnpm.clothingstore.service.VoucherService;
 
 import com.cnpm.clothingstore.dto.admin.AdminDtos.LockRequest;
 import com.cnpm.clothingstore.dto.admin.AdminDtos.AdminCustomerUpdateRequest;
