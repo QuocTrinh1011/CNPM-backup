@@ -291,3 +291,47 @@ it('shows saved preferences for account rows', async () => {
  render(<SystemAdminApp/>);
  expect(await screen.findByText('Saved local preference')).toBeTruthy();
 });
+
+it('renders dynamic admin charts, quarter filter on customers, and net balance label', async () => {
+ window.history.replaceState({}, '', '/admin');
+ adminRefreshSession.mockResolvedValue({admin:{email:'admin@test.vn'}});
+ adminApi.mockImplementation(async (url) => {
+  if (url.startsWith('/api/admin/reports/matrix')) {
+   return {
+    columns: ['Q1', 'Q2', 'Q3', 'Q4'],
+    availableYears: [2026],
+    finance: { income: [1000, 0, 0, 0], expense: [400, 0, 0, 0], profit: [600, 0, 0, 0], totalIncome: 1000, totalExpense: 400, totalProfit: 600 },
+    products: [],
+    employees: [],
+   };
+  }
+  return {
+   summary: { totalIncome: 1000, totalExpense: 400, netBalance: 600, paidOrdersCount: 2, stockReceiptsCount: 1, rawMaterialReceiptsCount: 0 },
+   trend: [],
+   topProducts: [],
+   topCustomers: [{ customerId: 5, fullName: 'Khách Quý 2', email: 'q2@test.vn', orderCount: 3, totalSpent: 900000 }],
+   employeeActivities: [],
+   charts: {
+    roleCounts: { ADMIN: 2, MANAGER_SALES: 1, EMPLOYEE_SALES: 4 },
+    paymentBreakdown: { payosAmount: 700000, codAmount: 300000 },
+    orderBreakdown: { completedCount: 5, processingCount: 2, cancelledCount: 1 },
+   },
+  };
+ });
+ render(<SystemAdminApp/>);
+ expect(await screen.findByRole('heading', { name: /Cơ cấu Tổ chức & Phân bổ Nhân sự \(7 nhân sự\)/ })).toBeTruthy();
+ expect(screen.getAllByText('Chênh lệch thu chi').length).toBeGreaterThan(0);
+
+ fireEvent.click(screen.getByRole('tab', { name: 'Kênh thanh toán' }));
+ expect(await screen.findByText('1.0 tr')).toBeTruthy();
+
+ fireEvent.click(screen.getByRole('tab', { name: 'Trạng thái đơn' }));
+ expect(await screen.findByText('5 đơn')).toBeTruthy();
+
+ fireEvent.change(screen.getByLabelText('Chọn quý thống kê'), { target: { value: '2' } });
+ await waitFor(() => expect(adminApi.mock.calls.some(([url]) => url.includes('/api/admin/reports?') && url.includes('quarter=2'))).toBe(true));
+
+ fireEvent.click(screen.getByRole('tab', { name: 'Khách hàng' }));
+ expect(await screen.findByText('Khách Quý 2')).toBeTruthy();
+ expect(screen.getByText(/Xếp hạng theo tổng giá trị đơn hàng hợp lệ trong kỳ: Quý 2 · Năm/)).toBeTruthy();
+});

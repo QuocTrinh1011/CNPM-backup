@@ -26,7 +26,8 @@ import java.util.stream.IntStream;
 public class ManagerReportsService {
     static final ZoneId REPORT_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final String INCOME_AT = "CASE WHEN o.payment_method = 'COD' "
-            + "THEN COALESCE(o.cod_collected_at, o.created_at) ELSE o.created_at END";
+            + "THEN COALESCE(o.cod_collected_at, o.created_at) "
+            + "ELSE COALESCE((SELECT p.updated_at FROM payments p WHERE p.order_id = o.order_id AND p.status = 'PAID'), o.created_at) END";
     private static final String CAPTURED_ORDER = "o.status <> 'CANCELLED' AND "
             + "(o.payment_status = 'PAID' OR "
             + "(o.payment_method = 'COD' AND o.cod_collected_at IS NOT NULL))";
@@ -104,11 +105,27 @@ public class ManagerReportsService {
     }
 
     public AdminReportView adminReport(Integer requestedYear, Integer quarter, Integer month) {
+        return adminReport(requestedYear, quarter, month, null);
+    }
+
+    public AdminReportView adminReport(Integer requestedYear, Integer quarter, Integer month, Integer requestedFromYear) {
         PeriodWindow window = periodWindow(requestedYear, quarter, month, Clock.system(REPORT_ZONE));
+        if (requestedFromYear != null) {
+            if (requestedFromYear < 1900 || requestedFromYear > window.year() || quarter != null || month != null) {
+                throw invalidPeriod();
+            }
+            window = new PeriodWindow(
+                    window.year(),
+                    null,
+                    null,
+                    LocalDate.of(requestedFromYear, 1, 1).atStartOfDay(REPORT_ZONE).toInstant(),
+                    window.toExclusive());
+        }
         ReportContent content = reportContent(window);
+        DashboardCharts charts = dashboardCharts(periodArgs(window));
         return new AdminReportView(window.year(), window.quarter(), window.month(), content.availableYears(),
                 content.summary(), content.trend(), content.topProducts(), content.topCustomers(),
-                content.employeeActivities());
+                content.employeeActivities(), charts);
     }
 
     public AdminQuarterlyReport adminQuarterlyReport(Integer requestedYear) {
@@ -372,7 +389,7 @@ public class ManagerReportsService {
     private List<EmployeeActivity> employeeActivities(Map<String, Object> args) {
         String sql = "SELECT " + RECEIPT_CREATOR_COLUMNS
                 + ", COUNT(*) AS receipt_count, COALESCE(SUM(r.total_cost), 0) AS total_receipt_cost "
-                + "FROM stock_receipts r" + JOIN_RECEIPT_CREATOR + " WHERE " + RECEIPT_PERIOD
+                + "FROM " + RECEIPTS + JOIN_RECEIPT_CREATOR + " WHERE " + RECEIPT_PERIOD
                 + RECEIPT_CREATOR_GROUP + " ORDER BY total_receipt_cost DESC, receipt_count DESC, full_name ASC";
         return db.queryForList(sql, args).stream().map(row -> new EmployeeActivity(nullableNumber(row.get("employee_id")),
                 string(row.get("full_name")), string(row.get("email")), number(row.get("receipt_count")),
@@ -399,13 +416,57 @@ public class ManagerReportsService {
         String quarter = bucket("QUARTER", RECEIVED_AT);
         String sql = "SELECT " + RECEIPT_CREATOR_COLUMNS + ", " + quarter + " AS report_quarter, COUNT(*) AS receipt_count, "
                 + "COALESCE(SUM(r.total_cost), 0) AS total_receipt_cost "
-                + "FROM stock_receipts r" + JOIN_RECEIPT_CREATOR + " WHERE " + RECEIPT_PERIOD
+                + "FROM " + RECEIPTS + JOIN_RECEIPT_CREATOR + " WHERE " + RECEIPT_PERIOD
                 + RECEIPT_CREATOR_GROUP + ", report_quarter "
                 + "ORDER BY full_name ASC, report_quarter ASC";
         return db.queryForList(sql, args).stream().map(row -> new QuarterlyEmployeeActivity(
                 nullableNumber(row.get("employee_id")), string(row.get("full_name")), string(row.get("email")),
                 Math.toIntExact(number(row.get("report_quarter"))), number(row.get("receipt_count")),
                 decimal(row.get("total_receipt_cost")))).toList();
+    }
+
+    private DashboardCharts dashboardCharts(Map<String, Object> args) {
+        String roleSql = """
+                SELECT CASE
+                  WHEN c.role = 'EMPLOYEE' AND UPPER(COALESCE(ep.work_area, '')) = 'SALES' THEN 'EMPLOYEE_SALES'
+                  WHEN c.role = 'EMPLOYEE' THEN 'EMPLOYEE_WAREHOUSE'
+                  ELSE c.role
+                END AS role_key, COUNT(*) AS total
+                FROM customers c
+                LEFT JOIN employee_profiles ep ON ep.employee_id = c.customer_id
+                WHERE c.deleted_at IS NULL AND c.role <> 'CUSTOMER'
+                GROUP BY role_key
+                """;
+        Map<String, Long> roleCounts = new LinkedHashMap<>();
+        for (Map<String, Object> row : db.queryForList(roleSql, Map.of())) {
+            String key = string(row.get("role_key"));
+            if (key != null) {
+                roleCounts.put(key, number(row.get("total")));
+            }
+        }
+
+        String paymentSql = "SELECT COALESCE(SUM(CASE WHEN UPPER(COALESCE(o.payment_method, '')) = 'PAYOS' THEN "
+                + INCOME_AMOUNT + " ELSE 0 END), 0) AS payos_amount, "
+                + "COALESCE(SUM(CASE WHEN UPPER(COALESCE(o.payment_method, '')) = 'COD' THEN "
+                + INCOME_AMOUNT + " ELSE 0 END), 0) AS cod_amount "
+                + "FROM orders o WHERE " + ORDER_PERIOD;
+        Map<String, Object> payRow = db.queryForMap(paymentSql, args);
+        PaymentBreakdown paymentBreakdown = new PaymentBreakdown(
+                decimal(payRow.get("payos_amount")),
+                decimal(payRow.get("cod_amount")));
+
+        String orderSql = "SELECT "
+                + "COUNT(*) FILTER (WHERE UPPER(COALESCE(o.status, '')) IN ('COMPLETED', 'DELIVERED')) AS completed_count, "
+                + "COUNT(*) FILTER (WHERE UPPER(COALESCE(o.status, '')) = 'CANCELLED') AS cancelled_count, "
+                + "COUNT(*) FILTER (WHERE UPPER(COALESCE(o.status, '')) NOT IN ('COMPLETED', 'DELIVERED', 'CANCELLED')) AS processing_count "
+                + "FROM orders o WHERE o.created_at >= :from AND o.created_at < :to";
+        Map<String, Object> orderRow = db.queryForMap(orderSql, args);
+        OrderStatusBreakdown orderBreakdown = new OrderStatusBreakdown(
+                number(orderRow.get("completed_count")),
+                number(orderRow.get("processing_count")),
+                number(orderRow.get("cancelled_count")));
+
+        return new DashboardCharts(roleCounts, paymentBreakdown, orderBreakdown);
     }
 
     private static Map<String, Object> periodArgs(PeriodWindow window) {
@@ -490,9 +551,17 @@ public class ManagerReportsService {
                              List<TrendBucket> trend, List<ProductVariant> topProducts,
                              List<CustomerSpend> topCustomers, List<EmployeeActivity> employeeActivities) {}
 
+    public record PaymentBreakdown(BigDecimal payosAmount, BigDecimal codAmount) {}
+
+    public record OrderStatusBreakdown(long completedCount, long processingCount, long cancelledCount) {}
+
+    public record DashboardCharts(Map<String, Long> roleCounts, PaymentBreakdown paymentBreakdown,
+                                  OrderStatusBreakdown orderBreakdown) {}
+
     public record AdminReportView(int year, Integer quarter, Integer month, List<Integer> availableYears,
                                   Summary summary, List<TrendBucket> trend, List<ProductVariant> topProducts,
-                                  List<CustomerSpend> topCustomers, List<EmployeeActivity> employeeActivities) {}
+                                  List<CustomerSpend> topCustomers, List<EmployeeActivity> employeeActivities,
+                                  DashboardCharts charts) {}
 
     private record ReportContent(List<Integer> availableYears, Summary summary, List<TrendBucket> trend,
                                  List<ProductVariant> topProducts, List<CustomerSpend> topCustomers,

@@ -22,8 +22,9 @@ public class AdminReportsController {
     @GetMapping
     public ManagerReportsService.AdminReportView get(@RequestParam(required = false) Integer year,
                                                       @RequestParam(required = false) Integer quarter,
-                                                      @RequestParam(required = false) Integer month) {
-        return reports.adminReport(year, quarter, month);
+                                                      @RequestParam(required = false) Integer month,
+                                                      @RequestParam(required = false) Integer fromYear) {
+        return reports.adminReport(year, quarter, month, fromYear);
     }
 
     @GetMapping("/quarterly")

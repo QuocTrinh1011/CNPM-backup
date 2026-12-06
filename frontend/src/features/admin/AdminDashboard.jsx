@@ -152,8 +152,8 @@ function MatrixFinanceTable({ matrix, periodMode, year }) {
 
   const rows = [
     { label: 'Tổng thu', key: 'income', values: incomes, total: totalIncome },
-    { label: 'Tổng chi', key: 'expense', values: expenses, total: totalExpense },
-    { label: 'Lợi nhuận', key: 'profit', values: profits, total: totalProfit },
+    { label: 'Tổng chi nhập kho', key: 'expense', values: expenses, total: totalExpense },
+    { label: 'Chênh lệch thu chi', key: 'profit', values: profits, total: totalProfit },
   ];
 
   return <ReportTable
@@ -323,6 +323,8 @@ export default function AdminDashboard({ session, go, managerUrl }) {
   const [activeReportTab, setActiveReportTab] = useState('finance');
   const [periodMode, setPeriodMode] = useState('quarter');
   const [selectedYear, setSelectedYear] = useState(CURRENT_YEAR);
+  const [selectedQuarter, setSelectedQuarter] = useState('');
+  const [selectedMonth, setSelectedMonth] = useState('');
   const [data, setData] = useState(null);
   const [matrixData, setMatrixData] = useState(null);
   const [currentYearProducts, setCurrentYearProducts] = useState([]);
@@ -332,24 +334,52 @@ export default function AdminDashboard({ session, go, managerUrl }) {
   const [matrixError, setMatrixError] = useState('');
   const [retry, setLocalRetry] = useState(0);
 
-  const roleChartData = useMemo(() => ({
-    slices: [
-      { id: 'ADMIN', label: 'Admin hệ thống', value: 1, displayValue: '1 vị trí (10%)', color: '#6366f1' },
-      { id: 'MANAGER_SALES', label: 'Quản lý Bán hàng', value: 1, displayValue: '1 vị trí (10%)', color: '#0ea5e9' },
-      { id: 'MANAGER_WAREHOUSE', label: 'Quản lý Kho', value: 1, displayValue: '1 vị trí (10%)', color: '#f59e0b' },
-      { id: 'MANAGER_HR', label: 'Quản lý Nhân sự', value: 1, displayValue: '1 vị trí (10%)', color: '#10b981' },
-      { id: 'EMPLOYEE_SALES', label: 'Nhân viên Bán hàng', value: 3, displayValue: '3 nhân sự (30%)', color: '#38bdf8' },
-      { id: 'EMPLOYEE_WAREHOUSE', label: 'Nhân viên Kiểm kho', value: 3, displayValue: '3 nhân sự (30%)', color: '#fbbf24' },
-    ],
-    totalNumber: 10,
-    centerValue: '10',
-    centerLabel: 'Nhân sự',
-    unit: '',
-  }), []);
+  const roleChartData = useMemo(() => {
+    const counts = data?.charts?.roleCounts || {};
+    const defs = [
+      { id: 'ADMIN', label: 'Admin hệ thống', color: '#6366f1' },
+      { id: 'MANAGER_SALES', label: 'Quản lý Bán hàng', color: '#0ea5e9' },
+      { id: 'MANAGER_WAREHOUSE', label: 'Quản lý Kho', color: '#f59e0b' },
+      { id: 'MANAGER_HR', label: 'Quản lý Nhân sự', color: '#10b981' },
+      { id: 'EMPLOYEE_SALES', label: 'Nhân viên Bán hàng', color: '#38bdf8' },
+      { id: 'EMPLOYEE_WAREHOUSE', label: 'Nhân viên Kiểm kho', color: '#fbbf24' },
+    ];
+    const knownSum = defs.reduce((sum, item) => sum + (Number(counts[item.id]) || 0), 0);
+    const allSum = Object.values(counts).reduce((sum, val) => sum + (Number(val) || 0), 0);
+    const otherCount = Math.max(0, allSum - knownSum);
+    const rawSlices = otherCount > 0
+      ? [...defs, { id: 'OTHER', label: 'Nhân sự khác', color: '#94a3b8' }]
+      : defs;
+    const totalStaff = rawSlices.reduce((sum, item) => sum + (item.id === 'OTHER' ? otherCount : (Number(counts[item.id]) || 0)), 0);
+    const slices = rawSlices.map((item) => {
+      const value = item.id === 'OTHER' ? otherCount : (Number(counts[item.id]) || 0);
+      const pct = totalStaff > 0 ? Math.round((value / totalStaff) * 100) : 0;
+      const unitLabel = item.id.startsWith('EMPLOYEE') ? 'nhân sự' : 'vị trí';
+      return {
+        ...item,
+        value,
+        displayValue: `${value} ${unitLabel} (${pct}%)`,
+      };
+    });
+    const managerCount = (Number(counts.ADMIN) || 0)
+      + (Number(counts.MANAGER_SALES) || 0)
+      + (Number(counts.MANAGER_WAREHOUSE) || 0)
+      + (Number(counts.MANAGER_HR) || 0);
+    const employeeCount = Math.max(0, totalStaff - managerCount);
+    return {
+      slices,
+      totalNumber: totalStaff,
+      centerValue: String(totalStaff),
+      centerLabel: 'Nhân sự',
+      unit: '',
+      managerCount,
+      employeeCount,
+    };
+  }, [data]);
 
   const paymentChartData = useMemo(() => {
-    const payosAmount = 18450000;
-    const codAmount = 8250000;
+    const payosAmount = Number(data?.charts?.paymentBreakdown?.payosAmount) || 0;
+    const codAmount = Number(data?.charts?.paymentBreakdown?.codAmount) || 0;
     const totalRevenue = payosAmount + codAmount;
     return {
       slices: [
@@ -361,12 +391,12 @@ export default function AdminDashboard({ session, go, managerUrl }) {
       centerLabel: 'Tổng thu',
       unit: '',
     };
-  }, []);
+  }, [data]);
 
   const orderChartData = useMemo(() => {
-    const completed = 142;
-    const processing = 35;
-    const cancelled = 15;
+    const completed = Number(data?.charts?.orderBreakdown?.completedCount) || 0;
+    const processing = Number(data?.charts?.orderBreakdown?.processingCount) || 0;
+    const cancelled = Number(data?.charts?.orderBreakdown?.cancelledCount) || 0;
     const totalOrders = completed + processing + cancelled;
     return {
       slices: [
@@ -379,27 +409,40 @@ export default function AdminDashboard({ session, go, managerUrl }) {
       centerLabel: 'Đơn hàng',
       unit: 'đơn',
     };
-  }, []);
+  }, [data]);
+
+  const detailPeriodLabel = useMemo(() => {
+    if (periodMode === 'year') return `4 năm (${selectedYear - 3}–${selectedYear})`;
+    if (periodMode === 'quarter' && selectedQuarter) return `Quý ${selectedQuarter} · Năm ${selectedYear}`;
+    if (periodMode === 'month' && selectedMonth) return `Tháng ${selectedMonth} · Năm ${selectedYear}`;
+    return `Năm ${selectedYear}`;
+  }, [periodMode, selectedYear, selectedQuarter, selectedMonth]);
 
   const currentChart = useMemo(() => {
     if (activeTab === 'payments') return {
-      title: 'Cơ cấu Doanh thu theo Kênh Thanh toán',
-      description: 'Tỷ trọng dòng tiền thanh toán trực tuyến PayOS QR và tiền mặt COD.',
+      title: `Cơ cấu Doanh thu theo Kênh Thanh toán (${detailPeriodLabel})`,
+      description: 'Tỷ trọng dòng tiền thực tế qua PayOS QR và tiền mặt COD trong kỳ đang chọn.',
       ...paymentChartData,
     };
     if (activeTab === 'orders') return {
-      title: 'Tỷ lệ Đơn hàng theo Trạng thái',
-      description: 'Đánh giá tỷ lệ đơn giao thành công, đang giao và đơn bị hủy.',
+      title: `Tỷ lệ Đơn hàng theo Trạng thái (${detailPeriodLabel})`,
+      description: 'Thống kê thực tế đơn giao thành công, đang xử lý và đơn bị hủy trong kỳ.',
       ...orderChartData,
     };
     return {
-      title: 'Cơ cấu Tổ chức & Phân bổ Nhân sự (10 vị trí)',
-      description: 'Phân bổ nhân sự: 4 Quản trị viên (40%) & 6 Nhân viên tác nghiệp Bán hàng / Kiểm kho (60%).',
+      title: `Cơ cấu Tổ chức & Phân bổ Nhân sự (${roleChartData.totalNumber} nhân sự)`,
+      description: `Số liệu từ hệ thống: ${roleChartData.managerCount} Quản trị viên & ${roleChartData.employeeCount} Nhân viên tác nghiệp.`,
       ...roleChartData,
     };
-  }, [activeTab, roleChartData, paymentChartData, orderChartData]);
+  }, [activeTab, roleChartData, paymentChartData, orderChartData, detailPeriodLabel]);
 
-  const reportPath = useMemo(() => `/api/admin/reports?year=${selectedYear}`, [selectedYear]);
+  const reportPath = useMemo(() => {
+    const params = new URLSearchParams({ year: String(selectedYear) });
+    if (periodMode === 'year') params.set('fromYear', String(selectedYear - 3));
+    else if (periodMode === 'quarter' && selectedQuarter) params.set('quarter', String(selectedQuarter));
+    else if (periodMode === 'month' && selectedMonth) params.set('month', String(selectedMonth));
+    return `/api/admin/reports?${params.toString()}`;
+  }, [selectedYear, periodMode, selectedQuarter, selectedMonth]);
   const matrixPath = useMemo(() => `/api/admin/reports/matrix?mode=${periodMode}&year=${selectedYear}`, [periodMode, selectedYear]);
 
   useEffect(() => {
@@ -407,6 +450,7 @@ export default function AdminDashboard({ session, go, managerUrl }) {
     let current = true;
     setLoading(true);
     setError('');
+    setData(null);
     adminApi(reportPath, { signal: controller.signal })
       .then((report) => { if (current) setData(report); })
       .catch((failure) => {
@@ -421,6 +465,7 @@ export default function AdminDashboard({ session, go, managerUrl }) {
     let current = true;
     setMatrixLoading(true);
     setMatrixError('');
+    setMatrixData(null);
     adminApi(matrixPath, { signal: controller.signal })
       .then((report) => {
         if (!current) return;
@@ -450,6 +495,9 @@ export default function AdminDashboard({ session, go, managerUrl }) {
 
   const trend = data?.trend || [];
   const chartBuckets = useMemo(() => {
+    if (matrixLoading || matrixError || !matrixData) {
+      return [];
+    }
     if (matrixData?.columns?.length && matrixData?.finance) {
       return matrixData.columns.map((label, index) => ({
         label,
@@ -476,7 +524,7 @@ export default function AdminDashboard({ session, go, managerUrl }) {
       }));
     }
     return trend;
-  }, [matrixData, periodMode, trend, selectedYear]);
+  }, [matrixData, matrixLoading, matrixError, periodMode, trend, selectedYear]);
   const maxTrend = Math.max(1, ...chartBuckets.flatMap((bucket) => [Number(bucket.income) || 0, Number(bucket.expense) || 0]));
   const availableYears = useMemo(() => {
     const years = new Set([CURRENT_YEAR, selectedYear, ...(data?.availableYears || []), ...(matrixData?.availableYears || [])]);
@@ -566,11 +614,38 @@ export default function AdminDashboard({ session, go, managerUrl }) {
                   type="button"
                   className={`admin-stat-period-btn${periodMode === id ? ' is-active' : ''}`}
                   aria-pressed={periodMode === id}
-                  onClick={() => setPeriodMode(id)}
+                  onClick={() => {
+                    setPeriodMode(id);
+                    if (id !== 'quarter') setSelectedQuarter('');
+                    if (id !== 'month') setSelectedMonth('');
+                  }}
                 >{label}</button>
               ))}
             </div>
           </div>
+          {periodMode === 'quarter' && (
+            <label className="admin-stat-year-select">
+              <span className="admin-stat-eyebrow">QUÝ</span>
+              <select aria-label="Chọn quý thống kê" value={selectedQuarter} onChange={(event) => setSelectedQuarter(event.target.value)}>
+                <option value="">Cả năm</option>
+                <option value="1">Quý 1</option>
+                <option value="2">Quý 2</option>
+                <option value="3">Quý 3</option>
+                <option value="4">Quý 4</option>
+              </select>
+            </label>
+          )}
+          {periodMode === 'month' && (
+            <label className="admin-stat-year-select">
+              <span className="admin-stat-eyebrow">THÁNG</span>
+              <select aria-label="Chọn tháng thống kê" value={selectedMonth} onChange={(event) => setSelectedMonth(event.target.value)}>
+                <option value="">Cả năm</option>
+                {Array.from({ length: 12 }, (_, index) => (
+                  <option key={index + 1} value={String(index + 1)}>Tháng {index + 1}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="admin-stat-year-select">
             <span className="admin-stat-eyebrow">{periodMode === 'year' ? 'ĐẾN NĂM' : 'NĂM'}</span>
             <select aria-label="Chọn năm thống kê" value={selectedYear} onChange={(event) => setSelectedYear(Number(event.target.value))}>
@@ -582,7 +657,7 @@ export default function AdminDashboard({ session, go, managerUrl }) {
               type="button"
               className="admin-stat-export-btn"
               disabled={loading || matrixLoading || (!data && !matrixData)}
-              onClick={() => exportAdminReportToExcel({ year: selectedYear, periodMode, reportData: data, matrixData })}
+              onClick={() => exportAdminReportToExcel({ year: selectedYear, periodMode, detailPeriodLabel, reportData: data, matrixData })}
             >
               <Download size={15} />
               Xuất Excel
@@ -610,21 +685,24 @@ export default function AdminDashboard({ session, go, managerUrl }) {
           {loading ? <div className="admin-stat-panel admin-stat-message" role="status"><RefreshCw size={17} className="admin-stat-spin" />Đang tải thống kê {periodLabel.toLowerCase()}...</div> : null}
           {!loading && error ? <div className="admin-stat-panel admin-stat-error" role="alert"><AlertTriangle size={19} /><div><strong>Không tải được thống kê</strong><p>{error}</p></div><button type="button" className="hallmark-link-btn" onClick={() => setLocalRetry((value) => value + 1)}>Thử lại</button></div> : null}
           {!loading && !error && data && <section className="admin-stat-panel" aria-labelledby="admin-stat-income-heading">
-            <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">01 · TÀI CHÍNH</span><h2 id="admin-stat-income-heading">Tổng thu chi</h2><p>Năm {selectedYear} · Thu theo ngày thanh toán; chi gồm phiếu nhập hàng và nguyên liệu.</p></div></div>
+            <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">01 · TÀI CHÍNH</span><h2 id="admin-stat-income-heading">Tổng thu chi</h2><p>{detailPeriodLabel} · Thu theo ngày thanh toán; chi gồm phiếu nhập hàng và nguyên liệu.</p></div></div>
             <div className="admin-stat-summary">
               <article className="admin-stat-metric income"><div><span>Tổng thu</span><ArrowUpRight size={17} /></div><strong>{formatMoney(data.summary?.totalIncome)}</strong><small>{data.summary?.paidOrdersCount || 0} đơn đã thu tiền</small></article>
               <article className="admin-stat-metric expense"><div><span>Tổng chi nhập kho</span><ArrowDownRight size={17} /></div><strong>{formatMoney(data.summary?.totalExpense)}</strong><small>{data.summary?.stockReceiptsCount || 0} phiếu hàng · {data.summary?.rawMaterialReceiptsCount || 0} phiếu nguyên liệu</small></article>
-              <article className="admin-stat-metric balance"><div><span>Chênh lệch</span><Activity size={17} /></div><strong>{formatMoney(data.summary?.netBalance)}</strong><small>Tổng thu trừ chi nhập kho</small></article>
+              <article className="admin-stat-metric balance"><div><span>Chênh lệch thu chi</span><Activity size={17} /></div><strong>{formatMoney(data.summary?.netBalance)}</strong><small>Tổng thu trừ chi nhập kho</small></article>
             </div>
             <div className="admin-stat-trend-heading"><div><BarChart3 size={17} /><strong>Xu hướng thu chi</strong><span>{periodMode === 'year' ? periodLabel : `Theo ${periodMode === 'quarter' ? 'quý' : 'tháng'} (${selectedYear})`}</span></div><div className="admin-stat-legend"><span><i className="income" />Thu</span><span><i className="expense" />Chi</span></div></div>
-            <div className="admin-stat-chart-scroll">
-              <div className="admin-stat-chart" style={{ '--report-bucket-count': chartBuckets.length }} role="img" aria-label={`Xu hướng thu chi ${periodLabel}`}>
-                {chartBuckets.map((bucket, index) => <div className="admin-stat-bucket" key={`${bucket.label}-${index}`} aria-label={`${bucket.label}: thu ${formatMoney(bucket.income)}, chi ${formatMoney(bucket.expense)}`}>
-                  <div className="admin-stat-bars"><i className="income" style={{ height: `${Math.max(0, (Number(bucket.income) || 0) / maxTrend * 100)}%` }} /><i className="expense" style={{ height: `${Math.max(0, (Number(bucket.expense) || 0) / maxTrend * 100)}%` }} /></div>
-                  <span>{bucket.label}</span>
-                </div>)}
+            <ReportTableState loading={matrixLoading} error={matrixError} loadingMessage="Đang tải biểu đồ thu chi theo kỳ..." onRetry={() => setLocalRetry((value) => value + 1)} />
+            {!matrixLoading && !matrixError && (
+              <div className="admin-stat-chart-scroll">
+                <div className="admin-stat-chart" style={{ '--report-bucket-count': chartBuckets.length }} role="img" aria-label={`Xu hướng thu chi ${periodLabel}`}>
+                  {chartBuckets.map((bucket, index) => <div className="admin-stat-bucket" key={`${bucket.label}-${index}`} aria-label={`${bucket.label}: thu ${formatMoney(bucket.income)}, chi ${formatMoney(bucket.expense)}`}>
+                    <div className="admin-stat-bars"><i className="income" style={{ height: `${Math.max(0, (Number(bucket.income) || 0) / maxTrend * 100)}%` }} /><i className="expense" style={{ height: `${Math.max(0, (Number(bucket.expense) || 0) / maxTrend * 100)}%` }} /></div>
+                    <span>{bucket.label}</span>
+                  </div>)}
+                </div>
               </div>
-            </div>
+            )}
             <div className="admin-stat-trend-heading"><div><BarChart3 size={17} /><strong>Thống kê hóa đơn {PERIOD_MODE_LABELS[periodMode]}</strong><span>{periodLabel}</span></div></div>
             <ReportTableState loading={matrixLoading} error={matrixError} loadingMessage="Đang tổng hợp thống kê hóa đơn..." onRetry={() => setLocalRetry((value) => value + 1)} />
             {!matrixLoading && !matrixError ? <MatrixFinanceTable matrix={matrixData} periodMode={periodMode} year={selectedYear} /> : null}
@@ -642,7 +720,7 @@ export default function AdminDashboard({ session, go, managerUrl }) {
           {loading ? <div className="admin-stat-panel admin-stat-message" role="status"><RefreshCw size={17} className="admin-stat-spin" />Đang tải danh sách khách hàng...</div> : null}
           {!loading && error ? <div className="admin-stat-panel admin-stat-error" role="alert"><AlertTriangle size={19} /><div><strong>Không tải được thống kê khách hàng</strong><p>{error}</p></div><button type="button" className="hallmark-link-btn" onClick={() => setLocalRetry((value) => value + 1)}>Thử lại</button></div> : null}
           {!loading && !error && data && <section className="admin-stat-panel" aria-labelledby="admin-stat-customers-heading">
-            <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">03 · KHÁCH HÀNG</span><h2 id="admin-stat-customers-heading">Khách hàng mua nhiều</h2><p>Xếp hạng theo tổng giá trị đơn hàng hợp lệ trong năm {selectedYear}.</p></div><Users size={20} /></div>
+            <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">03 · KHÁCH HÀNG</span><h2 id="admin-stat-customers-heading">Khách hàng mua nhiều</h2><p>Xếp hạng theo tổng giá trị đơn hàng hợp lệ trong kỳ: {detailPeriodLabel}.</p></div><Users size={20} /></div>
             <CustomerTable rows={data.topCustomers || []} />
           </section>}
         </>}

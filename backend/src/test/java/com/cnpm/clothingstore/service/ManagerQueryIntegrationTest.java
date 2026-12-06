@@ -102,5 +102,42 @@ class ManagerQueryIntegrationTest {
    .andExpect(status().isOk()).andExpect(jsonPath("$.summary.totalIncome").value(145.0)).andExpect(jsonPath("$.trend.length()").value(31));
   for(User denied:new User[]{customer,admin})mvc.perform(get("/api/manager/reports").header("Authorization","Bearer "+jwt.issue(denied.getId(),denied.getRole()))).andExpect(status().isForbidden());
  }
+
+ @Test void adminReportsUsePayosPaidTimestampIncludeRawMaterialReceiptsAndComputeDashboardCharts(){
+  var payosDelayed=order(2001,"COMPLETED","NONE","PAID");
+  payosDelayed.setPaymentMethod("PAYOS");
+  payosDelayed.setCreatedAt(Instant.parse("2026-01-31T10:00:00Z"));
+  payosDelayed.setTotalAmount(new BigDecimal("200.00"));
+  em.flush();
+  var payment=new Payment();
+  payment.setOrder(payosDelayed);
+  payment.setAmount(new BigDecimal("200.00"));
+  payment.setStatus("PAID");
+  payment.setUpdatedAt(Instant.parse("2026-02-01T02:00:00Z"));
+  em.persist(payment);
+
+  var supplier=new Supplier();supplier.code="RM-"+UUID.randomUUID();supplier.name="NCC Nguyên liệu";em.persist(supplier);
+  var rawReceipt=new RawMaterialReceipt();
+  rawReceipt.setReceiptCode("RN-"+UUID.randomUUID());
+  rawReceipt.setSupplier(supplier);
+  rawReceipt.setSupplierCode(supplier.code);
+  rawReceipt.setSupplierName(supplier.name);
+  rawReceipt.setReceivedAt(Instant.parse("2026-02-05T03:00:00Z"));
+  rawReceipt.setTotalCost(new BigDecimal("70.00"));
+  rawReceipt.setCreatedBy(manager.getId());
+  em.persist(rawReceipt);
+  em.flush();
+
+  assertEquals(BigDecimal.ZERO.setScale(2),reports.adminReport(2026,null,1).summary().totalIncome().setScale(2));
+  var feb=reports.adminReport(2026,null,2);
+  assertEquals(new BigDecimal("200.00"),feb.summary().totalIncome());
+  assertEquals(new BigDecimal("70.00"),feb.summary().totalExpense());
+  assertEquals(1,feb.employeeActivities().size());
+  assertEquals(new BigDecimal("70.00"),feb.employeeActivities().getFirst().totalReceiptCost());
+  assertEquals(new BigDecimal("200.00"),feb.charts().paymentBreakdown().payosAmount());
+  assertEquals(0L,feb.charts().paymentBreakdown().codAmount().longValue());
+  assertEquals(1L,feb.charts().roleCounts().get("ADMIN"));
+  assertEquals(1L,feb.charts().roleCounts().get("MANAGER_SALES"));
+ }
  private void receipt(Supplier supplier,Long creator,String receivedAt,String total){var row=new StockReceipt();row.setReceiptCode("RPT-"+UUID.randomUUID());row.setSupplier(supplier);row.setSupplierCode(supplier.code);row.setSupplierName(supplier.name);row.setReceivedAt(Instant.parse(receivedAt));row.setTotalCost(new BigDecimal(total));row.setCreatedBy(creator);em.persist(row);}
 }

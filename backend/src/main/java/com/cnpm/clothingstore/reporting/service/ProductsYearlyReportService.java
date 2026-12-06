@@ -19,7 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductsYearlyReportService {
     private static final ZoneId REPORT_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final String INCOME_AT = "CASE WHEN o.payment_method = 'COD' "
-            + "THEN COALESCE(o.cod_collected_at, o.created_at) ELSE o.created_at END";
+            + "THEN COALESCE(o.cod_collected_at, o.created_at) "
+            + "ELSE COALESCE((SELECT p.updated_at FROM payments p WHERE p.order_id = o.order_id AND p.status = 'PAID'), o.created_at) END";
     private static final String CAPTURED_ORDER = "o.status <> 'CANCELLED' AND (o.payment_status = 'PAID' OR "
             + "(o.payment_method = 'COD' AND o.cod_collected_at IS NOT NULL))";
 

@@ -26,8 +26,9 @@ function worksheet(name, rows) {
   return `<Worksheet ss:Name="${safeName}"><Table>${rows.join('')}</Table></Worksheet>`;
 }
 
-export function exportAdminReportToExcel({ year, periodMode, reportData, matrixData }) {
+export function exportAdminReportToExcel({ year, periodMode, detailPeriodLabel, reportData, matrixData }) {
   const modeLabel = periodMode === 'month' ? 'Theo tháng' : periodMode === 'year' ? 'Theo 4 năm' : 'Theo quý';
+  const periodText = detailPeriodLabel || `Năm ${year}`;
   const columns = matrixData?.columns?.length
     ? matrixData.columns
     : periodMode === 'month'
@@ -38,7 +39,7 @@ export function exportAdminReportToExcel({ year, periodMode, reportData, matrixD
 
   const summary = reportData?.summary || {};
   const overviewRows = [
-    row([cell(`BÁO CÁO THỐNG KÊ ADMIN - NĂM ${year} (${modeLabel.toUpperCase()})`, 'String', 'Title')]),
+    row([cell(`BÁO CÁO THỐNG KÊ ADMIN - ${periodText.toUpperCase()} (${modeLabel.toUpperCase()})`, 'String', 'Title')]),
     row([]),
     row([cell('Chỉ tiêu', 'String', 'Header'), cell('Giá trị', 'String', 'Header')]),
     row([cell('Tổng thu (VND)'), cell(summary.totalIncome || 0, 'Number', 'Money')]),
@@ -51,7 +52,7 @@ export function exportAdminReportToExcel({ year, periodMode, reportData, matrixD
 
   const finance = matrixData?.finance;
   const financeRows = [
-    row([cell(`MA TRẬN THU - CHI - LỢI NHUẬN (${modeLabel} - ${year})`, 'String', 'Title')]),
+    row([cell(`MA TRẬN THU - CHI - CHÊNH LỆCH (${modeLabel} - ${year})`, 'String', 'Title')]),
     row([]),
     row([
       cell('Hạng mục', 'String', 'Header'),
@@ -69,7 +70,7 @@ export function exportAdminReportToExcel({ year, periodMode, reportData, matrixD
       cell(finance?.totalExpense || 0, 'Number', 'Money'),
     ]),
     row([
-      cell('Lợi nhuận (VND)'),
+      cell('Chênh lệch thu chi (VND)'),
       ...(finance?.profit || columns.map(() => 0)).map((v) => cell(v, 'Number', 'Money')),
       cell(finance?.totalProfit || 0, 'Number', 'Money'),
     ]),
@@ -101,7 +102,7 @@ export function exportAdminReportToExcel({ year, periodMode, reportData, matrixD
   ];
 
   const customerRows = [
-    row([cell(`TOP KHÁCH HÀNG MUA NHIỀU - NĂM ${year}`, 'String', 'Title')]),
+    row([cell(`TOP KHÁCH HÀNG MUA NHIỀU - ${periodText.toUpperCase()}`, 'String', 'Title')]),
     row([]),
     row([
       cell('Họ tên', 'String', 'Header'),
