@@ -107,9 +107,9 @@
 **Files:**
 - Move `FeedbackController` and `AdminFeedbackController` to `feedback/controller/`; move `AdminFeedbackService` to `feedback/service/`.
 - Move `SurveyController` and `AdminSurveyController` to `survey/controller/`; move `AdminSurveyService`, `SurveyRewardService` and `SurveyValidation` to `survey/service/`.
-- Move `VoucherController` and `AdminVoucherController` to `voucher/controller/`; move `AdminVoucherService` to `voucher/service/`.
+- Move `VoucherController` and `AdminVoucherController` to `voucher/controller/`; keep `AdminVoucherService` shared because survey reward creation reuses its input and apply methods.
 - Move `PromotionCampaignController` and `PromotionRuleLibraryController` to `promotion/controller/`; move `PromotionCampaignService` and `PromotionRuleLibraryService` to `promotion/service/`.
-- Keep `VoucherService`, `CampaignProductPricing`, `NotificationService` and shared DTOs in their existing packages.
+- Keep `AdminVoucherService`, `VoucherService`, `CampaignProductPricing`, `NotificationService` and shared DTOs in their existing packages.
 - Update production and test imports, including the survey-to-customer query and survey reward-to-voucher service references.
 
 **Steps:**

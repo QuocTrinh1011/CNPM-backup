@@ -35,7 +35,7 @@ The Admin product-search and supplier routes split from `DirectoryController` be
 
 ### Service placement
 
-Move feature services beside their controller only when they have one clear feature owner and no cross-feature consumers. Keep shared services and helpers in their current shared packages. `CustomerLifecycleQuery` remains shared because survey recipient flows consume it; `CustomerProfileService` and `CustomerLifecycle` remain shared because their nested types and calculations are used by the shared customer activity/query services. Do not move entities, repositories, shared DTOs, configuration or security policy.
+Move feature services beside their controller only when they have one clear feature owner and no cross-feature consumers. Keep shared services and helpers in their current shared packages. `CustomerLifecycleQuery` remains shared because survey recipient flows consume it; `CustomerProfileService` and `CustomerLifecycle` remain shared because their nested types and calculations are used by the shared customer activity/query services; `AdminVoucherService` remains shared because survey reward creation reuses its input and apply methods. Do not move entities, repositories, shared DTOs, configuration or security policy.
 
 Controller and service method bodies remain unchanged except for moving the existing `DirectoryController` handlers into their feature controllers. `AdminPageSupport` has no references and is removed as dead code.
 
