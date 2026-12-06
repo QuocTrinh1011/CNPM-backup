@@ -6,6 +6,12 @@ Java 21 / Spring Boot REST backend for the Vietnamese clothing storefront and th
 
 ```text
 com.cnpm.clothingstore
+├── admin/
+│   ├── controller/
+│   └── service/
+├── audit/
+│   ├── controller/
+│   └── service/
 ├── auth/
 │   ├── admin/
 │   │   ├── controller/
@@ -18,18 +24,40 @@ com.cnpm.clothingstore
 │   │   └── service/
 │   └── session/      # shared access/refresh-token issuance
 ├── config/       # application and infrastructure configuration
-├── controller/   # REST controllers outside the extracted feature packages
+├── catalog/
+│   ├── controller/
+│   └── service/
+├── customer/
+│   ├── controller/
+│   └── service/
 ├── dto/          # shared admin, manager, and warehouse contracts
 ├── entity/       # shared JPA entities and relationships
 ├── exception/    # API exception handling and error responses
+├── feedback/
+│   ├── controller/
+│   └── service/
+├── order/
+│   ├── controller/
+│   └── service/
+├── promotion/
+│   ├── controller/
+│   └── service/
 ├── reporting/
 │   ├── controller/
 │   └── service/
 ├── repository/   # shared Spring Data repositories
 ├── security/     # JWT, token digests, rate limits, and authorization policy
-├── service/      # shared, order, and warehouse workflows
+├── service/      # shared cross-feature services and helpers
+├── supplier/
+│   └── controller/
+├── survey/
+│   ├── controller/
+│   └── service/
+├── voucher/
+│   └── controller/
 ├── warehouse/
-│   └── controller/ # warehouse employee directory endpoint
+│   ├── controller/
+│   └── service/
 └── workforce/
     ├── controller/
     ├── dto/
