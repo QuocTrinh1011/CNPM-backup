@@ -6,7 +6,7 @@ import { Surveys } from "../features/manager/surveys/SurveysPage";
 import { Users } from "../features/manager/customers/CustomersPage";
 import { Dashboard } from "../features/manager/dashboard/ManagerDashboard";
 
-import { useManagerList, ManagerSyncStatus } from "../shared/hooks/useManagerResource";
+import { ManagerSyncStatus } from "../shared/hooks/useManagerResource";
 
 import '../shared/styles/internal-portal.css';
 
@@ -372,5 +372,3 @@ export default function ManagerApp() {
     </div>
   );
 }
-
-export const useAdminList = useManagerList;

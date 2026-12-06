@@ -8,7 +8,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { adminApi, adminEndpoints } from "../../../api/manager-api";
 import { ManagerDialog } from "../ManagerKit";
-import { useManagerList as useAdminList } from "../../../shared/hooks/useManagerResource";
+import { useManagerList } from "../../../shared/hooks/useManagerResource";
 
 export function Surveys({ notify, location = '', go }) {
   const source=groupSurveySource(location);
@@ -17,7 +17,7 @@ export function Surveys({ notify, location = '', go }) {
   const [reward,setReward]=useState(emptyReward);
   const [page, setPage] = useState(0);
   const endpoint = useCallback(() => adminEndpoints.surveys({ page }), [page]);
-  const { data, load, loading, error } = useAdminList(endpoint);
+  const { data, load, loading, error } = useManagerList(endpoint);
 
   const [dialogOpen, setDialogOpen] = useState(autoOpen);
   const [title, setTitle] = useState("");

@@ -1,43 +1,14 @@
 import { beginManagerMutation } from './manager-sync';
 import {managerQuery} from '../shared/hooks/useManagerFilters';
-import { buildApiUrl } from './api-url';
-import { emitDesktopBackendUnavailable } from './api-errors';
+import { apiUrl, parseResponse, request } from './api-transport';
+export { currentApiBase } from './api-transport';
 
-const API_BASE = import.meta.env.MODE === 'desktop'
-  ? (import.meta.env.VITE_DESKTOP_API_BASE_URL || '/api')
-  : (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/$/, '');
-async function request(url, options) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
-  const cancel = () => controller.abort();
-  options?.signal?.addEventListener('abort', cancel, { once: true });
-  if (options?.signal?.aborted) controller.abort();
-  try { return await fetch(url, { ...options, signal: controller.signal }); }
-  catch (cause) {
-    if (options?.signal?.aborted) throw cause;
-    const error = new Error(controller.signal.aborted ? 'Máy chủ phản hồi quá lâu. Vui lòng thử lại.' : 'Không kết nối được máy chủ. Kiểm tra kết nối và thử lại.');
-    error.code = controller.signal.aborted ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR';
-    throw error;
-  }
-  finally { clearTimeout(timer); options?.signal?.removeEventListener('abort', cancel); }
-}
 let adminAccessToken = null;
 let adminRefreshing = null;
 
-async function parseResponse(response) {
-  if (response.ok) return response.status === 204 ? null : response.json();
-  const data = await response.json().catch(() => ({}));
-  emitDesktopBackendUnavailable(data.code, import.meta.env.MODE);
-  const error = new Error(data.message || `Yêu cầu thất bại (${response.status})`);
-  error.code = data.code;
-  error.status = response.status;
-  error.fields = data.fields;
-  throw error;
-}
-
 export async function adminRefreshSession() {
   if (!adminRefreshing) {
-    adminRefreshing = request(buildApiUrl(API_BASE, '/api/manager/auth/refresh'), { method: 'POST', credentials: 'include' })
+    adminRefreshing = request(apiUrl('/api/manager/auth/refresh'), { method: 'POST', credentials: 'include' })
       .then(parseResponse)
       .then(data => { adminAccessToken = data.accessToken; return data; })
       .catch(error => { if ([401,403,423].includes(error.status)) { adminAccessToken=null; return null; } throw error; })
@@ -53,7 +24,7 @@ export async function adminApi(path, options = {}, canRefresh = true) {
   const headers = { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) };
   if (adminAccessToken) headers.Authorization = `Bearer ${adminAccessToken}`;
   const body = options.body && typeof options.body !== 'string' ? JSON.stringify(options.body) : options.body;
-  const response = await request(buildApiUrl(API_BASE, path), { ...options, headers, body, credentials: 'include' });
+  const response = await request(apiUrl(path), { ...options, headers, body, credentials: 'include' });
   if (response.status === 401 && canRefresh && !path.startsWith('/api/manager/auth/')) {
     const session = await adminRefreshSession();
     if (session) return await adminApi(path, options, false);
@@ -177,5 +148,3 @@ export const adminEndpoints = {
   myPayslip: (year, month) => `/api/manager/me/payslips/${year}/${month}`,
   hrReports: ({ year, month } = {}) => `/api/manager/hr/reports?${managerQuery({ year, month })}`,
 };
-
-export const currentApiBase = API_BASE;

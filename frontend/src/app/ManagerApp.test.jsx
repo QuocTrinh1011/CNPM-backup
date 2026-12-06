@@ -2,7 +2,8 @@
 import React, { StrictMode } from "react";
 import { act, cleanup, configure, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import ManagerApp, { useAdminList } from "./ManagerApp";
+import ManagerApp from "./ManagerApp";
+import { useManagerList } from "../shared/hooks/useManagerResource";
 import { adminApi, adminRefreshSession, managerChangePassword } from "../api/manager-api";
 
 vi.mock("../api/manager-api", async (importOriginal) => ({
@@ -239,7 +240,7 @@ it('shows Sales product lookup without write controls while Warehouse retains th
 
 describe("manager list lifecycle", () => {
   it("mounts and cleans up under StrictMode without returning a Promise cleanup", async () => {
-    const { result, unmount } = renderHook(() => useAdminList(endpoint), { wrapper });
+    const { result, unmount } = renderHook(() => useManagerList(endpoint), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.data).toEqual({ content: [] });
     expect(() => unmount()).not.toThrow();
@@ -248,7 +249,7 @@ describe("manager list lifecycle", () => {
   it("ignores StrictMode's obsolete first request", async () => {
     const old = deferred();
     adminApi.mockReturnValueOnce(old.promise).mockResolvedValue({ content: [{ id: 2 }] });
-    const { result } = renderHook(() => useAdminList(endpoint), { wrapper });
+    const { result } = renderHook(() => useManagerList(endpoint), { wrapper });
     await waitFor(() => expect(result.current.data?.content[0]?.id).toBe(2));
     await act(async () => old.reject(new Error("stale error")));
     expect(result.current.error).toBe("");
@@ -256,7 +257,7 @@ describe("manager list lifecycle", () => {
   });
 
   it("keeps the latest reload result when requests finish out of order", async () => {
-    const { result } = renderHook(() => useAdminList(endpoint), { wrapper });
+    const { result } = renderHook(() => useManagerList(endpoint), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
     const old = deferred(), latest = deferred();
     adminApi.mockReturnValueOnce(old.promise).mockReturnValueOnce(latest.promise);
@@ -271,7 +272,7 @@ describe("manager list lifecycle", () => {
   it("does not request again through a callback retained after unmount", async () => {
     const pending = deferred();
     adminApi.mockReturnValue(pending.promise);
-    const { result, unmount } = renderHook(() => useAdminList(endpoint), { wrapper });
+    const { result, unmount } = renderHook(() => useManagerList(endpoint), { wrapper });
     const reload = result.current.load;
     unmount();
     const calls = adminApi.mock.calls.length;

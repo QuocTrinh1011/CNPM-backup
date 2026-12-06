@@ -3,7 +3,7 @@ import { RefreshCw } from "lucide-react";
 import { hasReturn, showReturn, returnLabel } from "../../../shared/utils/order-display";
 import { useManagerFilters, managerQuery, vietnamDateRange } from "../../../shared/hooks/useManagerFilters";
 import ManagerOrderDetail from "../ManagerOrderDetail";
-import { useManagerList, useManagerList as useAdminList } from "../../../shared/hooks/useManagerResource";
+import { useManagerList } from "../../../shared/hooks/useManagerResource";
 import { isFinalOrder } from "../order-transitions";
 import { money, pageData, orderStatuses, orderStatusOptions, paymentMethodLabels, paymentStatusLabels, formatDate } from "../manager-data";
 import { OrderBadge, PanelLoading, Table, ListError, PageControls, PanelTitle } from "../ManagerComponents";
@@ -66,7 +66,7 @@ export default function Orders({ notify }) {
     () => adminEndpoints.orders(query),
     [query]
   );
-  const { data:previousData, load, loading, error,stale } = useAdminList(endpoint,{keepPreviousData:true});
+  const { data:previousData, load, loading, error,stale } = useManagerList(endpoint,{keepPreviousData:true});
   const data=stale?null:previousData;
   const update = async (id, status, reason) => {
     if (updatingId !== null) return;

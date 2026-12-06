@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { CircleAlert, Package, Plus, RefreshCw, Search, X } from "lucide-react";
 import { useManagerFilters } from "../../../shared/hooks/useManagerFilters";
-import { useManagerList as useAdminList, useManagerList, useManagerReadPause } from "../../../shared/hooks/useManagerResource";
+import { useManagerList, useManagerReadPause } from "../../../shared/hooks/useManagerResource";
 import { adminApi, adminEndpoints } from "../../../api/manager-api";
 import { money, pageData } from "../manager-data";
 import { ListError, PageControls, PanelLoading, PanelTitle, Table, ToolbarButton } from "../ManagerComponents";
@@ -47,7 +47,7 @@ export default function Products({ notify, readOnly = false }) {
   const [filters,changeFilters]=useManagerFilters({q:'',category:'',minPrice:'',maxPrice:'',stock:'ALL',active:'true',sort:'createdAt',direction:'DESC',page:'0'});
   const apiFilters = useMemo(() => filters.stock === "LOW" ? { ...filters, stock: "AVAILABLE" } : filters, [filters]);
   const endpoint=useCallback(()=>adminEndpoints.products(apiFilters),[apiFilters]);
-  const { data:previousData, load, loading, error,stale } = useAdminList(endpoint,{keepPreviousData:true});
+  const { data:previousData, load, loading, error,stale } = useManagerList(endpoint,{keepPreviousData:true});
   const data=stale?null:previousData;
   const search=filters.q,setSearch=value=>changeFilters({q:value});
   const selectedCategory=filters.category,setSelectedCategory=value=>changeFilters({category:value});

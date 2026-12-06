@@ -8,7 +8,7 @@ import { ManagerDialog } from "../ManagerKit";
 import React, { useCallback, useEffect, useState } from "react";
 import { X, Search } from "lucide-react";
 import { adminApi, adminEndpoints } from "../../../api/manager-api";
-import { useManagerList as useAdminList } from "../../../shared/hooks/useManagerResource";
+import { useManagerList } from "../../../shared/hooks/useManagerResource";
 
 export function Users({ notify, location, go }) {
   const params = new URLSearchParams(location.split('?')[1]);
@@ -24,7 +24,7 @@ export function Users({ notify, location, go }) {
   const [busy, setBusy] = useState(false);
   const filterKey=params.toString();
   const endpoint = useCallback(() => {const filters=Object.fromEntries(new URLSearchParams(filterKey));return adminEndpoints.users({...filters,page,q:query});}, [page, query,filterKey]);
-  const { data:previousData, load, loading, error,stale } = useAdminList(endpoint,{keepPreviousData:true});
+  const { data:previousData, load, loading, error,stale } = useManagerList(endpoint,{keepPreviousData:true});
   const data=stale?null:previousData;
   useManagerReadPause(!!dialog || busy);
   const closeDialog = () => {

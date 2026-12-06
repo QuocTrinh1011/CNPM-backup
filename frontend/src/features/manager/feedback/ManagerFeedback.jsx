@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { useManagerList as useAdminList } from "../../../shared/hooks/useManagerResource";
+import { useManagerList } from "../../../shared/hooks/useManagerResource";
 import { pageData } from "../manager-data";
 import { PanelLoading, Table, ListError, PageControls, PanelTitle } from "../ManagerComponents";
 import { ManagerDialog } from "../ManagerKit";
@@ -13,7 +13,7 @@ export default function Feedback({ notify }) {
   const [reply, setReply] = useState("");
   const [actionError, setActionError] = useState("");
   const endpoint = useCallback(() => adminEndpoints.feedback({ page }), [page]);
-  const { data, load, loading, error } = useAdminList(endpoint);
+  const { data, load, loading, error } = useManagerList(endpoint);
   const update = async (item, changes) => {
     if (busy) return;
     setBusy(true);

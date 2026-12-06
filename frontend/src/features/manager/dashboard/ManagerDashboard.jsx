@@ -5,7 +5,7 @@ import { OrderBadge, PanelLoading, Table, ListError } from "../ManagerComponents
 import React from "react";
 import { Users as UsersIcon, Package, ShoppingCart, MessageSquare, ClipboardList, ArrowRight, ChevronRight } from "lucide-react";
 import { adminEndpoints } from "../../../api/manager-api";
-import { useManagerList as useAdminList } from "../../../shared/hooks/useManagerResource";
+import { useManagerList } from "../../../shared/hooks/useManagerResource";
 
 const recentOrdersEndpoint = () => adminEndpoints.orders({ size: 100 });
 
@@ -103,8 +103,8 @@ export function Dashboard({ go }) {
 }
 
 export function RecentOrders({ go }) {
-  const { data, loading, error, load } = useAdminList(recentOrdersEndpoint);
-  const {data:summary} = useAdminList(orderSummaryEndpoint);
+  const { data, loading, error, load } = useManagerList(recentOrdersEndpoint);
+  const {data:summary} = useManagerList(orderSummaryEndpoint);
   if (loading) return <PanelLoading />;
   if (error)
     return (
