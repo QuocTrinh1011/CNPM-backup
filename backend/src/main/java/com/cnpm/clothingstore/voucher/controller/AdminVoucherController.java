@@ -1,4 +1,5 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.voucher.controller;
+
 import com.cnpm.clothingstore.service.AdminVoucherService;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.data.domain.Page;

@@ -1,4 +1,5 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.voucher.controller;
+
 import com.cnpm.clothingstore.auth.customer.service.AuthService;
 import com.cnpm.clothingstore.service.*;
 import com.cnpm.clothingstore.repository.StoreVoucherRepository;

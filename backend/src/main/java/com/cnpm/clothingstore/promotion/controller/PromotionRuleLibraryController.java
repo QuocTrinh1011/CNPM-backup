@@ -1,7 +1,9 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.promotion.controller;
 
-import com.cnpm.clothingstore.service.PromotionRuleLibraryService;
-import com.cnpm.clothingstore.service.PromotionCampaignService;
+ import com.cnpm.clothingstore.promotion.service.*;
+
+import com.cnpm.clothingstore.promotion.service.PromotionRuleLibraryService;
+import com.cnpm.clothingstore.promotion.service.PromotionCampaignService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

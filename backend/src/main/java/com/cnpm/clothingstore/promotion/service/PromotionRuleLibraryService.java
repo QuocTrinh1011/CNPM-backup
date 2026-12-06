@@ -1,4 +1,6 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.promotion.service;
+
+ import com.cnpm.clothingstore.service.*;
 
 import com.cnpm.clothingstore.entity.PromotionInvoicePreset;
 import com.cnpm.clothingstore.entity.PromotionProductPreset;

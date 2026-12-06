@@ -1,4 +1,6 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.feedback.controller;
+
+ import com.cnpm.clothingstore.feedback.service.*;
 import com.cnpm.clothingstore.entity.*;
 import com.cnpm.clothingstore.exception.ApiException;
 import com.cnpm.clothingstore.repository.*;

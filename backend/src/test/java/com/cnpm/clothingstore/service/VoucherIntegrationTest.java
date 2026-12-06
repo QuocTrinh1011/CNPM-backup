@@ -1,5 +1,10 @@
 package com.cnpm.clothingstore.service;
 
+import com.cnpm.clothingstore.survey.service.AdminSurveyService;
+import com.cnpm.clothingstore.survey.service.SurveyRewardService;
+import com.cnpm.clothingstore.promotion.service.PromotionCampaignService;
+import com.cnpm.clothingstore.promotion.service.PromotionRuleLibraryService;
+
 import com.cnpm.clothingstore.order.service.AdminOrderService;
 import com.cnpm.clothingstore.order.service.OrderService;
 import com.cnpm.clothingstore.order.service.PayosService;

@@ -1,5 +1,7 @@
 package com.cnpm.clothingstore.service;
 
+import com.cnpm.clothingstore.promotion.service.PromotionCampaignService;
+
 import com.cnpm.clothingstore.entity.PromotionCampaign;
 import com.cnpm.clothingstore.repository.CampaignRuleCount;
 import com.cnpm.clothingstore.repository.ProductRepository;

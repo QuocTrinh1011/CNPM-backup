@@ -1,6 +1,8 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.promotion.controller;
 
-import com.cnpm.clothingstore.service.PromotionCampaignService;
+ import com.cnpm.clothingstore.promotion.service.*;
+
+import com.cnpm.clothingstore.promotion.service.PromotionCampaignService;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
