@@ -1,6 +1,6 @@
-# ANH LỚN SHOP - Hệ thống bán hàng và quản lý quan hệ khách hàng (CRM)
+# ANH LỚN SHOP - Hệ thống bán hàng và vận hành cửa hàng
 
-Đồ án môn **Hệ thống thông tin doanh nghiệp**, xây dựng website bán thời trang nam kết hợp CRM. Hệ thống hỗ trợ mua hàng, tổng hợp hồ sơ khách hàng, phân nhóm và khảo sát.
+Đồ án môn **Hệ thống thông tin doanh nghiệp**, xây dựng website bán thời trang nam cùng các chức năng hỗ trợ vận hành cửa hàng. Hệ thống hỗ trợ mua hàng, quản lý hồ sơ khách hàng, bán hàng, nhân sự, kho và báo cáo.
 
 Dự án gồm ba giao diện độc lập **Khách hàng**, **Admin hệ thống** và **Nhân viên quản lý**, dùng chung backend và cơ sở dữ liệu PostgreSQL. Nội dung dưới đây mô tả chức năng đã có trong mã nguồn; các giới hạn triển khai được nêu riêng, không xem đây là hệ thống vận hành thương mại đã được chứng nhận.
 
@@ -9,7 +9,7 @@ Dự án gồm ba giao diện độc lập **Khách hàng**, **Admin hệ thốn
 - [Mục tiêu và phạm vi đồ án](#mục-tiêu-và-phạm-vi-đồ-án)
 - [Vai trò và phân quyền](#vai-trò-và-phân-quyền)
 - [Các chức năng chính](#các-chức-năng-chính)
-- [Quy tắc nghiệp vụ và chỉ số CRM](#quy-tắc-nghiệp-vụ-và-chỉ-số-crm)
+- [Nghiệp vụ bán hàng và khách hàng](#nghiệp-vụ-bán-hàng-và-khách-hàng)
 - [Công nghệ và kiến trúc](#công-nghệ-và-kiến-trúc)
 - [Cấu trúc thư mục](#cấu-trúc-thư-mục)
 - [Cài đặt và chạy local](#cài-đặt-và-chạy-local)
@@ -29,7 +29,7 @@ Dự án gồm ba giao diện độc lập **Khách hàng**, **Admin hệ thốn
 - Tập trung dữ liệu và lịch sử tương tác trong hồ sơ khách hàng 360°.
 - Kiểm thử phân quyền, tính đúng dữ liệu, thao tác đồng thời và khả năng phục hồi khi lỗi API.
 
-Đầu việc được theo dõi tại [GitHub Issues](https://github.com/duygri/do-an-htttdn-crm/issues) và [GitHub Project](https://github.com/users/duygri/projects/1).
+Đầu việc được theo dõi tại [GitHub Issues](https://github.com/QuocTrinh1011/CNPM-backup/issues).
 
 ## Vai trò và phân quyền
 
@@ -80,7 +80,7 @@ Payroll chỉ tạo được sau khi HR lưu cấu hình `PAYROLL_RULES` và ng�
 - Xem toàn bộ audit log, gồm cả các thao tác quản lý tài khoản nội bộ do Admin thực hiện.
 - Liên kết đến portal Manager và website khách hàng; không thay thế vai trò vận hành của Manager.
 
-## Quy tắc nghiệp vụ và chỉ số CRM
+## Nghiệp vụ bán hàng và khách hàng
 
 ### Đơn hàng, thanh toán và hậu mãi
 
@@ -104,7 +104,7 @@ Payroll chỉ tạo được sau khi HR lưu cấu hình `PAYROLL_RULES` và ng�
 | Lâu chưa mua lại | Nhãn bổ sung: đã mua và từ 30 ngày lịch Việt Nam kể từ ngày đặt gần nhất trong các đơn hoàn thành |
 | Giá trị đơn hoàn thành | Tổng tiền sau giảm giá của đơn `COMPLETED`; không đồng nhất tiền đã thu |
 
-Ngày nghiệp vụ CRM dùng múi giờ `Asia/Ho_Chi_Minh`. Đơn hoàn thành có đổi trả vẫn được tính trong ngưỡng phân nhóm khách hàng.
+Các ngày dùng để phân nhóm khách hàng được tính theo múi giờ `Asia/Ho_Chi_Minh`. Đơn hoàn thành có đổi trả vẫn được tính trong ngưỡng phân nhóm khách hàng.
 
 Khi lọc theo khảo sát cụ thể, **chưa trả lời chỉ tính trong đối tượng nhận khảo sát đó**, không gom khách ngoài nhóm. Điểm đánh giá sản phẩm không được gọi là điểm hài lòng khảo sát. Timeline chỉ tổng hợp sự kiện có dữ liệu lưu, không dựng lại lịch sử cũ.
 
@@ -146,7 +146,7 @@ database/
 docs/
 ├── README.md           Mục lục tài liệu
 ├── requirements/       PRD, yêu cầu hệ thống và quyết định
-├── features/           Tài liệu chức năng CRM
+├── features/           Tài liệu chức năng
 ├── database/           Hướng dẫn database theo chức năng
 ├── ops/                Cấu hình và hướng dẫn vận hành
 ├── qa/                 Kịch bản QA và báo cáo hoàn thành
@@ -170,8 +170,8 @@ tests/                 Tài liệu/kịch bản kiểm thử bổ sung
 - Chạy lệnh từ thư mục gốc repository, trừ các bước có `cd` riêng. Ví dụ dưới dùng PowerShell; mỗi portal/backend chạy trong một terminal riêng.
 
 ```powershell
-git clone https://github.com/duygri/do-an-htttdn-crm.git
-cd do-an-htttdn-crm
+git clone https://github.com/QuocTrinh1011/CNPM-backup.git
+cd CNPM-backup
 ```
 
 ### 2. Tạo database mới

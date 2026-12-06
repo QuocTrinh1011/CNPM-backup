@@ -1,6 +1,6 @@
 # Bộ sơ đồ sequence mới
 
-Bộ sơ đồ này mô tả ba vai trò của hệ thống CRM. Tên thư mục được giữ theo lịch sử, không dùng để suy ra quyền hiện tại. Mỗi thư mục chứa
+Bộ sơ đồ này mô tả ba vai trò của hệ thống bán hàng và vận hành cửa hàng. Tên thư mục được giữ theo lịch sử, không dùng để suy ra quyền hiện tại. Mỗi thư mục chứa
 cả mã nguồn PlantUML (`.puml`) và ảnh xuất bản (`.png`) tương ứng, để dễ
 đọc, chỉnh sửa và đối chiếu.
 
