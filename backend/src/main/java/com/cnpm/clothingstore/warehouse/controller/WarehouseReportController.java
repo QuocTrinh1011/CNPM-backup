@@ -1,7 +1,9 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.warehouse.controller;
+
+ import com.cnpm.clothingstore.warehouse.service.*;
 
 import com.cnpm.clothingstore.dto.warehouse.WarehouseReportDto;
-import com.cnpm.clothingstore.service.WarehouseReportService;
+import com.cnpm.clothingstore.warehouse.service.WarehouseReportService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;

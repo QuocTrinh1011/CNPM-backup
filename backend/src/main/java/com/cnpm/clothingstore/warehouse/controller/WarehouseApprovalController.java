@@ -1,7 +1,9 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.warehouse.controller;
 
-import com.cnpm.clothingstore.service.WarehouseWorkService;
-import com.cnpm.clothingstore.service.FinishedGoodsTransferService;
+ import com.cnpm.clothingstore.warehouse.service.*;
+
+import com.cnpm.clothingstore.warehouse.service.WarehouseWorkService;
+import com.cnpm.clothingstore.warehouse.service.FinishedGoodsTransferService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;

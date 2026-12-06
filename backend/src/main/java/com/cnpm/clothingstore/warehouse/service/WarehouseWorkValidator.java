@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.service.warehouse;
+package com.cnpm.clothingstore.warehouse.service;
 
 import com.cnpm.clothingstore.entity.ProductionPlanMaterial;
 import com.cnpm.clothingstore.exception.ApiException;
@@ -15,7 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import com.cnpm.clothingstore.service.*;
-import com.cnpm.clothingstore.service.WarehouseWorkService.*;
+import com.cnpm.clothingstore.warehouse.service.WarehouseWorkService.*;
 
 public final class WarehouseWorkValidator {
     private static final BigDecimal MAX_QUANTITY = new BigDecimal("999999999999.999");

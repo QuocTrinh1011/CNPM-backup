@@ -1,6 +1,8 @@
-package com.cnpm.clothingstore.controller;
+package com.cnpm.clothingstore.warehouse.controller;
 
-import com.cnpm.clothingstore.service.RawMaterialService;
+ import com.cnpm.clothingstore.warehouse.service.*;
+
+import com.cnpm.clothingstore.warehouse.service.RawMaterialService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;

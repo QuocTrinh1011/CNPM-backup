@@ -1,4 +1,4 @@
-package com.cnpm.clothingstore.service.warehouse;
+package com.cnpm.clothingstore.warehouse.service;
 
 import com.cnpm.clothingstore.entity.MaterialIssueRequest;
 import com.cnpm.clothingstore.entity.MaterialIssueRequestItem;
@@ -14,8 +14,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import com.cnpm.clothingstore.service.*;
-import com.cnpm.clothingstore.service.WarehouseWorkService.*;
-import static com.cnpm.clothingstore.service.warehouse.WarehouseWorkValidator.*;
+import com.cnpm.clothingstore.warehouse.service.WarehouseWorkService.*;
+import static com.cnpm.clothingstore.warehouse.service.WarehouseWorkValidator.*;
 
 public final class WarehouseWorkViewMapper {
     private final MaterialIssueRequestItemRepository issueItems;

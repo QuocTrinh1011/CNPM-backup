@@ -1,4 +1,6 @@
-package com.cnpm.clothingstore.service;
+package com.cnpm.clothingstore.warehouse.service;
+
+ import com.cnpm.clothingstore.service.*;
 
 import com.cnpm.clothingstore.entity.RawMaterial;
 import com.cnpm.clothingstore.exception.ApiException;
