@@ -125,7 +125,7 @@
 **Files:**
 - Move controllers `ProductionPlanController`, `ProductRecipeController`, `RawMaterialController`, `RawMaterialReceiptController`, `StockReceiptController`, `WarehouseApprovalController`, `WarehouseEmployeeController`, `WarehouseReportController` to the existing `warehouse/controller/` package beside `WarehouseEmployeeDirectoryController`.
 - Move services `FinishedGoodsTransferService`, `ProductionPlanService`, `ProductRecipeService`, `RawMaterialReceiptService`, `RawMaterialService`, `StockReceiptService`, `WarehouseEmployeeAccessService`, `WarehouseReportService`, `WarehouseWorkService` to `warehouse/service/`.
-- Move all five implementation files under `service/warehouse/` to `warehouse/service/`.
+- Move all six implementation files under `service/warehouse/` (`MaterialIssueWorkflow`, `MaterialReturnWorkflow`, `ProductionRunWorkflow`, `WarehousePlanAccess`, `WarehouseWorkValidator`, `WarehouseWorkViewMapper`) to `warehouse/service/`.
 - Keep `StockService`, `InventoryMovementService`, `AuditTrail`, shared entities, repositories and DTOs in their existing packages.
 - Update production and test imports for the moved warehouse types.
 
