@@ -1518,3 +1518,84 @@
   .admin-quarterly-cell { min-width: 98px; }
   .admin-stat-table-wrap td.admin-quarterly-entity { min-width: 150px; }
 }
+
+.admin-stat-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.admin-stat-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--admin-border, #1e293b);
+  background: var(--admin-surface, #111827);
+  color: var(--admin-text, #f1f5f9);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.admin-stat-export-btn:hover:not(:disabled) {
+  border-color: var(--admin-primary, #3b82f6);
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.admin-stat-export-btn.is-print:hover:not(:disabled) {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.admin-stat-export-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media print {
+  aside,
+  nav,
+  .admin-sidebar,
+  .admin-topbar,
+  .admin-stat-report-controls,
+  .admin-stat-export-actions,
+  .admin-stat-period-modes,
+  .admin-report-pagination,
+  button {
+    display: none !important;
+  }
+
+  body,
+  .admin-dashboard,
+  .admin-stat-panel,
+  .admin-hot-products-chart,
+  .admin-stat-metric {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+
+  .admin-stat-panel,
+  .admin-hot-products-chart {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .admin-stat-table-wrap {
+    overflow: visible !important;
+  }
+
+  .admin-stat-table-wrap th,
+  .admin-stat-table-wrap td {
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+}

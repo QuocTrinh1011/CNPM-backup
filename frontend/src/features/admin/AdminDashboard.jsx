@@ -1,8 +1,9 @@
 import AdminOrganizationOverview from "./AdminOrganizationOverview";
 import AdminSecurityOverview from "./AdminSecurityOverview";
 import React, { useEffect, useMemo, useState } from 'react';
-import { Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, BarChart3, ChevronRight, CreditCard, Layers, Package, RefreshCw, ShieldCheck, ShoppingBag, Users } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, BarChart3, ChevronRight, CreditCard, Download, Layers, Package, Printer, RefreshCw, ShieldCheck, ShoppingBag, Users } from 'lucide-react';
 import { adminApi } from '../../api/api';
+import { exportAdminReportToExcel } from './utils/exportAdminReport';
 import './styles/admin-dashboard.css';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -170,10 +171,9 @@ function MatrixFinanceTable({ matrix, periodMode, year }) {
   />;
 }
 
-const TOP_PRODUCT_LIMIT = 10;
+const TOP_PRODUCT_LIMIT = 5;
 const HOT_PRODUCT_COLORS = [
   '#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899',
-  '#b91c1c', '#7c3aed', '#0f766e', '#65a30d', '#475569',
 ];
 
 function TopProductsChart({ products, columns, periodMode, year }) {
@@ -577,6 +577,25 @@ export default function AdminDashboard({ session, go, managerUrl }) {
               {availableYears.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
           </label>
+          <div className="admin-stat-export-actions" aria-label="Xuất báo cáo">
+            <button
+              type="button"
+              className="admin-stat-export-btn"
+              disabled={loading || matrixLoading || (!data && !matrixData)}
+              onClick={() => exportAdminReportToExcel({ year: selectedYear, periodMode, reportData: data, matrixData })}
+            >
+              <Download size={15} />
+              Xuất Excel
+            </button>
+            <button
+              type="button"
+              className="admin-stat-export-btn is-print"
+              onClick={() => window.print()}
+            >
+              <Printer size={15} />
+              In / Xuất PDF
+            </button>
+          </div>
         </div>
       </section>
 
