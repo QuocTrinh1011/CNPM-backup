@@ -35,8 +35,8 @@
 
 **Files:**
 - Move controllers: `AddressController`, `CartController`, `CustomerProfileController`, `ProfileController`, `NotificationController`, `WishlistController`, `AdminCustomerController`, `AdminUserController` from `controller/` to `customer/controller/`.
-- Move services: `AdminUserService`, `CartService`, `CustomerLifecycle`, `CustomerLifecycleQuery`, `CustomerProfileService` from `service/` to `customer/service/`.
-- Keep `CustomerActivityService`, `NotificationService` and `AuthService` in their existing shared/auth packages.
+- Move services: `AdminUserService` and `CartService` from `service/` to `customer/service/`.
+- Keep `CustomerLifecycle`, `CustomerLifecycleQuery`, `CustomerProfileService`, `CustomerActivityService`, `NotificationService` and `AuthService` in their existing shared/auth packages because survey and shared activity/query flows consume them.
 - Change `AdminServiceSupport` from package-private to public so feature services can extend the shared helper without moving it.
 - Delete unused `controller/AdminPageSupport.java`.
 - Update production and test imports for the moved customer types.
@@ -44,7 +44,7 @@
 **Steps:**
 
 - [ ] Move the listed customer controllers and services; update package declarations and imports without changing method bodies.
-- [ ] Update references to customer service types, including nested records used by controllers and tests; preserve test packages and assertions.
+- [ ] Update references to `AdminUserService` and `CartService`, including nested records used by controllers and tests; preserve test packages and assertions.
 - [ ] Run compile-only verification: `mvn -DskipTests test-compile` from `backend/`.
 - [ ] Commit: `refactor: group customer endpoints by feature`.
 
