@@ -21,22 +21,32 @@ abstract class PostgresTestDatabase {
 
     private static PostgreSQLContainer startPostgres() {
         Path schema = findSchemaFile();
-        PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine")
-                .withDatabaseName("crm_test")
-                .withUsername("crm_test")
-                .withPassword("crm_test")
-                .withCopyFileToContainer(MountableFile.forHostPath(schema), "/docker-entrypoint-initdb.d/001-schema.sql");
+        PostgreSQLContainer postgres =
+                new PostgreSQLContainer("postgres:16-alpine")
+                        .withDatabaseName("crm_test")
+                        .withUsername("crm_test")
+                        .withPassword("crm_test")
+                        .withCopyFileToContainer(
+                                MountableFile.forHostPath(schema),
+                                "/docker-entrypoint-initdb.d/001-schema.sql");
         postgres.start();
         return postgres;
     }
 
     private static Path findSchemaFile() {
-        Path workingDirectory = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
-        return List.of(workingDirectory.resolve("../database/schema.sql"), workingDirectory.resolve("database/schema.sql"))
+        Path workingDirectory =
+                Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
+        return List.of(
+                        workingDirectory.resolve("../database/schema.sql"),
+                        workingDirectory.resolve("database/schema.sql"))
                 .stream()
                 .map(Path::normalize)
                 .filter(path -> path.toFile().isFile())
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Cannot find database/schema.sql from " + workingDirectory));
+                .orElseThrow(
+                        () ->
+                                new IllegalStateException(
+                                        "Cannot find database/schema.sql from "
+                                                + workingDirectory));
     }
 }

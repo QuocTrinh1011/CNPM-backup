@@ -10,8 +10,10 @@ import java.util.regex.Pattern;
 
 @Component
 public final class ManagerRoleAccessPolicy {
-    private static final Set<String> MANAGER_ROLES = Set.of("MANAGER_HR", "MANAGER_WAREHOUSE", "MANAGER_SALES");
-    private static final Set<String> MANAGER_PORTAL_ROLES = Set.of("MANAGER_HR", "MANAGER_WAREHOUSE", "MANAGER_SALES", "EMPLOYEE");
+    private static final Set<String> MANAGER_ROLES =
+            Set.of("MANAGER_HR", "MANAGER_WAREHOUSE", "MANAGER_SALES");
+    private static final Set<String> MANAGER_PORTAL_ROLES =
+            Set.of("MANAGER_HR", "MANAGER_WAREHOUSE", "MANAGER_SALES", "EMPLOYEE");
     private static final Set<String> HR = Set.of("MANAGER_HR");
     private static final Set<String> EMPLOYEE = Set.of("EMPLOYEE");
     private static final Set<String> WAREHOUSE = Set.of("MANAGER_WAREHOUSE");
@@ -50,9 +52,21 @@ public final class ManagerRoleAccessPolicy {
         add(configured, "POST", "/api/manager/hr/payroll-periods", HR);
         add(configured, "GET", "/api/manager/hr/payroll-periods/" + ID + "/" + ID, HR);
         add(configured, "POST", "/api/manager/hr/payroll-periods/" + ID + "/" + ID + "/review", HR);
-        add(configured, "POST", "/api/manager/hr/payroll-periods/" + ID + "/" + ID + "/publish", HR);
-        add(configured, "POST", "/api/manager/hr/payroll-periods/" + ID + "/" + ID + "/adjustments", HR);
-        add(configured, "POST", "/api/manager/hr/payroll-periods/" + ID + "/" + ID + "/revisions/" + ID, HR);
+        add(
+                configured,
+                "POST",
+                "/api/manager/hr/payroll-periods/" + ID + "/" + ID + "/publish",
+                HR);
+        add(
+                configured,
+                "POST",
+                "/api/manager/hr/payroll-periods/" + ID + "/" + ID + "/adjustments",
+                HR);
+        add(
+                configured,
+                "POST",
+                "/api/manager/hr/payroll-periods/" + ID + "/" + ID + "/revisions/" + ID,
+                HR);
         add(configured, "GET", "/api/manager/hr/payroll-settings", HR);
         add(configured, "PUT", "/api/manager/hr/payroll-settings", HR);
         add(configured, "GET", "/api/manager/hr/reports", HR);
@@ -90,18 +104,38 @@ public final class ManagerRoleAccessPolicy {
         add(configured, "GET", "/api/manager/warehouse/me/plans", EMPLOYEE);
         add(configured, "GET", "/api/manager/warehouse/me/material-requests", EMPLOYEE);
         add(configured, "POST", "/api/manager/warehouse/me/material-requests", EMPLOYEE);
-        add(configured, "POST", "/api/manager/warehouse/me/plans/" + ID + "/production-runs", EMPLOYEE);
-        add(configured, "POST", "/api/manager/warehouse/me/plans/" + ID + "/material-returns", EMPLOYEE);
+        add(
+                configured,
+                "POST",
+                "/api/manager/warehouse/me/plans/" + ID + "/production-runs",
+                EMPLOYEE);
+        add(
+                configured,
+                "POST",
+                "/api/manager/warehouse/me/plans/" + ID + "/material-returns",
+                EMPLOYEE);
         add(configured, "GET", "/api/manager/warehouse/me/material-returns", EMPLOYEE);
         add(configured, "GET", "/api/manager/warehouse/me/finished-goods-requests", EMPLOYEE);
         add(configured, "POST", "/api/manager/warehouse/me/finished-goods-requests", EMPLOYEE);
 
         add(configured, "GET", "/api/manager/warehouse/material-requests", WAREHOUSE);
-        add(configured, "PATCH", "/api/manager/warehouse/material-requests/" + ID + "/decision", WAREHOUSE);
+        add(
+                configured,
+                "PATCH",
+                "/api/manager/warehouse/material-requests/" + ID + "/decision",
+                WAREHOUSE);
         add(configured, "GET", "/api/manager/warehouse/material-returns", WAREHOUSE);
-        add(configured, "PATCH", "/api/manager/warehouse/material-returns/" + ID + "/decision", WAREHOUSE);
+        add(
+                configured,
+                "PATCH",
+                "/api/manager/warehouse/material-returns/" + ID + "/decision",
+                WAREHOUSE);
         add(configured, "GET", "/api/manager/warehouse/finished-goods-requests", WAREHOUSE);
-        add(configured, "PATCH", "/api/manager/warehouse/finished-goods-requests/" + ID + "/decision", WAREHOUSE);
+        add(
+                configured,
+                "PATCH",
+                "/api/manager/warehouse/finished-goods-requests/" + ID + "/decision",
+                WAREHOUSE);
         add(configured, "GET", "/api/manager/warehouse/reports", WAREHOUSE);
 
         add(configured, "GET", "/api/manager/users", SALES);
@@ -111,7 +145,15 @@ public final class ManagerRoleAccessPolicy {
         add(configured, "PATCH", "/api/manager/users/" + ID + "/lock", SALES);
         add(configured, "DELETE", "/api/manager/users/" + ID, SALES);
         add(configured, "GET", "/api/manager/users/" + ID + "/profile", SALES);
-        for (String profilePage : Set.of("activities", "addresses", "orders", "feedback", "surveys", "vouchers", "voucher-usages")) {
+        for (String profilePage :
+                Set.of(
+                        "activities",
+                        "addresses",
+                        "orders",
+                        "feedback",
+                        "surveys",
+                        "vouchers",
+                        "voucher-usages")) {
             add(configured, "GET", "/api/manager/users/" + ID + "/profile/" + profilePage, SALES);
         }
 
@@ -146,8 +188,16 @@ public final class ManagerRoleAccessPolicy {
         add(configured, "PUT", "/api/manager/promotions/" + ID, SALES);
 
         add(configured, "GET", "/api/manager/promotion-library", SALES);
-        add(configured, "PATCH", "/api/manager/promotion-library/campaigns/" + ID + "/products/" + ID, SALES);
-        add(configured, "PATCH", "/api/manager/promotion-library/campaigns/" + ID + "/invoices/" + ID, SALES);
+        add(
+                configured,
+                "PATCH",
+                "/api/manager/promotion-library/campaigns/" + ID + "/products/" + ID,
+                SALES);
+        add(
+                configured,
+                "PATCH",
+                "/api/manager/promotion-library/campaigns/" + ID + "/invoices/" + ID,
+                SALES);
         add(configured, "PATCH", "/api/manager/promotion-library/catalog-sales/" + ID, SALES);
         add(configured, "POST", "/api/manager/promotion-library/invoices", SALES);
         add(configured, "PATCH", "/api/manager/promotion-library/invoices/" + ID, SALES);
@@ -163,7 +213,10 @@ public final class ManagerRoleAccessPolicy {
         if (method == null || path == null) return Set.of();
         String normalizedMethod = method.toUpperCase(Locale.ROOT);
         return rules.stream()
-                .filter(rule -> rule.method().equals(normalizedMethod) && rule.path().matcher(path).matches())
+                .filter(
+                        rule ->
+                                rule.method().equals(normalizedMethod)
+                                        && rule.path().matcher(path).matches())
                 .map(RouteRule::roles)
                 .findFirst()
                 .orElseGet(Set::of);
@@ -181,7 +234,8 @@ public final class ManagerRoleAccessPolicy {
         return role != null && MANAGER_PORTAL_ROLES.contains(role);
     }
 
-    private static void add(List<RouteRule> rules, String method, String pathRegex, Set<String> roles) {
+    private static void add(
+            List<RouteRule> rules, String method, String pathRegex, Set<String> roles) {
         rules.add(new RouteRule(method, Pattern.compile(pathRegex), roles));
     }
 

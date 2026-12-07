@@ -10,10 +10,14 @@ public record EmployeeTeamMemberDto(
         String fullName,
         String jobTitle,
         String employmentStatus,
-        LocalDate hireDate
-) {
+        LocalDate hireDate) {
     public static EmployeeTeamMemberDto from(EmployeeProfile profile) {
-        return new EmployeeTeamMemberDto(profile.getEmployeeId(), profile.getEmployeeCode(),
-                profile.getAccount().getFullName(), profile.getJobTitle(), profile.getEmploymentStatus(), profile.getHireDate());
+        return new EmployeeTeamMemberDto(
+                profile.getEmployeeId(),
+                profile.getEmployeeCode(),
+                profile.getAccount().getFullName(),
+                profile.getJobTitle(),
+                profile.getEmploymentStatus(),
+                profile.getHireDate());
     }
 }

@@ -12,11 +12,31 @@ export default function InternalDirectory({ kind, manager = false }) {
   const [selectedProduct, setSelectedProduct] = useState(null);
   useEffect(() => setSelectedProduct(null), [kind]);
   const {
-    filters, change, page, setPage, accountGroup, setAccountGroup,
-    data, error, setReload, busy, form, setForm, promotingEmployee,
-    setPromotingEmployee, remove, toggleCustomerLock,
-    customerAccount, canCreateCurrentGroup, canEditCurrentGroup,
-    labels, heading, description, KindIcon, supplierOptions, clearFilters,
+    filters,
+    change,
+    page,
+    setPage,
+    accountGroup,
+    setAccountGroup,
+    data,
+    error,
+    setReload,
+    busy,
+    form,
+    setForm,
+    promotingEmployee,
+    setPromotingEmployee,
+    remove,
+    toggleCustomerLock,
+    customerAccount,
+    canCreateCurrentGroup,
+    canEditCurrentGroup,
+    labels,
+    heading,
+    description,
+    KindIcon,
+    supplierOptions,
+    clearFilters,
   } = directory;
 
   return (
@@ -38,10 +58,29 @@ export default function InternalDirectory({ kind, manager = false }) {
         setPage={setPage}
         setForm={setForm}
       />
-      <DirectoryFilters kind={kind} filters={filters} change={change} clear={clearFilters} suppliers={supplierOptions} />
+      <DirectoryFilters
+        kind={kind}
+        filters={filters}
+        change={change}
+        clear={clearFilters}
+        suppliers={supplierOptions}
+      />
 
       {error && !(kind === 'accounts' && form) && (
-        <div role="alert" style={{ padding: '12px 16px', borderRadius: '8px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#ef4444', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div
+          role="alert"
+          style={{
+            padding: '12px 16px',
+            borderRadius: '8px',
+            background: 'rgba(239, 68, 68, 0.1)',
+            border: '1px solid rgba(239, 68, 68, 0.3)',
+            color: '#ef4444',
+            marginBottom: '16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
           <span>{error}</span>
           <button type="button" onClick={() => setReload((n) => n + 1)}>
             Thử lại
@@ -60,7 +99,9 @@ export default function InternalDirectory({ kind, manager = false }) {
         customerAccount={customerAccount}
         error={error}
       />
-      <div className={`internal-split-layout${kind === 'products' && selectedProduct ? ' has-detail' : ''}`}>
+      <div
+        className={`internal-split-layout${kind === 'products' && selectedProduct ? ' has-detail' : ''}`}
+      >
         <div className="internal-split-list">
           <DirectoryTable
             data={data}

@@ -24,7 +24,7 @@ import {
   ArrowRight,
   PanelLeftClose,
   PanelLeftOpen,
-  Truck
+  Truck,
 } from 'lucide-react';
 
 const menu = {
@@ -52,15 +52,13 @@ export default function SystemAdminApp() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem('admin-theme') || 'dark');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(
-    () => {
-      try {
-        return localStorage.getItem('admin-sidebar-collapsed') === 'true';
-      } catch {
-        return false;
-      }
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('admin-sidebar-collapsed') === 'true';
+    } catch {
+      return false;
     }
-  );
+  });
   const [form, setForm] = useState({ email: 'admin@shop.com', password: '' });
   const [retry, setRetry] = useState(0);
 
@@ -137,16 +135,38 @@ export default function SystemAdminApp() {
   return (
     <div className="admin-shell internal-portal" data-theme={theme}>
       {checking ? (
-        <div className="internal-loading-wrap" style={{ margin: 'auto', padding: '60px', textAlign: 'center' }}>
+        <div
+          className="internal-loading-wrap"
+          style={{ margin: 'auto', padding: '60px', textAlign: 'center' }}
+        >
           <p>Đang kiểm tra phiên làm việc...</p>
         </div>
       ) : !session ? (
         <main className="admin-card internal-login">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-            <span style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'var(--admin-primary)', color: '#fff', display: 'grid', placeItems: 'center' }}>
+            <span
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                background: 'var(--admin-primary)',
+                color: '#fff',
+                display: 'grid',
+                placeItems: 'center',
+              }}
+            >
               <ShieldCheck size={18} />
             </span>
-            <span style={{ fontSize: '11px', fontWeight: '700', letterSpacing: '0.08em', color: 'var(--admin-primary)' }}>SYSTEM ADMIN</span>
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: '700',
+                letterSpacing: '0.08em',
+                color: 'var(--admin-primary)',
+              }}
+            >
+              SYSTEM ADMIN
+            </span>
           </div>
           <h1>Admin hệ thống</h1>
           <p>Quản trị tài khoản nội bộ và tra cứu sản phẩm.</p>
@@ -176,7 +196,10 @@ export default function SystemAdminApp() {
         </main>
       ) : (
         <>
-          <aside id="admin-sidebar" className={`internal-sidebar${sidebarCollapsed ? ' is-collapsed' : ''}`}>
+          <aside
+            id="admin-sidebar"
+            className={`internal-sidebar${sidebarCollapsed ? ' is-collapsed' : ''}`}
+          >
             <div className="internal-brand">
               <span className="internal-brand-icon">
                 <ShieldCheck size={20} />
@@ -188,7 +211,9 @@ export default function SystemAdminApp() {
               <button
                 type="button"
                 className="internal-collapse-toggle"
-                aria-label={sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
+                aria-label={
+                  sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'
+                }
                 aria-expanded={!sidebarCollapsed}
                 aria-controls="admin-sidebar"
                 title={sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
@@ -295,19 +320,30 @@ export default function SystemAdminApp() {
             </header>
 
             {section === 'dashboard' ? (
-              <AdminDashboard
-                session={session}
-                go={go}
-                managerUrl={managerUrl}
-              />
+              <AdminDashboard session={session} go={go} managerUrl={managerUrl} />
+            ) : section === 'audit-logs' ? (
+              <AuditLogs />
             ) : (
-              section === 'audit-logs' ? <AuditLogs /> : menu[section] && <InternalDirectory key={section} kind={section} />
+              menu[section] && <InternalDirectory key={section} kind={section} />
             )}
           </main>
         </>
       )}
       {error && (
-        <div className="admin-card" role="alert" style={{ position: 'fixed', bottom: '20px', right: '20px', zIndex: 100, borderLeft: '4px solid #ef4444', display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div
+          className="admin-card"
+          role="alert"
+          style={{
+            position: 'fixed',
+            bottom: '20px',
+            right: '20px',
+            zIndex: 100,
+            borderLeft: '4px solid #ef4444',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+          }}
+        >
           <span>{error}</span>
           <button type="button" onClick={() => setRetry((n) => n + 1)}>
             Thử lại

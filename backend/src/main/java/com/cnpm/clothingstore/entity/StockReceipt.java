@@ -50,27 +50,96 @@ public class StockReceipt {
 
     public StockReceipt() {}
 
-    public Long getId() { return id; }
-    public String getReceiptCode() { return receiptCode; }
-    public void setReceiptCode(String value) { receiptCode = value; }
-    public Supplier getSupplier() { return supplier; }
-    public void setSupplier(Supplier value) { supplier = value; }
-    public String getSupplierCode() { return supplierCode; }
-    public void setSupplierCode(String value) { supplierCode = value; }
-    public String getSupplierName() { return supplierName; }
-    public void setSupplierName(String value) { supplierName = value; }
-    public Instant getReceivedAt() { return receivedAt; }
-    public void setReceivedAt(Instant value) { receivedAt = value; }
-    public String getStatus() { return status; }
-    public void setStatus(String value) { status = value; }
-    public BigDecimal getTotalCost() { return totalCost; }
-    public void setTotalCost(BigDecimal value) { totalCost = value; }
-    public String getNote() { return note; }
-    public void setNote(String value) { note = value; }
-    public Long getCreatedBy() { return createdBy; }
-    public void setCreatedBy(Long value) { createdBy = value; }
-    public Instant getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Instant value) { createdAt = value; }
-    public List<StockReceiptItem> getItems() { return items; }
-    public void addItem(StockReceiptItem item) { items.add(item); item.setReceipt(this); }
+    public Long getId() {
+        return id;
+    }
+
+    public String getReceiptCode() {
+        return receiptCode;
+    }
+
+    public void setReceiptCode(String value) {
+        receiptCode = value;
+    }
+
+    public Supplier getSupplier() {
+        return supplier;
+    }
+
+    public void setSupplier(Supplier value) {
+        supplier = value;
+    }
+
+    public String getSupplierCode() {
+        return supplierCode;
+    }
+
+    public void setSupplierCode(String value) {
+        supplierCode = value;
+    }
+
+    public String getSupplierName() {
+        return supplierName;
+    }
+
+    public void setSupplierName(String value) {
+        supplierName = value;
+    }
+
+    public Instant getReceivedAt() {
+        return receivedAt;
+    }
+
+    public void setReceivedAt(Instant value) {
+        receivedAt = value;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String value) {
+        status = value;
+    }
+
+    public BigDecimal getTotalCost() {
+        return totalCost;
+    }
+
+    public void setTotalCost(BigDecimal value) {
+        totalCost = value;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String value) {
+        note = value;
+    }
+
+    public Long getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(Long value) {
+        createdBy = value;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant value) {
+        createdAt = value;
+    }
+
+    public List<StockReceiptItem> getItems() {
+        return items;
+    }
+
+    public void addItem(StockReceiptItem item) {
+        items.add(item);
+        item.setReceipt(this);
+    }
 }

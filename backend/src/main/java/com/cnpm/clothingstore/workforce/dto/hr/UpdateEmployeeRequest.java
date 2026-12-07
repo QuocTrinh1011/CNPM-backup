@@ -25,5 +25,4 @@ public record UpdateEmployeeRequest(
         Long reportsToEmployeeId,
         @Size(max = 150) String emergencyContactName,
         @Size(max = 40) String emergencyContactPhone,
-        @Size(max = 80) String emergencyContactRelationship
-) {}
+        @Size(max = 80) String emergencyContactRelationship) {}

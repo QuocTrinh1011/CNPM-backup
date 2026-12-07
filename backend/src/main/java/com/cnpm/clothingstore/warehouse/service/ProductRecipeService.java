@@ -38,8 +38,11 @@ public class ProductRecipeService {
     private final ProductRecipeRepository recipes;
     private final AuditTrail audit;
 
-    public ProductRecipeService(ProductRepository products, RawMaterialRepository materials,
-                                ProductRecipeRepository recipes, AuditTrail audit) {
+    public ProductRecipeService(
+            ProductRepository products,
+            RawMaterialRepository materials,
+            ProductRecipeRepository recipes,
+            AuditTrail audit) {
         this.products = products;
         this.materials = materials;
         this.recipes = recipes;
@@ -48,34 +51,65 @@ public class ProductRecipeService {
 
     @Transactional(readOnly = true)
     public RecipeView get(Long productId) {
-        Product product = products.findById(productId)
-                .orElseThrow(() -> notFound("PRODUCT_NOT_FOUND", "Không tìm thấy sản phẩm."));
+        Product product =
+                products.findById(productId)
+                        .orElseThrow(
+                                () -> notFound("PRODUCT_NOT_FOUND", "Không tìm thấy sản phẩm."));
         return recipes.findFirstByProduct_IdAndActiveTrue(productId)
                 .map(ProductRecipeService::view)
-                .orElseGet(() -> new RecipeView(product.getId(), product.getName(), null, 0, false, null, List.of()));
+                .orElseGet(
+                        () ->
+                                new RecipeView(
+                                        product.getId(),
+                                        product.getName(),
+                                        null,
+                                        0,
+                                        false,
+                                        null,
+                                        List.of()));
     }
 
     @Transactional
     public RecipeView createVersion(Long productId, RecipeRequest request) {
-        if (productId == null || productId < 1 || request == null || request.items() == null
-                || request.items().isEmpty() || request.items().size() > 100) {
+        if (productId == null
+                || productId < 1
+                || request == null
+                || request.items() == null
+                || request.items().isEmpty()
+                || request.items().size() > 100) {
             throw invalid("Công thức phải có ít nhất một nguyên liệu.");
         }
-        Product product = products.findLockedById(productId).filter(Product::isActive)
-                .orElseThrow(() -> notFound("PRODUCT_NOT_FOUND", "Không tìm thấy sản phẩm đang kinh doanh."));
+        Product product =
+                products.findLockedById(productId)
+                        .filter(Product::isActive)
+                        .orElseThrow(
+                                () ->
+                                        notFound(
+                                                "PRODUCT_NOT_FOUND",
+                                                "Không tìm thấy sản phẩm đang kinh doanh."));
         AuditTrail.Actor actor = AuditTrail.actor();
-        if (actor == null || actor.id() == null) throw new IllegalStateException("Authenticated warehouse actor required");
+        if (actor == null || actor.id() == null)
+            throw new IllegalStateException("Authenticated warehouse actor required");
 
         List<RecipeItemInput> requestedItems = request.items();
         Set<Long> materialIds = new HashSet<>();
         for (RecipeItemInput item : requestedItems) validateItem(item, materialIds);
-        List<RecipeItemInput> orderedItems = requestedItems.stream()
-                .sorted(Comparator.comparing(RecipeItemInput::materialId)).toList();
+        List<RecipeItemInput> orderedItems =
+                requestedItems.stream()
+                        .sorted(Comparator.comparing(RecipeItemInput::materialId))
+                        .toList();
 
         Map<Long, RawMaterial> lockedMaterials = new LinkedHashMap<>();
         for (RecipeItemInput item : orderedItems) {
-            RawMaterial material = materials.findByIdForUpdate(item.materialId()).filter(RawMaterial::isActive)
-                    .orElseThrow(() -> notFound("RAW_MATERIAL_NOT_FOUND", "Không tìm thấy nguyên liệu đang hoạt động."));
+            RawMaterial material =
+                    materials
+                            .findByIdForUpdate(item.materialId())
+                            .filter(RawMaterial::isActive)
+                            .orElseThrow(
+                                    () ->
+                                            notFound(
+                                                    "RAW_MATERIAL_NOT_FOUND",
+                                                    "Không tìm thấy nguyên liệu đang hoạt động."));
             lockedMaterials.put(material.getId(), material);
         }
 
@@ -85,9 +119,12 @@ public class ProductRecipeService {
             current.setActive(false);
             recipes.saveAndFlush(current);
         }
-        int latestVersion = recipes.findFirstByProduct_IdOrderByVersionDesc(productId)
-                .map(ProductRecipe::getVersion).orElse(0);
-        if (latestVersion == Integer.MAX_VALUE) throw invalid("Đã vượt số phiên bản công thức cho phép.");
+        int latestVersion =
+                recipes.findFirstByProduct_IdOrderByVersionDesc(productId)
+                        .map(ProductRecipe::getVersion)
+                        .orElse(0);
+        if (latestVersion == Integer.MAX_VALUE)
+            throw invalid("Đã vượt số phiên bản công thức cho phép.");
 
         ProductRecipe recipe = new ProductRecipe();
         recipe.setProduct(product);
@@ -102,32 +139,62 @@ public class ProductRecipeService {
             item.setMaterialCode(material.getCode());
             item.setMaterialName(material.getName());
             item.setUnit(material.getUnit());
-            item.setQuantityPerProduct(input.quantityPerProduct().setScale(3, RoundingMode.UNNECESSARY));
+            item.setQuantityPerProduct(
+                    input.quantityPerProduct().setScale(3, RoundingMode.UNNECESSARY));
             recipe.addItem(item);
         }
         ProductRecipe saved = recipes.saveAndFlush(recipe);
-        audit.record("CREATE_VERSION", "PRODUCT_RECIPE", saved.getId(),
+        audit.record(
+                "CREATE_VERSION",
+                "PRODUCT_RECIPE",
+                saved.getId(),
                 previousVersion == 0 ? Map.of() : Map.of("version", previousVersion),
-                Map.of("productId", productId, "version", saved.getVersion(), "itemCount", saved.getItems().size()));
+                Map.of(
+                        "productId",
+                        productId,
+                        "version",
+                        saved.getVersion(),
+                        "itemCount",
+                        saved.getItems().size()));
         return view(saved);
     }
 
     private static void validateItem(RecipeItemInput item, Set<Long> materialIds) {
-        if (item == null || item.materialId() == null || item.materialId() < 1
-                || item.quantityPerProduct() == null || item.quantityPerProduct().signum() <= 0
-                || item.quantityPerProduct().scale() > 3 || item.quantityPerProduct().precision() > 15
-                || item.quantityPerProduct().compareTo(MAX_QUANTITY) > 0 || !materialIds.add(item.materialId())) {
-            throw invalid("Mỗi nguyên liệu chỉ được xuất hiện một lần; định mức phải dương và tối đa 3 số thập phân.");
+        if (item == null
+                || item.materialId() == null
+                || item.materialId() < 1
+                || item.quantityPerProduct() == null
+                || item.quantityPerProduct().signum() <= 0
+                || item.quantityPerProduct().scale() > 3
+                || item.quantityPerProduct().precision() > 15
+                || item.quantityPerProduct().compareTo(MAX_QUANTITY) > 0
+                || !materialIds.add(item.materialId())) {
+            throw invalid(
+                    "Mỗi nguyên liệu chỉ được xuất hiện một lần; định mức phải dương và tối đa 3 số thập phân.");
         }
     }
 
     private static RecipeView view(ProductRecipe recipe) {
-        List<RecipeItemView> items = recipe.getItems().stream()
-                .map(item -> new RecipeItemView(item.getId(), item.getMaterial().getId(), item.getMaterialCode(),
-                        item.getMaterialName(), item.getUnit(), item.getQuantityPerProduct()))
-                .toList();
-        return new RecipeView(recipe.getProduct().getId(), recipe.getProduct().getName(), recipe.getId(),
-                recipe.getVersion(), recipe.isActive(), recipe.getCreatedAt(), items);
+        List<RecipeItemView> items =
+                recipe.getItems().stream()
+                        .map(
+                                item ->
+                                        new RecipeItemView(
+                                                item.getId(),
+                                                item.getMaterial().getId(),
+                                                item.getMaterialCode(),
+                                                item.getMaterialName(),
+                                                item.getUnit(),
+                                                item.getQuantityPerProduct()))
+                        .toList();
+        return new RecipeView(
+                recipe.getProduct().getId(),
+                recipe.getProduct().getName(),
+                recipe.getId(),
+                recipe.getVersion(),
+                recipe.isActive(),
+                recipe.getCreatedAt(),
+                items);
     }
 
     private static ApiException invalid(String message) {
@@ -138,12 +205,30 @@ public class ProductRecipeService {
         return new ApiException(HttpStatus.NOT_FOUND, code, message);
     }
 
-    public record RecipeRequest(@NotEmpty @Size(max = 100) List<@NotNull @Valid RecipeItemInput> items) {}
-    public record RecipeItemInput(@NotNull @Positive Long materialId,
-                                  @NotNull @DecimalMin(value = "0.000", inclusive = false)
-                                  @Digits(integer = 12, fraction = 3) BigDecimal quantityPerProduct) {}
-    public record RecipeItemView(Long id, Long materialId, String materialCode, String materialName,
-                                 String unit, BigDecimal quantityPerProduct) {}
-    public record RecipeView(Long productId, String productName, Long recipeId, int version, boolean active,
-                             Instant createdAt, List<RecipeItemView> items) {}
+    public record RecipeRequest(
+            @NotEmpty @Size(max = 100) List<@NotNull @Valid RecipeItemInput> items) {}
+
+    public record RecipeItemInput(
+            @NotNull @Positive Long materialId,
+            @NotNull
+                    @DecimalMin(value = "0.000", inclusive = false)
+                    @Digits(integer = 12, fraction = 3)
+                    BigDecimal quantityPerProduct) {}
+
+    public record RecipeItemView(
+            Long id,
+            Long materialId,
+            String materialCode,
+            String materialName,
+            String unit,
+            BigDecimal quantityPerProduct) {}
+
+    public record RecipeView(
+            Long productId,
+            String productName,
+            Long recipeId,
+            int version,
+            boolean active,
+            Instant createdAt,
+            List<RecipeItemView> items) {}
 }

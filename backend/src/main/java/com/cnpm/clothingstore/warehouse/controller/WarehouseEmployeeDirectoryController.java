@@ -26,6 +26,7 @@ public class WarehouseEmployeeDirectoryController {
     }
 
     private static WarehouseEmployeeOptionDto toWarehouseOption(EmployeeDirectoryOption option) {
-        return new WarehouseEmployeeOptionDto(option.id(), option.fullName(), option.employeeCode());
+        return new WarehouseEmployeeOptionDto(
+                option.id(), option.fullName(), option.employeeCode());
     }
 }

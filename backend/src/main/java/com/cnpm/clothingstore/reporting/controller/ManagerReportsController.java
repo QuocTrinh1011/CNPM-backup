@@ -16,8 +16,9 @@ public class ManagerReportsController {
     }
 
     @GetMapping
-    public ManagerReportsService.ReportView get(@RequestParam(required = false) Integer year,
-                                                 @RequestParam(required = false) Integer month) {
+    public ManagerReportsService.ReportView get(
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Integer month) {
         return reports.report(year, month);
     }
 }

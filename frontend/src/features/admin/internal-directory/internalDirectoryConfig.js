@@ -15,13 +15,40 @@ export const WORK_AREA_LABELS = {
   GENERAL: 'Nhân viên chưa phân loại',
 };
 export const ACCOUNT_GROUPS = [
-  { id: 'managers', label: 'Tài khoản quản lý', title: 'Tài khoản quản lý', description: 'Admin hệ thống và các vai trò Manager.' },
-  { id: 'employees', label: 'Tài khoản nhân viên', title: 'Tài khoản nhân viên', description: 'Danh sách nhân viên nội bộ.' },
-  { id: 'customers', label: 'Tài khoản khách hàng', title: 'Tài khoản khách hàng', description: 'Quản lý thông tin và trạng thái tài khoản khách hàng.' },
+  {
+    id: 'managers',
+    label: 'Tài khoản quản lý',
+    title: 'Tài khoản quản lý',
+    description: 'Admin hệ thống và các vai trò Manager.',
+  },
+  {
+    id: 'employees',
+    label: 'Tài khoản nhân viên',
+    title: 'Tài khoản nhân viên',
+    description: 'Danh sách nhân viên nội bộ.',
+  },
+  {
+    id: 'customers',
+    label: 'Tài khoản khách hàng',
+    title: 'Tài khoản khách hàng',
+    description: 'Quản lý thông tin và trạng thái tài khoản khách hàng.',
+  },
 ];
 
 export const DIRECTORY_TITLES = {
-  accounts: { title: 'Tài khoản nội bộ', desc: 'Quản trị Admin, các vai trò Manager và danh bạ nhân viên', icon: ShieldCheck },
-  products: { title: 'Tra cứu sản phẩm', desc: 'Tìm sản phẩm theo danh sách, nhà cung cấp, giá bán và tồn kho', icon: Package },
-  suppliers: { title: 'Nhà cung cấp', desc: 'Tra cứu đối tác theo mã, thông tin liên hệ và trạng thái hoạt động', icon: Truck },
+  accounts: {
+    title: 'Tài khoản nội bộ',
+    desc: 'Quản trị Admin, các vai trò Manager và danh bạ nhân viên',
+    icon: ShieldCheck,
+  },
+  products: {
+    title: 'Tra cứu sản phẩm',
+    desc: 'Tìm sản phẩm theo danh sách, nhà cung cấp, giá bán và tồn kho',
+    icon: Package,
+  },
+  suppliers: {
+    title: 'Nhà cung cấp',
+    desc: 'Tra cứu đối tác theo mã, thông tin liên hệ và trạng thái hoạt động',
+    icon: Truck,
+  },
 };

@@ -37,10 +37,14 @@ class PromotionCampaignServiceTest {
     void summarizesPageWithoutCountingEachCampaignSeparately() {
         var first = campaign(1L, "SUMMER", "Summer");
         var second = campaign(2L, "WINTER", "Winter");
-        when(campaigns.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(first, second), PageRequest.of(0, 10), 2));
-        when(productRules.countGroupedByCampaignIds(List.of(1L, 2L))).thenReturn(List.of(new RuleCount(1L, 2), new RuleCount(2L, 3)));
-        when(invoiceRules.countGroupedByCampaignIds(List.of(1L, 2L))).thenReturn(List.of(new RuleCount(1L, 1)));
-        when(voucherRules.countGroupedByCampaignIds(List.of(1L, 2L))).thenReturn(List.of(new RuleCount(2L, 4)));
+        when(campaigns.findAll(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(first, second), PageRequest.of(0, 10), 2));
+        when(productRules.countGroupedByCampaignIds(List.of(1L, 2L)))
+                .thenReturn(List.of(new RuleCount(1L, 2), new RuleCount(2L, 3)));
+        when(invoiceRules.countGroupedByCampaignIds(List.of(1L, 2L)))
+                .thenReturn(List.of(new RuleCount(1L, 1)));
+        when(voucherRules.countGroupedByCampaignIds(List.of(1L, 2L)))
+                .thenReturn(List.of(new RuleCount(2L, 4)));
 
         var result = service().list("", 0, 10);
 
@@ -61,7 +65,8 @@ class PromotionCampaignServiceTest {
 
     @Test
     void skipsRuleCountQueriesForAnEmptyPage() {
-        when(campaigns.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 10), 0));
+        when(campaigns.findAll(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 10), 0));
 
         var result = service().list("", 0, 10);
 
@@ -70,7 +75,8 @@ class PromotionCampaignServiceTest {
     }
 
     private PromotionCampaignService service() {
-        return new PromotionCampaignService(campaigns, productRules, invoiceRules, voucherRules, products, vouchers);
+        return new PromotionCampaignService(
+                campaigns, productRules, invoiceRules, voucherRules, products, vouchers);
     }
 
     private static PromotionCampaign campaign(long id, String code, String name) {
@@ -84,7 +90,14 @@ class PromotionCampaignServiceTest {
     }
 
     private record RuleCount(Long campaignId, long ruleCount) implements CampaignRuleCount {
-        @Override public Long getCampaignId() { return campaignId; }
-        @Override public long getRuleCount() { return ruleCount; }
+        @Override
+        public Long getCampaignId() {
+            return campaignId;
+        }
+
+        @Override
+        public long getRuleCount() {
+            return ruleCount;
+        }
     }
 }

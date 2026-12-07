@@ -23,7 +23,7 @@
   color: #27856a;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   margin: 0 0 12px;
 }
 
@@ -71,6 +71,10 @@
 }
 
 @media (max-width: 520px) {
-  .desktop-connection__card { padding: 26px 22px; }
-  .desktop-connection__actions { display: grid; }
+  .desktop-connection__card {
+    padding: 26px 22px;
+  }
+  .desktop-connection__actions {
+    display: grid;
+  }
 }

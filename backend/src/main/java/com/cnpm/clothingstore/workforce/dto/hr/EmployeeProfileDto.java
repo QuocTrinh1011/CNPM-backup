@@ -26,16 +26,29 @@ public record EmployeeProfileDto(
         Long reportsToEmployeeId,
         String emergencyContactName,
         String emergencyContactPhone,
-        String emergencyContactRelationship
-) {
+        String emergencyContactRelationship) {
     public static EmployeeProfileDto from(EmployeeProfile profile) {
         User account = profile.getAccount();
         return new EmployeeProfileDto(
-                profile.getEmployeeId(), account.getFullName(), account.getEmail(), account.getPhone(), account.isLocked(), account.getDeletedAt() != null,
-                profile.getEmployeeCode(), profile.getEducationLevel(), profile.getJobTitle(),
-                profile.getPermissionProfile(), profile.getWorkArea(), profile.getEmploymentStatus(), profile.getHireDate(),
-                profile.getResignationDate(), profile.getMonthlyBaseSalary(), profile.getInsuranceSalaryBase(),
-                profile.getReportsToEmployeeId(), profile.getEmergencyContactName(), profile.getEmergencyContactPhone(),
+                profile.getEmployeeId(),
+                account.getFullName(),
+                account.getEmail(),
+                account.getPhone(),
+                account.isLocked(),
+                account.getDeletedAt() != null,
+                profile.getEmployeeCode(),
+                profile.getEducationLevel(),
+                profile.getJobTitle(),
+                profile.getPermissionProfile(),
+                profile.getWorkArea(),
+                profile.getEmploymentStatus(),
+                profile.getHireDate(),
+                profile.getResignationDate(),
+                profile.getMonthlyBaseSalary(),
+                profile.getInsuranceSalaryBase(),
+                profile.getReportsToEmployeeId(),
+                profile.getEmergencyContactName(),
+                profile.getEmergencyContactPhone(),
                 profile.getEmergencyContactRelationship());
     }
 }

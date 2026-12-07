@@ -36,7 +36,17 @@ public final class ProductionRunWorkflow {
     private final AuditTrail audit;
     private final WarehousePlanAccess access;
     private final WarehouseWorkViewMapper views;
-    public ProductionRunWorkflow(ProductionPlanRepository plans, ProductRepository products, ProductionPlanMaterialRepository planMaterials, ProductionRunRepository runs, WarehouseFinishedStockRepository finishedStock, InventoryMovementService movements, AuditTrail audit, WarehousePlanAccess access, WarehouseWorkViewMapper views) {
+
+    public ProductionRunWorkflow(
+            ProductionPlanRepository plans,
+            ProductRepository products,
+            ProductionPlanMaterialRepository planMaterials,
+            ProductionRunRepository runs,
+            WarehouseFinishedStockRepository finishedStock,
+            InventoryMovementService movements,
+            AuditTrail audit,
+            WarehousePlanAccess access,
+            WarehouseWorkViewMapper views) {
         this.plans = plans;
         this.products = products;
         this.planMaterials = planMaterials;
@@ -49,7 +59,9 @@ public final class ProductionRunWorkflow {
     }
 
     public RunView produce(EmployeeProfile employee, Long planId, ProductionInput input) {
-        if (input == null || input.producedQuantity() == null || input.producedQuantity() < 1
+        if (input == null
+                || input.producedQuantity() == null
+                || input.producedQuantity() < 1
                 || input.producedQuantity() > MAX_PRODUCED_QUANTITY
                 || input.note() != null && input.note().length() > 2000) {
             throw invalid("Số lượng thành phẩm không hợp lệ.");
@@ -65,10 +77,14 @@ public final class ProductionRunWorkflow {
         if (lines.isEmpty()) throw invalid("Kế hoạch chưa có định mức nguyên liệu.");
         List<Consumption> consumptions = new ArrayList<>();
         for (ProductionPlanMaterial line : lines) {
-            BigDecimal quantity = line.getQuantityPerProduct().multiply(BigDecimal.valueOf(input.producedQuantity()))
-                    .setScale(3, RoundingMode.UNNECESSARY);
-            BigDecimal unconsumed = line.getAllocatedQuantity().subtract(line.getConsumedQuantity())
-                    .subtract(line.getReturnedQuantity());
+            BigDecimal quantity =
+                    line.getQuantityPerProduct()
+                            .multiply(BigDecimal.valueOf(input.producedQuantity()))
+                            .setScale(3, RoundingMode.UNNECESSARY);
+            BigDecimal unconsumed =
+                    line.getAllocatedQuantity()
+                            .subtract(line.getConsumedQuantity())
+                            .subtract(line.getReturnedQuantity());
             if (unconsumed.compareTo(quantity) < 0) {
                 throw invalid("Nguyên liệu đã cấp không đủ để ghi nhận sản lượng này.");
             }
@@ -76,14 +92,33 @@ public final class ProductionRunWorkflow {
         }
         int completedAfter = plan.getCompletedQuantity() + input.producedQuantity();
         boolean completesPlan = completedAfter == plan.getTargetQuantity();
-        if (completesPlan && consumptions.stream().anyMatch(consumption ->
-                consumption.line().getAllocatedQuantity().subtract(consumption.line().getConsumedQuantity())
-                        .subtract(consumption.line().getReturnedQuantity()).compareTo(consumption.quantity()) != 0)) {
+        if (completesPlan
+                && consumptions.stream()
+                        .anyMatch(
+                                consumption ->
+                                        consumption
+                                                        .line()
+                                                        .getAllocatedQuantity()
+                                                        .subtract(
+                                                                consumption
+                                                                        .line()
+                                                                        .getConsumedQuantity())
+                                                        .subtract(
+                                                                consumption
+                                                                        .line()
+                                                                        .getReturnedQuantity())
+                                                        .compareTo(consumption.quantity())
+                                                != 0)) {
             throw invalid("Hãy hoàn trả nguyên liệu dư trước khi hoàn tất kế hoạch.");
         }
 
-        var product = products.findLockedById(plan.getProduct().getId()).orElseThrow(() ->
-                notFound("PRODUCT_NOT_FOUND", "Không tìm thấy sản phẩm của kế hoạch."));
+        var product =
+                products.findLockedById(plan.getProduct().getId())
+                        .orElseThrow(
+                                () ->
+                                        notFound(
+                                                "PRODUCT_NOT_FOUND",
+                                                "Không tìm thấy sản phẩm của kế hoạch."));
         // Serialize finished-warehouse balance creation and updates for plans of the same product.
         ProductionRun run = new ProductionRun();
         run.setRunCode("RUN-" + UUID.randomUUID().toString().replace("-", ""));
@@ -103,12 +138,15 @@ public final class ProductionRunWorkflow {
         }
         ProductionRun saved = runs.saveAndFlush(run);
 
-        WarehouseFinishedStock stock = finishedStock.findByProductIdForUpdate(product.getId())
-                .orElseGet(() -> {
-                    WarehouseFinishedStock created = new WarehouseFinishedStock();
-                    created.setProduct(product);
-                    return created;
-                });
+        WarehouseFinishedStock stock =
+                finishedStock
+                        .findByProductIdForUpdate(product.getId())
+                        .orElseGet(
+                                () -> {
+                                    WarehouseFinishedStock created = new WarehouseFinishedStock();
+                                    created.setProduct(product);
+                                    return created;
+                                });
         if (stock.getQuantity() > Integer.MAX_VALUE - input.producedQuantity()) {
             throw invalid("Tồn thành phẩm trong kho vượt giới hạn.");
         }
@@ -119,28 +157,56 @@ public final class ProductionRunWorkflow {
 
         for (Consumption consumption : consumptions) {
             ProductionPlanMaterial line = consumption.line();
-            BigDecimal allocatedAfter = line.getAllocatedQuantity().subtract(line.getConsumedQuantity())
-                    .subtract(line.getReturnedQuantity()).subtract(consumption.quantity()).setScale(3);
-            line.setConsumedQuantity(line.getConsumedQuantity().add(consumption.quantity()).setScale(3));
-            movements.recordChange(InventoryItemType.MATERIAL, line.getMaterial().getId(),
-                    InventoryLocation.PRODUCTION_ALLOCATED, plan.getId(), consumption.quantity().negate(),
-                    allocatedAfter, InventoryMovementType.PRODUCTION_CONSUMPTION,
-                    "PRODUCTION_RUN", saved.getId());
+            BigDecimal allocatedAfter =
+                    line.getAllocatedQuantity()
+                            .subtract(line.getConsumedQuantity())
+                            .subtract(line.getReturnedQuantity())
+                            .subtract(consumption.quantity())
+                            .setScale(3);
+            line.setConsumedQuantity(
+                    line.getConsumedQuantity().add(consumption.quantity()).setScale(3));
+            movements.recordChange(
+                    InventoryItemType.MATERIAL,
+                    line.getMaterial().getId(),
+                    InventoryLocation.PRODUCTION_ALLOCATED,
+                    plan.getId(),
+                    consumption.quantity().negate(),
+                    allocatedAfter,
+                    InventoryMovementType.PRODUCTION_CONSUMPTION,
+                    "PRODUCTION_RUN",
+                    saved.getId());
         }
-        movements.recordChange(InventoryItemType.PRODUCT, product.getId(), InventoryLocation.FINISHED_WAREHOUSE,
-                null, BigDecimal.valueOf(input.producedQuantity()), BigDecimal.valueOf(finishedAfter),
-                InventoryMovementType.PRODUCTION_OUTPUT, "PRODUCTION_RUN", saved.getId());
+        movements.recordChange(
+                InventoryItemType.PRODUCT,
+                product.getId(),
+                InventoryLocation.FINISHED_WAREHOUSE,
+                null,
+                BigDecimal.valueOf(input.producedQuantity()),
+                BigDecimal.valueOf(finishedAfter),
+                InventoryMovementType.PRODUCTION_OUTPUT,
+                "PRODUCTION_RUN",
+                saved.getId());
         plan.setCompletedQuantity(completedAfter);
         plan.setStatus(completesPlan ? "COMPLETED" : "IN_PROGRESS");
         plan.setUpdatedAt(Instant.now());
         if (completesPlan) plan.setClosedAt(Instant.now());
         plans.save(plan);
         AuditTrail.Actor actor = requireActor();
-        audit.recordAs(actor, "POST", "PRODUCTION_RUN", saved.getId(), Map.of(),
-                Map.of("planId", plan.getId(), "producedQuantity", saved.getProducedQuantity(),
-                        "finishedWarehouseQuantity", finishedAfter));
+        audit.recordAs(
+                actor,
+                "POST",
+                "PRODUCTION_RUN",
+                saved.getId(),
+                Map.of(),
+                Map.of(
+                        "planId",
+                        plan.getId(),
+                        "producedQuantity",
+                        saved.getProducedQuantity(),
+                        "finishedWarehouseQuantity",
+                        finishedAfter));
         return views.runView(saved);
     }
-    private record Consumption(ProductionPlanMaterial line, BigDecimal quantity) {}
 
+    private record Consumption(ProductionPlanMaterial line, BigDecimal quantity) {}
 }

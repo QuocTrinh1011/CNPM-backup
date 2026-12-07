@@ -22,7 +22,8 @@ function ignoreUnlistedFiles(filePath) {
     : normalizedPath.replace(/^\/+/, '');
   if (!relativePath || relativePath === '.') return false;
   const segments = relativePath.split('/');
-  if (segments.some(segment => ['test', 'tests', '__tests__'].includes(segment.toLowerCase()))) return true;
+  if (segments.some((segment) => ['test', 'tests', '__tests__'].includes(segment.toLowerCase())))
+    return true;
   if (/\.(?:test|spec)\.[cm]?js$/i.test(relativePath)) return true;
   if (segments.includes('.git') || /\.(?:o|obj)$/i.test(relativePath)) return true;
   if (segments[0] === 'node_modules' && ['.bin', 'electron'].includes(segments[1])) return true;

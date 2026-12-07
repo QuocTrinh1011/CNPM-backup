@@ -24,7 +24,9 @@ public class WorkforceEmployeeDirectory {
     }
 
     private static EmployeeDirectoryOption toOption(EmployeeProfile profile) {
-        return new EmployeeDirectoryOption(profile.getEmployeeId(),
-                profile.getAccount().getFullName(), profile.getEmployeeCode());
+        return new EmployeeDirectoryOption(
+                profile.getEmployeeId(),
+                profile.getAccount().getFullName(),
+                profile.getEmployeeCode());
     }
 }

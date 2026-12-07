@@ -13,5 +13,4 @@ public interface ProductRecipeRepository extends JpaRepository<ProductRecipe, Lo
 
     @EntityGraph(attributePaths = {"product", "items", "items.material"})
     List<ProductRecipe> findAllByProduct_IdOrderByVersionAsc(Long productId);
-
 }

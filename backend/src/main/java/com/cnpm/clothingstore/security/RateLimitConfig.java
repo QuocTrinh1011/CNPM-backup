@@ -20,7 +20,9 @@ public class RateLimitConfig {
     }
 
     @Bean
-    RateLimitFilter rateLimitFilter(RateLimitStore store, ObjectMapper mapper,
+    RateLimitFilter rateLimitFilter(
+            RateLimitStore store,
+            ObjectMapper mapper,
             @Value("${app.rate-limit.enabled:true}") boolean enabled,
             @Value("${app.request.max-body-bytes:1048576}") int maxBodyBytes,
             @Value("${app.rate-limit.trusted-proxies:}") String trustedProxies) {

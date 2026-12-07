@@ -12,9 +12,11 @@ import java.util.Optional;
 
 public interface PayrollSettingRepository extends JpaRepository<PayrollSetting, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select setting from PayrollSetting setting where setting.settingKey = :key order by setting.effectiveFrom")
+    @Query(
+            "select setting from PayrollSetting setting where setting.settingKey = :key order by setting.effectiveFrom")
     List<PayrollSetting> findAllForUpdate(@Param("key") String key);
 
-    @Query("select setting from PayrollSetting setting where setting.settingKey = :key and setting.effectiveFrom <= :date and (setting.effectiveTo is null or setting.effectiveTo >= :date) order by setting.effectiveFrom desc")
+    @Query(
+            "select setting from PayrollSetting setting where setting.settingKey = :key and setting.effectiveFrom <= :date and (setting.effectiveTo is null or setting.effectiveTo >= :date) order by setting.effectiveFrom desc")
     List<PayrollSetting> findEffective(@Param("key") String key, @Param("date") LocalDate date);
 }

@@ -24,7 +24,7 @@
   color: var(--admin-muted);
   font-size: 12px;
   font-weight: 750;
-  letter-spacing: .06em;
+  letter-spacing: 0.06em;
   text-align: left;
   text-transform: uppercase;
   white-space: nowrap;
@@ -245,12 +245,24 @@
   background: currentColor;
 }
 
-.manager-shell .admin-badge[data-tone="warning"] { color: var(--admin-warning); }
-.manager-shell .admin-badge[data-tone="info"] { color: var(--admin-info); }
-.manager-shell .admin-badge[data-tone="success"] { color: var(--admin-success); }
-.manager-shell .admin-badge[data-tone="danger"] { color: var(--admin-danger); }
-.manager-shell .admin-badge[data-tone="return"] { color: var(--admin-accent); }
-.manager-shell .admin-badge[data-tone="muted"] { color: var(--admin-muted); }
+.manager-shell .admin-badge[data-tone='warning'] {
+  color: var(--admin-warning);
+}
+.manager-shell .admin-badge[data-tone='info'] {
+  color: var(--admin-info);
+}
+.manager-shell .admin-badge[data-tone='success'] {
+  color: var(--admin-success);
+}
+.manager-shell .admin-badge[data-tone='danger'] {
+  color: var(--admin-danger);
+}
+.manager-shell .admin-badge[data-tone='return'] {
+  color: var(--admin-accent);
+}
+.manager-shell .admin-badge[data-tone='muted'] {
+  color: var(--admin-muted);
+}
 
 .manager-shell .admin-order-table .admin-badge {
   white-space: normal;

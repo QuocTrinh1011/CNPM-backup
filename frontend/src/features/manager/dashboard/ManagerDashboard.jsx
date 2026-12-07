@@ -1,25 +1,33 @@
-import { showReturn } from "../../../shared/utils/order-display";
-import { TicketPercent } from "lucide-react";
-import { money, pageData, statusLabels } from "../manager-data";
-import { OrderBadge, PanelLoading, Table, ListError } from "../ManagerComponents";
-import React from "react";
-import { Users as UsersIcon, Package, ShoppingCart, MessageSquare, ClipboardList, ArrowRight, ChevronRight } from "lucide-react";
-import { adminEndpoints } from "../../../api/manager-api";
-import { useManagerList } from "../../../shared/hooks/useManagerResource";
+import { showReturn } from '../../../shared/utils/order-display';
+import { TicketPercent } from 'lucide-react';
+import { money, pageData, statusLabels } from '../manager-data';
+import { OrderBadge, PanelLoading, Table, ListError } from '../ManagerComponents';
+import React from 'react';
+import {
+  Users as UsersIcon,
+  Package,
+  ShoppingCart,
+  MessageSquare,
+  ClipboardList,
+  ArrowRight,
+  ChevronRight,
+} from 'lucide-react';
+import { adminEndpoints } from '../../../api/manager-api';
+import { useManagerList } from '../../../shared/hooks/useManagerResource';
 
 const recentOrdersEndpoint = () => adminEndpoints.orders({ size: 100 });
 
 const orderSummaryEndpoint = () => '/api/manager/orders/summary';
 
 const statusTones = {
-  PENDING: "warning",
-  PENDING_PAYMENT: "warning",
-  CONFIRMED: "info",
-  SHIPPED: "info",
-  DELIVERED: "success",
-  COMPLETED: "success",
-  RETURN: "danger",
-  CANCELLED: "danger",
+  PENDING: 'warning',
+  PENDING_PAYMENT: 'warning',
+  CONFIRMED: 'info',
+  SHIPPED: 'info',
+  DELIVERED: 'success',
+  COMPLETED: 'success',
+  RETURN: 'danger',
+  CANCELLED: 'danger',
 };
 
 export function Dashboard({ go }) {
@@ -34,7 +42,12 @@ export function Dashboard({ go }) {
           </div>
         </div>
         <div className="admin-quick-grid">
-          <button type="button" className="admin-quick-card" onClick={() => go("orders")} title="Đến trang xử lý đơn hàng">
+          <button
+            type="button"
+            className="admin-quick-card"
+            onClick={() => go('orders')}
+            title="Đến trang xử lý đơn hàng"
+          >
             <span className="admin-quick-icon">
               <ShoppingCart size={18} aria-hidden="true" />
             </span>
@@ -44,7 +57,12 @@ export function Dashboard({ go }) {
             </span>
             <ChevronRight size={16} className="admin-quick-arrow" aria-hidden="true" />
           </button>
-          <button type="button" className="admin-quick-card" onClick={() => go("products")} title="Đến trang quản lý sản phẩm">
+          <button
+            type="button"
+            className="admin-quick-card"
+            onClick={() => go('products')}
+            title="Đến trang quản lý sản phẩm"
+          >
             <span className="admin-quick-icon">
               <Package size={18} aria-hidden="true" />
             </span>
@@ -54,7 +72,12 @@ export function Dashboard({ go }) {
             </span>
             <ChevronRight size={16} className="admin-quick-arrow" aria-hidden="true" />
           </button>
-          <button type="button" className="admin-quick-card" onClick={() => go("vouchers")} title="Đến trang Voucher">
+          <button
+            type="button"
+            className="admin-quick-card"
+            onClick={() => go('vouchers')}
+            title="Đến trang Voucher"
+          >
             <span className="admin-quick-icon">
               <TicketPercent size={18} aria-hidden="true" />
             </span>
@@ -64,7 +87,12 @@ export function Dashboard({ go }) {
             </span>
             <ChevronRight size={16} className="admin-quick-arrow" aria-hidden="true" />
           </button>
-          <button type="button" className="admin-quick-card" onClick={() => go("users")} title="Đến danh sách khách hàng">
+          <button
+            type="button"
+            className="admin-quick-card"
+            onClick={() => go('users')}
+            title="Đến danh sách khách hàng"
+          >
             <span className="admin-quick-icon">
               <UsersIcon size={18} aria-hidden="true" />
             </span>
@@ -74,7 +102,12 @@ export function Dashboard({ go }) {
             </span>
             <ChevronRight size={16} className="admin-quick-arrow" aria-hidden="true" />
           </button>
-          <button type="button" className="admin-quick-card" onClick={() => go("surveys")} title="Đến trang khảo sát ý kiến">
+          <button
+            type="button"
+            className="admin-quick-card"
+            onClick={() => go('surveys')}
+            title="Đến trang khảo sát ý kiến"
+          >
             <span className="admin-quick-icon">
               <ClipboardList size={18} aria-hidden="true" />
             </span>
@@ -84,7 +117,12 @@ export function Dashboard({ go }) {
             </span>
             <ChevronRight size={16} className="admin-quick-arrow" aria-hidden="true" />
           </button>
-          <button type="button" className="admin-quick-card" onClick={() => go("feedback")} title="Đến trang phản hồi đánh giá">
+          <button
+            type="button"
+            className="admin-quick-card"
+            onClick={() => go('feedback')}
+            title="Đến trang phản hồi đánh giá"
+          >
             <span className="admin-quick-icon">
               <MessageSquare size={18} aria-hidden="true" />
             </span>
@@ -104,7 +142,7 @@ export function Dashboard({ go }) {
 
 export function RecentOrders({ go }) {
   const { data, loading, error, load } = useManagerList(recentOrdersEndpoint);
-  const {data:summary} = useManagerList(orderSummaryEndpoint);
+  const { data: summary } = useManagerList(orderSummaryEndpoint);
   if (loading) return <PanelLoading />;
   if (error)
     return (
@@ -113,48 +151,68 @@ export function RecentOrders({ go }) {
       </div>
     );
   const orders = pageData(data);
-  const counts = Object.entries({...statusLabels,RETURN:'Đổi trả'}).filter(([status])=>status!=='PENDING_PAYMENT').map(([status, label]) => ({
-    status,
-    label,
-    count: Number.isFinite(summary?.ALL) ? (summary[status]||0) : orders.filter((order) => status==='RETURN'?showReturn(order):!showReturn(order)&&order.status === status).length,
-  }));
+  const counts = Object.entries({ ...statusLabels, RETURN: 'Đổi trả' })
+    .filter(([status]) => status !== 'PENDING_PAYMENT')
+    .map(([status, label]) => ({
+      status,
+      label,
+      count: Number.isFinite(summary?.ALL)
+        ? summary[status] || 0
+        : orders.filter((order) =>
+            status === 'RETURN' ? showReturn(order) : !showReturn(order) && order.status === status,
+          ).length,
+    }));
   return (
     <section className="admin-panel admin-recent-orders">
       <div className="admin-section-heading">
         <div>
           <h2>Đơn hàng gần đây</h2>
-          <p>{Number.isFinite(summary?.ALL)?`Trạng thái toàn bộ ${summary.ALL} đơn hàng`:`Phân bố trạng thái trong ${orders.length} đơn mới nhất`}</p>
+          <p>
+            {Number.isFinite(summary?.ALL)
+              ? `Trạng thái toàn bộ ${summary.ALL} đơn hàng`
+              : `Phân bố trạng thái trong ${orders.length} đơn mới nhất`}
+          </p>
         </div>
-        <button className="admin-action" onClick={() => go("orders")}>
+        <button className="admin-action" onClick={() => go('orders')}>
           Xem tất cả <ArrowRight size={14} />
         </button>
       </div>
       <div className="admin-status-strip">
         {counts.map(({ status, label, count }) => (
-          <button type="button"
+          <button
+            type="button"
             key={status}
             className="admin-status-chip"
             onClick={() => go(`orders?status=${encodeURIComponent(status)}`)}
             title={`Lọc đơn hàng: ${label}`}
           >
-            <i className="admin-status-dot" data-tone={statusTones[status] || "muted"} aria-hidden="true" />
+            <i
+              className="admin-status-dot"
+              data-tone={statusTones[status] || 'muted'}
+              aria-hidden="true"
+            />
             {label}
             <b>{count}</b>
           </button>
         ))}
       </div>
-      <Table headers={["Mã đơn", "Khách hàng", "Tổng tiền", "Trạng thái"]}>
+      <Table headers={['Mã đơn', 'Khách hàng', 'Tổng tiền', 'Trạng thái']}>
         {orders.slice(0, 5).map((order) => {
-          const initials = (order.customer?.fullName || "C").trim().slice(0, 1).toUpperCase();
+          const initials = (order.customer?.fullName || 'C').trim().slice(0, 1).toUpperCase();
           return (
-            <tr key={order.id} className="admin-table-row-clickable" onClick={() => go("orders")} title="Nhấn để xem chi tiết đơn hàng">
+            <tr
+              key={order.id}
+              className="admin-table-row-clickable"
+              onClick={() => go('orders')}
+              title="Nhấn để xem chi tiết đơn hàng"
+            >
               <td className="admin-code">
                 <span className="admin-order-code-badge">#{order.orderCode}</span>
               </td>
               <td>
                 <div className="admin-table-customer">
                   <span className="admin-customer-avatar">{initials}</span>
-                  <span>{order.customer?.fullName || "Customer"}</span>
+                  <span>{order.customer?.fullName || 'Customer'}</span>
                 </div>
               </td>
               <td className="admin-order-total-cell">

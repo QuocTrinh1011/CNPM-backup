@@ -3,8 +3,9 @@ import { buildApiUrl } from './api-url';
 
 describe('buildApiUrl', () => {
   it('keeps the existing web API origin and API path unchanged', () => {
-    expect(buildApiUrl('http://localhost:8080', '/api/products'))
-      .toBe('http://localhost:8080/api/products');
+    expect(buildApiUrl('http://localhost:8080', '/api/products')).toBe(
+      'http://localhost:8080/api/products',
+    );
   });
 
   it('joins the desktop /api base to existing customer and manager API paths once', () => {

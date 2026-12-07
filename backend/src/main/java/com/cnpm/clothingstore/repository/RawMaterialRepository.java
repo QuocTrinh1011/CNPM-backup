@@ -17,6 +17,7 @@ public interface RawMaterialRepository extends JpaRepository<RawMaterial, Long> 
     Optional<RawMaterial> findByIdForUpdate(@Param("id") Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select material from RawMaterial material where material.id in :ids order by material.id")
+    @Query(
+            "select material from RawMaterial material where material.id in :ids order by material.id")
     List<RawMaterial> findAllByIdInForUpdate(@Param("ids") List<Long> ids);
 }

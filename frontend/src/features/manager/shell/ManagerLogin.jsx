@@ -1,10 +1,10 @@
-import React, { useState } from "react";
-import { adminSignIn } from "../../../api/manager-api";
+import React, { useState } from 'react';
+import { adminSignIn } from '../../../api/manager-api';
 
-const userOrigin = import.meta.env.VITE_USER_ORIGIN || "http://localhost:5173";
+const userOrigin = import.meta.env.VITE_USER_ORIGIN || 'http://localhost:5173';
 
 export function AdminLogin({ theme, onAuthenticated, onNotice, error }) {
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [form, setForm] = useState({ email: '', password: '' });
   const [busy, setBusy] = useState(false);
   const submit = async (event) => {
     event.preventDefault();
@@ -13,7 +13,7 @@ export function AdminLogin({ theme, onAuthenticated, onNotice, error }) {
       const session = await adminSignIn(form);
       onAuthenticated(session);
     } catch (error) {
-      onNotice(error.message, "error");
+      onNotice(error.message, 'error');
     } finally {
       setBusy(false);
     }
@@ -31,7 +31,7 @@ export function AdminLogin({ theme, onAuthenticated, onNotice, error }) {
           <i>quản lý vận hành.</i>
         </h1>
         <p>Đăng nhập để quản lý cửa hàng và dữ liệu khách hàng.</p>
-        {error&&<p role="alert">{error}</p>}
+        {error && <p role="alert">{error}</p>}
         <form onSubmit={submit}>
           <label>
             EMAIL
@@ -40,9 +40,7 @@ export function AdminLogin({ theme, onAuthenticated, onNotice, error }) {
               required
               autoComplete="email"
               value={form.email}
-              onChange={(event) =>
-                setForm({ ...form, email: event.target.value })
-              }
+              onChange={(event) => setForm({ ...form, email: event.target.value })}
             />
           </label>
           <label>
@@ -52,18 +50,14 @@ export function AdminLogin({ theme, onAuthenticated, onNotice, error }) {
               required
               autoComplete="current-password"
               value={form.password}
-              onChange={(event) =>
-                setForm({ ...form, password: event.target.value })
-              }
+              onChange={(event) => setForm({ ...form, password: event.target.value })}
             />
           </label>
           <button className="admin-primary" disabled={busy}>
-            {busy ? "ĐANG ĐĂNG NHẬP..." : "ĐĂNG NHẬP QUẢN LÝ →"}
+            {busy ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP QUẢN LÝ →'}
           </button>
         </form>
-        <small className="admin-dev-note">
-          Tài khoản quản lý do Admin hệ thống cấp.
-        </small>
+        <small className="admin-dev-note">Tài khoản quản lý do Admin hệ thống cấp.</small>
         <a href={userOrigin}>← Về storefront</a>
       </div>
     </div>

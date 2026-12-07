@@ -50,29 +50,103 @@ public class OrderPromotionDetail {
 
     public OrderPromotionDetail() {}
 
-    public Long getId() { return id; }
-    public Order getOrder() { return order; }
-    public void setOrder(Order order) { this.order = order; }
-    public Long getCampaignId() { return campaignId; }
-    public void setCampaignId(Long campaignId) { this.campaignId = campaignId; }
-    public String getCampaignCode() { return campaignCode; }
-    public void setCampaignCode(String campaignCode) { this.campaignCode = campaignCode; }
-    public String getCampaignName() { return campaignName; }
-    public void setCampaignName(String campaignName) { this.campaignName = campaignName; }
-    public String getRuleType() { return ruleType; }
-    public void setRuleType(String ruleType) { this.ruleType = ruleType; }
-    public String getTargetLabel() { return targetLabel; }
-    public void setTargetLabel(String targetLabel) { this.targetLabel = targetLabel; }
-    public BigDecimal getDiscountPercent() { return discountPercent; }
-    public void setDiscountPercent(BigDecimal discountPercent) { this.discountPercent = discountPercent; }
-    public BigDecimal getDiscountAmount() { return discountAmount; }
-    public void setDiscountAmount(BigDecimal discountAmount) { this.discountAmount = discountAmount; }
-    public Long getProductRuleId() { return productRuleId; }
-    public void setProductRuleId(Long productRuleId) { this.productRuleId = productRuleId; }
-    public int getAppliedQuantity() { return appliedQuantity; }
-    public void setAppliedQuantity(int appliedQuantity) { this.appliedQuantity = appliedQuantity; }
-    public Instant getReleasedAt() { return releasedAt; }
-    public void setReleasedAt(Instant releasedAt) { this.releasedAt = releasedAt; }
-    public Instant getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+    public Long getId() {
+        return id;
+    }
+
+    public Order getOrder() {
+        return order;
+    }
+
+    public void setOrder(Order order) {
+        this.order = order;
+    }
+
+    public Long getCampaignId() {
+        return campaignId;
+    }
+
+    public void setCampaignId(Long campaignId) {
+        this.campaignId = campaignId;
+    }
+
+    public String getCampaignCode() {
+        return campaignCode;
+    }
+
+    public void setCampaignCode(String campaignCode) {
+        this.campaignCode = campaignCode;
+    }
+
+    public String getCampaignName() {
+        return campaignName;
+    }
+
+    public void setCampaignName(String campaignName) {
+        this.campaignName = campaignName;
+    }
+
+    public String getRuleType() {
+        return ruleType;
+    }
+
+    public void setRuleType(String ruleType) {
+        this.ruleType = ruleType;
+    }
+
+    public String getTargetLabel() {
+        return targetLabel;
+    }
+
+    public void setTargetLabel(String targetLabel) {
+        this.targetLabel = targetLabel;
+    }
+
+    public BigDecimal getDiscountPercent() {
+        return discountPercent;
+    }
+
+    public void setDiscountPercent(BigDecimal discountPercent) {
+        this.discountPercent = discountPercent;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount;
+    }
+
+    public Long getProductRuleId() {
+        return productRuleId;
+    }
+
+    public void setProductRuleId(Long productRuleId) {
+        this.productRuleId = productRuleId;
+    }
+
+    public int getAppliedQuantity() {
+        return appliedQuantity;
+    }
+
+    public void setAppliedQuantity(int appliedQuantity) {
+        this.appliedQuantity = appliedQuantity;
+    }
+
+    public Instant getReleasedAt() {
+        return releasedAt;
+    }
+
+    public void setReleasedAt(Instant releasedAt) {
+        this.releasedAt = releasedAt;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
 }

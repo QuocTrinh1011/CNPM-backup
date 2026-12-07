@@ -170,7 +170,9 @@
 
 @media (max-width: 600px) {
   /* Prevent browser auto-zoom while editing forms on mobile. */
-  .site-shell :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { font-size: 18px; }
+  .site-shell :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+    font-size: 18px;
+  }
 }
 
 @media (max-width: 480px) {

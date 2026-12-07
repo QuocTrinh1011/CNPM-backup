@@ -20,20 +20,25 @@ import org.springframework.web.bind.annotation.RestController;
 public class RawMaterialController {
     private final RawMaterialService materials;
 
-    public RawMaterialController(RawMaterialService materials) { this.materials = materials; }
+    public RawMaterialController(RawMaterialService materials) {
+        this.materials = materials;
+    }
 
     @GetMapping
-    public List<RawMaterialService.View> list() { return materials.list(); }
+    public List<RawMaterialService.View> list() {
+        return materials.list();
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public RawMaterialService.View create(@Valid @RequestBody RawMaterialService.CreateRequest request) {
+    public RawMaterialService.View create(
+            @Valid @RequestBody RawMaterialService.CreateRequest request) {
         return materials.create(request);
     }
 
     @PutMapping("/{id}")
-    public RawMaterialService.View update(@PathVariable Long id,
-                                          @Valid @RequestBody RawMaterialService.UpdateRequest request) {
+    public RawMaterialService.View update(
+            @PathVariable Long id, @Valid @RequestBody RawMaterialService.UpdateRequest request) {
         return materials.update(id, request);
     }
 }

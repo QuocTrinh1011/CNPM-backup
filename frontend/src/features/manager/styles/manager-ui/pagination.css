@@ -25,7 +25,10 @@
   font-size: 13.5px;
   font-weight: 650;
   cursor: pointer;
-  transition: border-color var(--manager-transition), color var(--manager-transition), background-color var(--manager-transition);
+  transition:
+    border-color var(--manager-transition),
+    color var(--manager-transition),
+    background-color var(--manager-transition);
 }
 
 .manager-shell .admin-pagination button:hover:not(:disabled) {
@@ -35,7 +38,7 @@
 }
 
 .manager-shell .admin-pagination button:disabled {
-  opacity: .45;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 

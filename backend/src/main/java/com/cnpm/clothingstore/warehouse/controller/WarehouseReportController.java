@@ -19,10 +19,11 @@ public class WarehouseReportController {
     }
 
     @GetMapping
-    public WarehouseReportDto get(@RequestParam String period,
-                                  @RequestParam(required = false) Integer year,
-                                  @RequestParam(required = false) Integer month,
-                                  @RequestParam(required = false) Integer quarter) {
+    public WarehouseReportDto get(
+            @RequestParam String period,
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Integer month,
+            @RequestParam(required = false) Integer quarter) {
         return reports.report(period, year, month, quarter);
     }
 }

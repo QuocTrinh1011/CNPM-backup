@@ -63,7 +63,7 @@
   color: var(--admin-muted);
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
 }
 
 .manager-shell .manager-report-metric h2 {
@@ -81,9 +81,15 @@
 }
 
 .manager-shell .manager-report-metric.income > div svg,
-.manager-shell .manager-report-metric.income h2 { color: var(--admin-primary); }
-.manager-shell .manager-report-metric.expense > div svg { color: var(--admin-accent); }
-.manager-shell .manager-report-metric.balance > div svg { color: var(--admin-info); }
+.manager-shell .manager-report-metric.income h2 {
+  color: var(--admin-primary);
+}
+.manager-shell .manager-report-metric.expense > div svg {
+  color: var(--admin-accent);
+}
+.manager-shell .manager-report-metric.balance > div svg {
+  color: var(--admin-info);
+}
 
 .manager-shell .manager-report-section-heading {
   display: flex;
@@ -153,8 +159,12 @@
   overflow-x: auto;
 }
 
-.manager-shell .manager-report-chart.is-year { grid-auto-columns: minmax(44px, 1fr); }
-.manager-shell .manager-report-chart.is-month { grid-auto-columns: 40px; }
+.manager-shell .manager-report-chart.is-year {
+  grid-auto-columns: minmax(44px, 1fr);
+}
+.manager-shell .manager-report-chart.is-month {
+  grid-auto-columns: 40px;
+}
 
 .manager-shell .manager-report-chart-bucket {
   display: grid;
@@ -169,7 +179,11 @@
 .manager-shell .manager-report-bars {
   position: relative;
   border-bottom: 1px solid var(--admin-border);
-  background: repeating-linear-gradient(to top, transparent 0 34px, color-mix(in srgb, var(--admin-border) 50%, transparent) 35px 36px);
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 34px,
+    color-mix(in srgb, var(--admin-border) 50%, transparent) 35px 36px
+  );
 }
 
 .manager-shell .manager-report-bars svg {
@@ -211,25 +225,43 @@
   background: var(--admin-muted);
 }
 
-.manager-shell .manager-report-color-dot[data-color="Đen"],
-.manager-shell .manager-report-color-dot[data-color="Black"] { background: var(--admin-ink); }
-.manager-shell .manager-report-color-dot[data-color="Trắng"],
-.manager-shell .manager-report-color-dot[data-color="White"] { background: var(--admin-card); }
-.manager-shell .manager-report-color-dot[data-color="Đỏ"],
-.manager-shell .manager-report-color-dot[data-color="Red"] { background: var(--admin-primary); }
-.manager-shell .manager-report-color-dot[data-color="Xanh Navy"],
-.manager-shell .manager-report-color-dot[data-color="Navy"] { background: var(--admin-info); }
-.manager-shell .manager-report-color-dot[data-color="Xanh dương"],
-.manager-shell .manager-report-color-dot[data-color="Blue"] { background: var(--admin-info); }
-.manager-shell .manager-report-color-dot[data-color="Xanh lá"],
-.manager-shell .manager-report-color-dot[data-color="Green"] { background: var(--admin-success); }
-.manager-shell .manager-report-color-dot[data-color="Be"],
-.manager-shell .manager-report-color-dot[data-color="Kem"],
-.manager-shell .manager-report-color-dot[data-color="Cream"] { background: var(--admin-warning-soft); }
-.manager-shell .manager-report-color-dot[data-color="Nâu"],
-.manager-shell .manager-report-color-dot[data-color="Brown"] { background: var(--admin-accent); }
-.manager-shell .manager-report-color-dot[data-color="Xám"],
-.manager-shell .manager-report-color-dot[data-color="Gray"] { background: var(--admin-muted); }
+.manager-shell .manager-report-color-dot[data-color='Đen'],
+.manager-shell .manager-report-color-dot[data-color='Black'] {
+  background: var(--admin-ink);
+}
+.manager-shell .manager-report-color-dot[data-color='Trắng'],
+.manager-shell .manager-report-color-dot[data-color='White'] {
+  background: var(--admin-card);
+}
+.manager-shell .manager-report-color-dot[data-color='Đỏ'],
+.manager-shell .manager-report-color-dot[data-color='Red'] {
+  background: var(--admin-primary);
+}
+.manager-shell .manager-report-color-dot[data-color='Xanh Navy'],
+.manager-shell .manager-report-color-dot[data-color='Navy'] {
+  background: var(--admin-info);
+}
+.manager-shell .manager-report-color-dot[data-color='Xanh dương'],
+.manager-shell .manager-report-color-dot[data-color='Blue'] {
+  background: var(--admin-info);
+}
+.manager-shell .manager-report-color-dot[data-color='Xanh lá'],
+.manager-shell .manager-report-color-dot[data-color='Green'] {
+  background: var(--admin-success);
+}
+.manager-shell .manager-report-color-dot[data-color='Be'],
+.manager-shell .manager-report-color-dot[data-color='Kem'],
+.manager-shell .manager-report-color-dot[data-color='Cream'] {
+  background: var(--admin-warning-soft);
+}
+.manager-shell .manager-report-color-dot[data-color='Nâu'],
+.manager-shell .manager-report-color-dot[data-color='Brown'] {
+  background: var(--admin-accent);
+}
+.manager-shell .manager-report-color-dot[data-color='Xám'],
+.manager-shell .manager-report-color-dot[data-color='Gray'] {
+  background: var(--admin-muted);
+}
 
 .manager-shell .manager-report-loading,
 .manager-shell .manager-report-error {

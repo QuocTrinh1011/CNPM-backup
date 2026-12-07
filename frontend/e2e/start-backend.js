@@ -10,7 +10,10 @@ const backendOptions = {
   stdio: 'inherit',
 };
 const backend = isWindows
-  ? spawn('mvn.cmd -B -ntp -f ../backend/pom.xml spring-boot:run', { ...backendOptions, shell: true })
+  ? spawn('mvn.cmd -B -ntp -f ../backend/pom.xml spring-boot:run', {
+      ...backendOptions,
+      shell: true,
+    })
   : spawn('mvn', ['-B', '-ntp', '-f', '../backend/pom.xml', 'spring-boot:run'], backendOptions);
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

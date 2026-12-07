@@ -72,7 +72,10 @@ export function ProductStatsPanel({ product, suppliers = [], manager = false, on
       let rowQty = 0;
       let rowRev = 0;
       for (const quarter of [1, 2, 3, 4]) {
-        const cell = byYearQuarter.get(`${year}-${quarter}`) || { quantitySold: 0, totalRevenue: 0 };
+        const cell = byYearQuarter.get(`${year}-${quarter}`) || {
+          quantitySold: 0,
+          totalRevenue: 0,
+        };
         q[`q${quarter}`] = cell;
         rowQty += cell.quantitySold;
         rowRev += cell.totalRevenue;
@@ -106,16 +109,25 @@ export function ProductStatsPanel({ product, suppliers = [], manager = false, on
           <span className="internal-detail-code">Mã #{product.code || product.id}</span>
           <h3>{product.name}</h3>
         </div>
-        <button type="button" className="internal-detail-close" onClick={onClose} aria-label="Đóng chi tiết sản phẩm">
+        <button
+          type="button"
+          className="internal-detail-close"
+          onClick={onClose}
+          aria-label="Đóng chi tiết sản phẩm"
+        >
           <X size={16} />
         </button>
       </div>
 
       <div className="internal-detail-status-row">
         {product.active ? (
-          <span className="internal-status-pill is-active"><CheckCircle2 size={13} /> Hoạt động</span>
+          <span className="internal-status-pill is-active">
+            <CheckCircle2 size={13} /> Hoạt động
+          </span>
         ) : (
-          <span className="internal-status-pill is-inactive"><XCircle size={13} /> Ngừng hoạt động</span>
+          <span className="internal-status-pill is-inactive">
+            <XCircle size={13} /> Ngừng hoạt động
+          </span>
         )}
         <span className="internal-detail-category">{product.category || 'Chưa phân loại'}</span>
       </div>
@@ -138,18 +150,35 @@ export function ProductStatsPanel({ product, suppliers = [], manager = false, on
       <div className="internal-detail-stats-head">
         <h4>Thống kê theo Năm &amp; Quý</h4>
         <div className="internal-metric-toggle" role="group" aria-label="Chế độ hiển thị thống kê">
-          <button type="button" className={metric === 'revenue' ? 'is-active' : ''} onClick={() => setMetric('revenue')}>Doanh thu</button>
-          <button type="button" className={metric === 'quantity' ? 'is-active' : ''} onClick={() => setMetric('quantity')}>Số lượng</button>
+          <button
+            type="button"
+            className={metric === 'revenue' ? 'is-active' : ''}
+            onClick={() => setMetric('revenue')}
+          >
+            Doanh thu
+          </button>
+          <button
+            type="button"
+            className={metric === 'quantity' ? 'is-active' : ''}
+            onClick={() => setMetric('quantity')}
+          >
+            Số lượng
+          </button>
         </div>
       </div>
 
       {loading ? (
         <p className="internal-detail-state">Đang tải thống kê...</p>
       ) : error ? (
-        <p className="internal-detail-state is-error" role="alert">{error}</p>
+        <p className="internal-detail-state is-error" role="alert">
+          {error}
+        </p>
       ) : (
         <div className="internal-stats-matrix-wrap">
-          <table className="internal-stats-matrix" aria-label="Bảng thống kê sản phẩm theo năm và quý">
+          <table
+            className="internal-stats-matrix"
+            aria-label="Bảng thống kê sản phẩm theo năm và quý"
+          >
             <thead>
               <tr>
                 <th>Năm</th>

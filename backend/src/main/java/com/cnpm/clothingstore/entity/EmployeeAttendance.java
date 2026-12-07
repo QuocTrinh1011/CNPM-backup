@@ -18,8 +18,12 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "employee_attendance", uniqueConstraints =
-        @UniqueConstraint(name = "uq_employee_attendance_day", columnNames = {"employee_id", "attendance_date"}))
+@Table(
+        name = "employee_attendance",
+        uniqueConstraints =
+                @UniqueConstraint(
+                        name = "uq_employee_attendance_day",
+                        columnNames = {"employee_id", "attendance_date"}))
 public class EmployeeAttendance {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -83,37 +87,131 @@ public class EmployeeAttendance {
     }
 
     @PreUpdate
-    void beforeUpdate() { updatedAt = Instant.now(); }
+    void beforeUpdate() {
+        updatedAt = Instant.now();
+    }
 
-    public Long getId() { return id; }
-    public EmployeeProfile getEmployee() { return employee; }
-    public void setEmployee(EmployeeProfile employee) { this.employee = employee; }
-    public LocalDate getAttendanceDate() { return attendanceDate; }
-    public void setAttendanceDate(LocalDate attendanceDate) { this.attendanceDate = attendanceDate; }
-    public String getAttendanceStatus() { return attendanceStatus; }
-    public void setAttendanceStatus(String attendanceStatus) { this.attendanceStatus = attendanceStatus; }
-    public BigDecimal getDayFraction() { return dayFraction; }
-    public void setDayFraction(BigDecimal dayFraction) { this.dayFraction = dayFraction; }
-    public BigDecimal getPaidEquivalentDays() { return paidEquivalentDays; }
-    public void setPaidEquivalentDays(BigDecimal paidEquivalentDays) { this.paidEquivalentDays = paidEquivalentDays; }
-    public BigDecimal getOvertimeNormalHours() { return overtimeNormalHours; }
-    public void setOvertimeNormalHours(BigDecimal overtimeNormalHours) { this.overtimeNormalHours = overtimeNormalHours; }
-    public BigDecimal getOvertimeRestDayHours() { return overtimeRestDayHours; }
-    public void setOvertimeRestDayHours(BigDecimal overtimeRestDayHours) { this.overtimeRestDayHours = overtimeRestDayHours; }
-    public BigDecimal getOvertimeHolidayHours() { return overtimeHolidayHours; }
-    public void setOvertimeHolidayHours(BigDecimal overtimeHolidayHours) { this.overtimeHolidayHours = overtimeHolidayHours; }
-    public BigDecimal getOvertimeNightHours() { return overtimeNightHours; }
-    public void setOvertimeNightHours(BigDecimal overtimeNightHours) { this.overtimeNightHours = overtimeNightHours; }
-    public BigDecimal getOvertimeNightNormalHours() { return overtimeNightNormalHours; }
-    public void setOvertimeNightNormalHours(BigDecimal overtimeNightNormalHours) { this.overtimeNightNormalHours = overtimeNightNormalHours; }
-    public BigDecimal getOvertimeNightRestDayHours() { return overtimeNightRestDayHours; }
-    public void setOvertimeNightRestDayHours(BigDecimal overtimeNightRestDayHours) { this.overtimeNightRestDayHours = overtimeNightRestDayHours; }
-    public BigDecimal getOvertimeNightHolidayHours() { return overtimeNightHolidayHours; }
-    public void setOvertimeNightHolidayHours(BigDecimal overtimeNightHolidayHours) { this.overtimeNightHolidayHours = overtimeNightHolidayHours; }
-    public String getNote() { return note; }
-    public void setNote(String note) { this.note = note; }
-    public User getRecordedBy() { return recordedBy; }
-    public void setRecordedBy(User recordedBy) { this.recordedBy = recordedBy; }
-    public Instant getCreatedAt() { return createdAt; }
-    public Instant getUpdatedAt() { return updatedAt; }
+    public Long getId() {
+        return id;
+    }
+
+    public EmployeeProfile getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(EmployeeProfile employee) {
+        this.employee = employee;
+    }
+
+    public LocalDate getAttendanceDate() {
+        return attendanceDate;
+    }
+
+    public void setAttendanceDate(LocalDate attendanceDate) {
+        this.attendanceDate = attendanceDate;
+    }
+
+    public String getAttendanceStatus() {
+        return attendanceStatus;
+    }
+
+    public void setAttendanceStatus(String attendanceStatus) {
+        this.attendanceStatus = attendanceStatus;
+    }
+
+    public BigDecimal getDayFraction() {
+        return dayFraction;
+    }
+
+    public void setDayFraction(BigDecimal dayFraction) {
+        this.dayFraction = dayFraction;
+    }
+
+    public BigDecimal getPaidEquivalentDays() {
+        return paidEquivalentDays;
+    }
+
+    public void setPaidEquivalentDays(BigDecimal paidEquivalentDays) {
+        this.paidEquivalentDays = paidEquivalentDays;
+    }
+
+    public BigDecimal getOvertimeNormalHours() {
+        return overtimeNormalHours;
+    }
+
+    public void setOvertimeNormalHours(BigDecimal overtimeNormalHours) {
+        this.overtimeNormalHours = overtimeNormalHours;
+    }
+
+    public BigDecimal getOvertimeRestDayHours() {
+        return overtimeRestDayHours;
+    }
+
+    public void setOvertimeRestDayHours(BigDecimal overtimeRestDayHours) {
+        this.overtimeRestDayHours = overtimeRestDayHours;
+    }
+
+    public BigDecimal getOvertimeHolidayHours() {
+        return overtimeHolidayHours;
+    }
+
+    public void setOvertimeHolidayHours(BigDecimal overtimeHolidayHours) {
+        this.overtimeHolidayHours = overtimeHolidayHours;
+    }
+
+    public BigDecimal getOvertimeNightHours() {
+        return overtimeNightHours;
+    }
+
+    public void setOvertimeNightHours(BigDecimal overtimeNightHours) {
+        this.overtimeNightHours = overtimeNightHours;
+    }
+
+    public BigDecimal getOvertimeNightNormalHours() {
+        return overtimeNightNormalHours;
+    }
+
+    public void setOvertimeNightNormalHours(BigDecimal overtimeNightNormalHours) {
+        this.overtimeNightNormalHours = overtimeNightNormalHours;
+    }
+
+    public BigDecimal getOvertimeNightRestDayHours() {
+        return overtimeNightRestDayHours;
+    }
+
+    public void setOvertimeNightRestDayHours(BigDecimal overtimeNightRestDayHours) {
+        this.overtimeNightRestDayHours = overtimeNightRestDayHours;
+    }
+
+    public BigDecimal getOvertimeNightHolidayHours() {
+        return overtimeNightHolidayHours;
+    }
+
+    public void setOvertimeNightHolidayHours(BigDecimal overtimeNightHolidayHours) {
+        this.overtimeNightHolidayHours = overtimeNightHolidayHours;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public User getRecordedBy() {
+        return recordedBy;
+    }
+
+    public void setRecordedBy(User recordedBy) {
+        this.recordedBy = recordedBy;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
 }

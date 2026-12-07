@@ -79,7 +79,10 @@
   border: 1px solid var(--admin-border, #1e293b);
   border-radius: 10px;
   cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
   display: flex;
   flex-direction: column;
 }
@@ -339,7 +342,10 @@
 
 .admin-hot-col-chart {
   display: grid;
-  grid-template-columns: repeat(var(--hot-group-count, 4), minmax(max(68px, calc(var(--hot-product-count) * 13px)), 1fr));
+  grid-template-columns: repeat(
+    var(--hot-group-count, 4),
+    minmax(max(68px, calc(var(--hot-product-count) * 13px)), 1fr)
+  );
   gap: 14px;
   align-items: end;
   min-height: 210px;
@@ -366,7 +372,9 @@
   width: 14px;
   min-width: 8px;
   border-radius: 6px 6px 0 0;
-  transition: height 0.3s ease, opacity 0.2s ease;
+  transition:
+    height 0.3s ease,
+    opacity 0.2s ease;
   cursor: pointer;
 }
 
@@ -413,14 +421,17 @@
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .admin-stat-report-tab:hover {
   color: var(--admin-text, #f1f5f9);
 }
 
-.admin-stat-report-tab[aria-selected="true"] {
+.admin-stat-report-tab[aria-selected='true'] {
   color: var(--admin-text, #f1f5f9);
   background: var(--admin-card, #0f172a);
   border-color: var(--admin-border, #1e293b);
@@ -467,9 +478,15 @@
   font-weight: 650;
 }
 
-.admin-stat-metric.income > div svg { color: #10b981; }
-.admin-stat-metric.expense > div svg { color: #f59e0b; }
-.admin-stat-metric.balance > div svg { color: var(--admin-primary, #3b82f6); }
+.admin-stat-metric.income > div svg {
+  color: #10b981;
+}
+.admin-stat-metric.expense > div svg {
+  color: #f59e0b;
+}
+.admin-stat-metric.balance > div svg {
+  color: var(--admin-primary, #3b82f6);
+}
 
 .admin-stat-metric > strong {
   display: block;
@@ -526,9 +543,13 @@
 }
 
 .admin-stat-legend i.income,
-.admin-stat-bars i.income { background: #10b981; }
+.admin-stat-bars i.income {
+  background: #10b981;
+}
 .admin-stat-legend i.expense,
-.admin-stat-bars i.expense { background: #f59e0b; }
+.admin-stat-bars i.expense {
+  background: #f59e0b;
+}
 
 .admin-stat-chart-scroll {
   overflow-x: auto;
@@ -638,7 +659,9 @@
 }
 
 @keyframes admin-stat-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .admin-stat-quick-links {
@@ -661,9 +684,16 @@
   text-decoration: none;
 }
 
-.admin-stat-quick-links > * svg:first-child { color: var(--admin-primary, #3b82f6); }
-.admin-stat-quick-links > * svg:last-child { margin-left: auto; color: var(--admin-muted, #94a3b8); }
-.admin-stat-quick-links > *:hover { border-color: var(--admin-primary, #3b82f6); }
+.admin-stat-quick-links > * svg:first-child {
+  color: var(--admin-primary, #3b82f6);
+}
+.admin-stat-quick-links > * svg:last-child {
+  margin-left: auto;
+  color: var(--admin-muted, #94a3b8);
+}
+.admin-stat-quick-links > *:hover {
+  border-color: var(--admin-primary, #3b82f6);
+}
 
 .admin-stat-governance {
   display: flex;
@@ -850,7 +880,9 @@
 
 .hallmark-donut-segment {
   cursor: pointer;
-  transition: stroke-width 0.2s ease, opacity 0.2s ease;
+  transition:
+    stroke-width 0.2s ease,
+    opacity 0.2s ease;
 }
 
 .hallmark-donut-segment:hover {
@@ -961,7 +993,10 @@
   border-radius: 8px;
   text-decoration: none;
   color: inherit;
-  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease;
 }
 
 .hallmark-dispatch-card:hover {
@@ -1316,7 +1351,9 @@
   background: var(--admin-card, #0f172a);
   border: 1px solid var(--admin-border, #1e293b);
   border-radius: 8px;
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .hallmark-role-card:hover {
@@ -1324,10 +1361,18 @@
   border-color: rgba(99, 102, 241, 0.4);
 }
 
-.hallmark-role-card.purple { border-left: 3px solid #6366f1; }
-.hallmark-role-card.blue { border-left: 3px solid #0ea5e9; }
-.hallmark-role-card.amber { border-left: 3px solid #f59e0b; }
-.hallmark-role-card.emerald { border-left: 3px solid #10b981; }
+.hallmark-role-card.purple {
+  border-left: 3px solid #6366f1;
+}
+.hallmark-role-card.blue {
+  border-left: 3px solid #0ea5e9;
+}
+.hallmark-role-card.amber {
+  border-left: 3px solid #f59e0b;
+}
+.hallmark-role-card.emerald {
+  border-left: 3px solid #10b981;
+}
 
 .hallmark-role-card-top {
   display: flex;
@@ -1353,10 +1398,18 @@
   letter-spacing: 0.04em;
 }
 
-.hallmark-role-code.system { color: #818cf8; }
-.hallmark-role-code.sales { color: #38bdf8; }
-.hallmark-role-code.warehouse { color: #fbbf24; }
-.hallmark-role-code.hr { color: #34d399; }
+.hallmark-role-code.system {
+  color: #818cf8;
+}
+.hallmark-role-code.sales {
+  color: #38bdf8;
+}
+.hallmark-role-code.warehouse {
+  color: #fbbf24;
+}
+.hallmark-role-code.hr {
+  color: #34d399;
+}
 
 .hallmark-role-card-title strong {
   font-size: 15px;
@@ -1395,8 +1448,12 @@
   border-radius: 10px;
 }
 
-.hallmark-team-card.blue { border-top: 3px solid #0ea5e9; }
-.hallmark-team-card.amber { border-top: 3px solid #f59e0b; }
+.hallmark-team-card.blue {
+  border-top: 3px solid #0ea5e9;
+}
+.hallmark-team-card.amber {
+  border-top: 3px solid #f59e0b;
+}
 
 .hallmark-team-header {
   display: flex;
@@ -1505,18 +1562,26 @@
   display: block;
 }
 
-.admin-quarterly-entity small { margin-top: 3px; }
+.admin-quarterly-entity small {
+  margin-top: 3px;
+}
 
 .admin-quarterly-state {
   min-height: 54px;
   margin-top: 18px;
 }
 
-.admin-quarterly-state.admin-stat-error { gap: 10px; }
+.admin-quarterly-state.admin-stat-error {
+  gap: 10px;
+}
 
 @media (max-width: 640px) {
-  .admin-quarterly-cell { min-width: 98px; }
-  .admin-stat-table-wrap td.admin-quarterly-entity { min-width: 150px; }
+  .admin-quarterly-cell {
+    min-width: 98px;
+  }
+  .admin-stat-table-wrap td.admin-quarterly-entity {
+    min-width: 150px;
+  }
 }
 
 .admin-stat-export-actions {
@@ -1541,7 +1606,10 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease;
 }
 
 .admin-stat-export-btn:hover:not(:disabled) {

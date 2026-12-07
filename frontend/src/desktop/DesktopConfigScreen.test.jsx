@@ -18,7 +18,11 @@ afterEach(() => {
 
 describe('DesktopConfigScreen', () => {
   it('requires an explicit first-launch confirmation and prefills the local API address', async () => {
-    render(<DesktopConfigScreen><p>Portal content</p></DesktopConfigScreen>);
+    render(
+      <DesktopConfigScreen>
+        <p>Portal content</p>
+      </DesktopConfigScreen>,
+    );
 
     expect(await screen.findByRole('heading', { name: 'Kết nối máy chủ CRM' })).toBeTruthy();
     expect(screen.getByLabelText('Địa chỉ API')).toHaveProperty('value', 'http://localhost:8080');
@@ -27,9 +31,15 @@ describe('DesktopConfigScreen', () => {
   });
 
   it('shows the portal after the validated API origin is saved', async () => {
-    render(<DesktopConfigScreen><p>Portal content</p></DesktopConfigScreen>);
+    render(
+      <DesktopConfigScreen>
+        <p>Portal content</p>
+      </DesktopConfigScreen>,
+    );
     await screen.findByRole('button', { name: 'Lưu và kết nối' });
-    fireEvent.change(screen.getByLabelText('Địa chỉ API'), { target: { value: 'https://api.example.com' } });
+    fireEvent.change(screen.getByLabelText('Địa chỉ API'), {
+      target: { value: 'https://api.example.com' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Lưu và kết nối' }));
 
     expect(await screen.findByText('Portal content')).toBeTruthy();
@@ -38,7 +48,11 @@ describe('DesktopConfigScreen', () => {
 
   it('opens the portal immediately when a saved valid origin is present', async () => {
     desktopConfig.load.mockResolvedValue({ apiBaseUrl: 'https://api.example.com' });
-    render(<DesktopConfigScreen><p>Portal content</p></DesktopConfigScreen>);
+    render(
+      <DesktopConfigScreen>
+        <p>Portal content</p>
+      </DesktopConfigScreen>,
+    );
     expect(await screen.findByText('Portal content')).toBeTruthy();
     expect(screen.queryByLabelText('Địa chỉ API')).toBeNull();
   });
@@ -47,7 +61,9 @@ describe('DesktopConfigScreen', () => {
     desktopConfig.saveApiBaseUrl.mockResolvedValue({ errorCode: 'INSECURE_REMOTE_HTTP' });
     render(<DesktopConfigScreen />);
     await screen.findByRole('button', { name: 'Lưu và kết nối' });
-    fireEvent.change(screen.getByLabelText('Địa chỉ API'), { target: { value: 'http://api.example.com' } });
+    fireEvent.change(screen.getByLabelText('Địa chỉ API'), {
+      target: { value: 'http://api.example.com' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Lưu và kết nối' }));
 
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('HTTPS'));

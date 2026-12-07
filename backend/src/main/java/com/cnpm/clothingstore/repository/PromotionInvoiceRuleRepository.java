@@ -10,8 +10,13 @@ import java.util.List;
 
 public interface PromotionInvoiceRuleRepository extends JpaRepository<PromotionInvoiceRule, Long> {
     List<PromotionInvoiceRule> findByCampaignIdOrderByIdAsc(Long campaignId);
-    @Query("select r.campaignId as campaignId, count(r.id) as ruleCount from PromotionInvoiceRule r where r.campaignId in :campaignIds group by r.campaignId")
-    List<CampaignRuleCount> countGroupedByCampaignIds(@Param("campaignIds") Collection<Long> campaignIds);
+
+    @Query(
+            "select r.campaignId as campaignId, count(r.id) as ruleCount from PromotionInvoiceRule r where r.campaignId in :campaignIds group by r.campaignId")
+    List<CampaignRuleCount> countGroupedByCampaignIds(
+            @Param("campaignIds") Collection<Long> campaignIds);
+
     long countByCampaignId(Long campaignId);
+
     void deleteByCampaignId(Long campaignId);
 }

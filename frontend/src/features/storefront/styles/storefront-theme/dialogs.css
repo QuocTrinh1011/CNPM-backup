@@ -75,7 +75,7 @@
   line-height: 1.65;
 }
 
-.site-shell .auth-modal > p[role="alert"] {
+.site-shell .auth-modal > p[role='alert'] {
   padding: 10px 12px;
   border-radius: var(--radius-xs);
   background: var(--danger-soft);
@@ -275,7 +275,8 @@
   font-size: 14.5px;
   font-weight: 600;
   text-align: left;
-  transition: border-color var(--dur-fast) var(--ease-out),
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
@@ -426,7 +427,8 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  transition: border-color var(--dur-fast) var(--ease-out),
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
@@ -507,7 +509,8 @@
   box-shadow: none;
   color: var(--ink);
   text-align: left;
-  transition: background-color var(--dur-fast) var(--ease-out),
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
     opacity var(--dur-fast) var(--ease-out);
 }
 
@@ -643,7 +646,8 @@
   background: var(--white);
   color: var(--ink);
   text-align: left;
-  transition: border-color var(--dur-fast) var(--ease-out),
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out);
 }
 
@@ -733,7 +737,8 @@
   font-size: 14.5px;
   line-height: 1.45;
   cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease-out),
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out);
 }
 
@@ -812,12 +817,15 @@
   border-radius: var(--radius-md);
 }
 
-.site-shell .customer-page-body:has(> :is(.profile-modal, .survey-modal, .wide-modal, .shop-address-dialog)) {
+.site-shell
+  .customer-page-body:has(> :is(.profile-modal, .survey-modal, .wide-modal, .shop-address-dialog)) {
   max-width: 880px;
 }
 
 /* On page routes the outer body is the card, so the promoted dialog drops its own surface. */
-.site-shell .customer-page-body > :is(.profile-modal, .survey-modal, .wide-modal, .shop-address-dialog) {
+.site-shell
+  .customer-page-body
+  > :is(.profile-modal, .survey-modal, .wide-modal, .shop-address-dialog) {
   width: 100%;
   max-width: none;
   max-height: none;

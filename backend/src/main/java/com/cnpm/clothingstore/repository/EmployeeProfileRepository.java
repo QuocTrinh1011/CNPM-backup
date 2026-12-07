@@ -20,18 +20,26 @@ public interface EmployeeProfileRepository extends JpaRepository<EmployeeProfile
     Optional<EmployeeProfile> findByIdForUpdate(@Param("employeeId") Long employeeId);
 
     @EntityGraph(attributePaths = "account")
-    @Query("select profile from EmployeeProfile profile where profile.account.role = 'EMPLOYEE' and profile.hireDate <= :periodEnd and (profile.resignationDate is null or profile.resignationDate >= :periodStart) order by profile.employeeId")
-    List<EmployeeProfile> findForWorkforceReport(@Param("periodStart") LocalDate periodStart, @Param("periodEnd") LocalDate periodEnd);
+    @Query(
+            "select profile from EmployeeProfile profile where profile.account.role = 'EMPLOYEE' and profile.hireDate <= :periodEnd and (profile.resignationDate is null or profile.resignationDate >= :periodStart) order by profile.employeeId")
+    List<EmployeeProfile> findForWorkforceReport(
+            @Param("periodStart") LocalDate periodStart, @Param("periodEnd") LocalDate periodEnd);
 
     @EntityGraph(attributePaths = "account")
-    @Query("select profile from EmployeeProfile profile where profile.account.role = 'EMPLOYEE' and profile.account.deletedAt is null and profile.employmentStatus in ('ACTIVE','RESIGNED') and profile.hireDate <= :periodEnd and (profile.resignationDate is null or profile.resignationDate >= :periodStart) order by profile.employeeId")
-    List<EmployeeProfile> findEligibleForPayroll(@Param("periodStart") LocalDate periodStart, @Param("periodEnd") LocalDate periodEnd);
+    @Query(
+            "select profile from EmployeeProfile profile where profile.account.role = 'EMPLOYEE' and profile.account.deletedAt is null and profile.employmentStatus in ('ACTIVE','RESIGNED') and profile.hireDate <= :periodEnd and (profile.resignationDate is null or profile.resignationDate >= :periodStart) order by profile.employeeId")
+    List<EmployeeProfile> findEligibleForPayroll(
+            @Param("periodStart") LocalDate periodStart, @Param("periodEnd") LocalDate periodEnd);
+
     Optional<EmployeeProfile> findByEmployeeCodeIgnoreCase(String employeeCode);
+
     boolean existsByEmployeeCodeIgnoreCase(String employeeCode);
+
     boolean existsByReportsToEmployeeId(Long employeeId);
 
     @EntityGraph(attributePaths = "account")
-    @Query("""
+    @Query(
+            """
             select profile from EmployeeProfile profile
             where profile.reportsToEmployeeId = :teamLeadId
               and profile.permissionProfile = 'STAFF'
@@ -44,7 +52,8 @@ public interface EmployeeProfileRepository extends JpaRepository<EmployeeProfile
     List<EmployeeProfile> findActiveDirectReports(@Param("teamLeadId") Long teamLeadId);
 
     @EntityGraph(attributePaths = "account")
-    @Query("""
+    @Query(
+            """
             select profile from EmployeeProfile profile
             where profile.account.role = 'EMPLOYEE'
               and profile.account.locked = false
@@ -56,7 +65,9 @@ public interface EmployeeProfileRepository extends JpaRepository<EmployeeProfile
     List<EmployeeProfile> findActiveWarehouseEmployees();
 
     @EntityGraph(attributePaths = "account")
-    @Query(value = """
+    @Query(
+            value =
+                    """
             select profile from EmployeeProfile profile
             where profile.account.role = 'EMPLOYEE'
               and (
@@ -77,7 +88,8 @@ public interface EmployeeProfileRepository extends JpaRepository<EmployeeProfile
                    or profile.account.phone like concat('%', :query, '%')
                    or lower(profile.employeeCode) like lower(concat('%', :query, '%')))
             """,
-            countQuery = """
+            countQuery =
+                    """
             select count(profile) from EmployeeProfile profile
             where profile.account.role = 'EMPLOYEE'
               and (
@@ -98,8 +110,9 @@ public interface EmployeeProfileRepository extends JpaRepository<EmployeeProfile
                    or profile.account.phone like concat('%', :query, '%')
                    or lower(profile.employeeCode) like lower(concat('%', :query, '%')))
             """)
-    Page<EmployeeProfile> searchDirectory(@Param("query") String query,
-                                          @Param("status") String status,
-                                          @Param("permissionProfile") String permissionProfile,
-                                          Pageable pageable);
+    Page<EmployeeProfile> searchDirectory(
+            @Param("query") String query,
+            @Param("status") String status,
+            @Param("permissionProfile") String permissionProfile,
+            Pageable pageable);
 }

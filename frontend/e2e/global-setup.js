@@ -43,7 +43,13 @@ async function seedAndVerifyRoleFixtures(pool, passwordHash) {
            insurance_salary_base = EXCLUDED.insurance_salary_base,
            reports_to_employee_id = NULL,
            updated_at = now()`,
-        [employeeId, fixture.employeeCode, fixture.jobTitle, fixture.permissionProfile, fixture.workArea],
+        [
+          employeeId,
+          fixture.employeeCode,
+          fixture.jobTitle,
+          fixture.permissionProfile,
+          fixture.workArea,
+        ],
       );
     }
   }
@@ -75,23 +81,31 @@ async function seedAndVerifyRoleFixtures(pool, passwordHash) {
       seeded.locked ||
       seeded.deleted_at ||
       !(await bcrypt.compare(E2E_PASSWORD, seeded.password_hash));
-    const invalidProfile = fixture.employeeCode && (
-      seeded.employee_code !== fixture.employeeCode ||
-      seeded.work_area !== fixture.workArea ||
-      seeded.permission_profile !== fixture.permissionProfile
-    );
+    const invalidProfile =
+      fixture.employeeCode &&
+      (seeded.employee_code !== fixture.employeeCode ||
+        seeded.work_area !== fixture.workArea ||
+        seeded.permission_profile !== fixture.permissionProfile);
     if (invalidAccount || invalidProfile) {
-      throw new Error(`Could not seed usable ${fixture.name} fixture in the guarded crm_e2e database.`);
+      throw new Error(
+        `Could not seed usable ${fixture.name} fixture in the guarded crm_e2e database.`,
+      );
     }
   }
 }
 
 async function seedAndVerifyCatalogFixture(pool) {
-  let category = await pool.query("SELECT category_id FROM categories WHERE name = 'E2E Test' LIMIT 1");
+  let category = await pool.query(
+    "SELECT category_id FROM categories WHERE name = 'E2E Test' LIMIT 1",
+  );
   if (!category.rows[0]) {
-    category = await pool.query("INSERT INTO categories (name) VALUES ('E2E Test') RETURNING category_id");
+    category = await pool.query(
+      "INSERT INTO categories (name) VALUES ('E2E Test') RETURNING category_id",
+    );
   }
-  const existing = await pool.query("SELECT product_id FROM products WHERE name = 'E2E Playwright Tee' LIMIT 1");
+  const existing = await pool.query(
+    "SELECT product_id FROM products WHERE name = 'E2E Playwright Tee' LIMIT 1",
+  );
   if (!existing.rows[0]) {
     await pool.query(
       `INSERT INTO products (
@@ -104,7 +118,7 @@ async function seedAndVerifyCatalogFixture(pool) {
     );
   } else {
     await pool.query(
-      "UPDATE products SET quantity_remaining = 1000, active = TRUE, updated_at = now() WHERE product_id = $1",
+      'UPDATE products SET quantity_remaining = 1000, active = TRUE, updated_at = now() WHERE product_id = $1',
       [existing.rows[0].product_id],
     );
   }
@@ -117,24 +131,40 @@ async function seedAndVerifyCatalogFixture(pool) {
 }
 
 async function seedAndVerifyWarehouseFixture(pool) {
-  const productResult = await pool.query("SELECT product_id FROM products WHERE name = 'E2E Playwright Tee' LIMIT 1");
-  const employeeResult = await pool.query("SELECT customer_id FROM customers WHERE email = $1", [ROLE_FIXTURES.find(row => row.name === 'Employee Warehouse').email]);
-  const managerResult = await pool.query("SELECT customer_id FROM customers WHERE email = $1", [ROLE_FIXTURES.find(row => row.name === 'Manager Warehouse').email]);
+  const productResult = await pool.query(
+    "SELECT product_id FROM products WHERE name = 'E2E Playwright Tee' LIMIT 1",
+  );
+  const employeeResult = await pool.query('SELECT customer_id FROM customers WHERE email = $1', [
+    ROLE_FIXTURES.find((row) => row.name === 'Employee Warehouse').email,
+  ]);
+  const managerResult = await pool.query('SELECT customer_id FROM customers WHERE email = $1', [
+    ROLE_FIXTURES.find((row) => row.name === 'Manager Warehouse').email,
+  ]);
   if (!productResult.rows[0] || !employeeResult.rows[0] || !managerResult.rows[0]) {
-    throw new Error('Could not seed the assigned warehouse plan because its E2E account or product is missing.');
+    throw new Error(
+      'Could not seed the assigned warehouse plan because its E2E account or product is missing.',
+    );
   }
 
-  let material = await pool.query("SELECT id FROM raw_materials WHERE upper(code) = 'E2E-FABRIC' LIMIT 1");
+  let material = await pool.query(
+    "SELECT id FROM raw_materials WHERE upper(code) = 'E2E-FABRIC' LIMIT 1",
+  );
   if (!material.rows[0]) {
     material = await pool.query(
       `INSERT INTO raw_materials (code, name, unit, available_quantity, active, created_at, updated_at)
        VALUES ('E2E-FABRIC', 'Vải E2E', 'm', 1000, TRUE, now(), now()) RETURNING id`,
     );
   } else {
-    await pool.query("UPDATE raw_materials SET available_quantity = 1000, active = TRUE, updated_at = now() WHERE id = $1", [material.rows[0].id]);
+    await pool.query(
+      'UPDATE raw_materials SET available_quantity = 1000, active = TRUE, updated_at = now() WHERE id = $1',
+      [material.rows[0].id],
+    );
   }
 
-  let recipe = await pool.query("SELECT id FROM product_recipes WHERE product_id = $1 AND version = 1 LIMIT 1", [productResult.rows[0].product_id]);
+  let recipe = await pool.query(
+    'SELECT id FROM product_recipes WHERE product_id = $1 AND version = 1 LIMIT 1',
+    [productResult.rows[0].product_id],
+  );
   if (!recipe.rows[0]) {
     recipe = await pool.query(
       `INSERT INTO product_recipes (product_id, version, active, created_by, created_at)
@@ -142,10 +172,16 @@ async function seedAndVerifyWarehouseFixture(pool) {
       [productResult.rows[0].product_id, managerResult.rows[0].customer_id],
     );
   } else {
-    await pool.query("UPDATE product_recipes SET active = TRUE, created_by = $2, created_at = now() WHERE id = $1", [recipe.rows[0].id, managerResult.rows[0].customer_id]);
+    await pool.query(
+      'UPDATE product_recipes SET active = TRUE, created_by = $2, created_at = now() WHERE id = $1',
+      [recipe.rows[0].id, managerResult.rows[0].customer_id],
+    );
   }
   const recipeId = recipe.rows[0].id;
-  const recipeItem = await pool.query("SELECT id FROM product_recipe_items WHERE recipe_id = $1 AND material_id = $2 LIMIT 1", [recipeId, material.rows[0].id]);
+  const recipeItem = await pool.query(
+    'SELECT id FROM product_recipe_items WHERE recipe_id = $1 AND material_id = $2 LIMIT 1',
+    [recipeId, material.rows[0].id],
+  );
   if (!recipeItem.rows[0]) {
     await pool.query(
       `INSERT INTO product_recipe_items (recipe_id, material_id, material_code, material_name, unit, quantity_per_product)
@@ -153,9 +189,13 @@ async function seedAndVerifyWarehouseFixture(pool) {
       [recipeId, material.rows[0].id],
     );
   } else {
-    await pool.query("UPDATE product_recipe_items SET quantity_per_product = 1 WHERE id = $1", [recipeItem.rows[0].id]);
+    await pool.query('UPDATE product_recipe_items SET quantity_per_product = 1 WHERE id = $1', [
+      recipeItem.rows[0].id,
+    ]);
   }
-  let plan = await pool.query("SELECT id FROM production_plans WHERE plan_code = 'E2E-WAREHOUSE-PLAN' LIMIT 1");
+  let plan = await pool.query(
+    "SELECT id FROM production_plans WHERE plan_code = 'E2E-WAREHOUSE-PLAN' LIMIT 1",
+  );
   if (!plan.rows[0]) {
     plan = await pool.query(
       `INSERT INTO production_plans (
@@ -163,18 +203,32 @@ async function seedAndVerifyWarehouseFixture(pool) {
        assigned_employee_id, due_date, status, note, created_by, created_at, updated_at
        ) VALUES ('E2E-WAREHOUSE-PLAN', $1, $2, 10, 0, $3, current_date + 7, 'PLANNED', 'Isolated Playwright fixture', $4, now(), now())
        RETURNING id`,
-      [productResult.rows[0].product_id, recipeId, employeeResult.rows[0].customer_id, managerResult.rows[0].customer_id],
+      [
+        productResult.rows[0].product_id,
+        recipeId,
+        employeeResult.rows[0].customer_id,
+        managerResult.rows[0].customer_id,
+      ],
     );
   } else {
     await pool.query(
       `UPDATE production_plans SET product_id = $2, recipe_id = $3, target_quantity = 10, completed_quantity = 0,
        assigned_employee_id = $4, due_date = current_date + 7, status = 'PLANNED', note = 'Isolated Playwright fixture',
        created_by = $5, updated_at = now() WHERE id = $1`,
-      [plan.rows[0].id, productResult.rows[0].product_id, recipeId, employeeResult.rows[0].customer_id, managerResult.rows[0].customer_id],
+      [
+        plan.rows[0].id,
+        productResult.rows[0].product_id,
+        recipeId,
+        employeeResult.rows[0].customer_id,
+        managerResult.rows[0].customer_id,
+      ],
     );
   }
   const planId = plan.rows[0].id;
-  const planMaterial = await pool.query("SELECT id FROM production_plan_materials WHERE plan_id = $1 AND material_id = $2 LIMIT 1", [planId, material.rows[0].id]);
+  const planMaterial = await pool.query(
+    'SELECT id FROM production_plan_materials WHERE plan_id = $1 AND material_id = $2 LIMIT 1',
+    [planId, material.rows[0].id],
+  );
   if (!planMaterial.rows[0]) {
     await pool.query(
       `INSERT INTO production_plan_materials (
@@ -198,8 +252,13 @@ async function seedAndVerifyWarehouseFixture(pool) {
      WHERE plan.plan_code = 'E2E-WAREHOUSE-PLAN'
      GROUP BY plan.id, profile.employee_code`,
   );
-  if (check.rows[0]?.employee_code !== 'E2E-WAREHOUSE-STAFF' || check.rows[0]?.material_count !== 1) {
-    throw new Error('Could not verify the assigned warehouse plan fixture in the guarded crm_e2e database.');
+  if (
+    check.rows[0]?.employee_code !== 'E2E-WAREHOUSE-STAFF' ||
+    check.rows[0]?.material_count !== 1
+  ) {
+    throw new Error(
+      'Could not verify the assigned warehouse plan fixture in the guarded crm_e2e database.',
+    );
   }
 }
 
@@ -225,7 +284,9 @@ export default async function globalSetup() {
     }
 
     if (!schemaReady) {
-      throw new Error('PostgreSQL or the Spring-created crm_e2e schema was not ready within 60 seconds.');
+      throw new Error(
+        'PostgreSQL or the Spring-created crm_e2e schema was not ready within 60 seconds.',
+      );
     }
 
     await seedAndVerifyRoleFixtures(pool, passwordHash);

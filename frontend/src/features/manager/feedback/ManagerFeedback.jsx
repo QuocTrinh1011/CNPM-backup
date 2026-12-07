@@ -1,29 +1,29 @@
-import React, { useCallback, useState } from "react";
-import { useManagerList } from "../../../shared/hooks/useManagerResource";
-import { pageData } from "../manager-data";
-import { PanelLoading, Table, ListError, PageControls, PanelTitle } from "../ManagerComponents";
-import { ManagerDialog } from "../ManagerKit";
-import { adminApi, adminEndpoints } from "../../../api/manager-api";
+import React, { useCallback, useState } from 'react';
+import { useManagerList } from '../../../shared/hooks/useManagerResource';
+import { pageData } from '../manager-data';
+import { PanelLoading, Table, ListError, PageControls, PanelTitle } from '../ManagerComponents';
+import { ManagerDialog } from '../ManagerKit';
+import { adminApi, adminEndpoints } from '../../../api/manager-api';
 
 export default function Feedback({ notify }) {
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(null);
   const [replying, setReplying] = useState(null);
-  const [reply, setReply] = useState("");
-  const [actionError, setActionError] = useState("");
+  const [reply, setReply] = useState('');
+  const [actionError, setActionError] = useState('');
   const endpoint = useCallback(() => adminEndpoints.feedback({ page }), [page]);
   const { data, load, loading, error } = useManagerList(endpoint);
   const update = async (item, changes) => {
     if (busy) return;
     setBusy(true);
-    setActionError("");
+    setActionError('');
     try {
       await adminApi(adminEndpoints.feedbackItem(item.id), {
-        method: "PATCH",
+        method: 'PATCH',
         body: changes,
       });
-      notify("Đã cập nhật phản hồi.");
+      notify('Đã cập nhật phản hồi.');
       setReplying(null);
       await load();
     } catch (error) {
@@ -35,13 +35,13 @@ export default function Feedback({ notify }) {
   const remove = async () => {
     if (busy || !deleting) return;
     setBusy(true);
-    setActionError("");
+    setActionError('');
     try {
       await adminApi(adminEndpoints.feedbackItem(deleting.id), {
-        method: "DELETE",
+        method: 'DELETE',
       });
       setDeleting(null);
-      notify("Đã xóa phản hồi khỏi trang sản phẩm và danh sách quản lý.");
+      notify('Đã xóa phản hồi khỏi trang sản phẩm và danh sách quản lý.');
       if (page > 0 && pageData(data).length === 1) setPage(page - 1);
       else await load();
     } catch (error) {
@@ -70,13 +70,13 @@ export default function Feedback({ notify }) {
       )}
       <Table
         headers={[
-          "Khách hàng",
-          "Sản phẩm",
-          "Đánh giá",
-          "Nội dung",
-          "Trạng thái",
-          "Hiển thị",
-          "Thao tác",
+          'Khách hàng',
+          'Sản phẩm',
+          'Đánh giá',
+          'Nội dung',
+          'Trạng thái',
+          'Hiển thị',
+          'Thao tác',
         ]}
       >
         {pageData(data).map((item) => (
@@ -84,24 +84,21 @@ export default function Feedback({ notify }) {
             <td>
               <div className="admin-table-customer">
                 <span className="admin-customer-avatar">
-                  {(item.customer?.fullName || "C").trim().slice(0, 1).toUpperCase()}
+                  {(item.customer?.fullName || 'C').trim().slice(0, 1).toUpperCase()}
                 </span>
-                <span>{item.customer?.fullName || "Customer"}</span>
+                <span>{item.customer?.fullName || 'Customer'}</span>
               </div>
             </td>
             <td>
-              <b>{item.product?.name || "—"}</b>
+              <b>{item.product?.name || '—'}</b>
             </td>
             <td>
-              <span
-                className="admin-star-rating"
-                aria-label={`${item.rating} trên 5 sao`}
-              >
-                {"★".repeat(item.rating)}
+              <span className="admin-star-rating" aria-label={`${item.rating} trên 5 sao`}>
+                {'★'.repeat(item.rating)}
               </span>
             </td>
             <td className="admin-feedback-content">
-              {item.comment || "—"}
+              {item.comment || '—'}
               {item.adminResponse && (
                 <div className="admin-feedback-reply">
                   <b>Shop trả lời</b>
@@ -113,11 +110,9 @@ export default function Feedback({ notify }) {
               <select
                 className="admin-inline-status-select"
                 aria-label={`Trạng thái phản hồi ${item.id}`}
-                value={item.status || "NEW"}
+                value={item.status || 'NEW'}
                 disabled={busy}
-                onChange={(event) =>
-                  update(item, { status: event.target.value })
-                }
+                onChange={(event) => update(item, { status: event.target.value })}
               >
                 <option value="NEW">Mới</option>
                 <option value="IN_PROGRESS">Đang xử lý</option>
@@ -125,11 +120,9 @@ export default function Feedback({ notify }) {
               </select>
             </td>
             <td>
-              <span
-                className={`admin-badge ${item.hidden ? "danger" : "success"}`}
-              >
+              <span className={`admin-badge ${item.hidden ? 'danger' : 'success'}`}>
                 <span className="admin-badge-dot" />
-                {item.hidden ? "Đã ẩn" : "Công khai"}
+                {item.hidden ? 'Đã ẩn' : 'Công khai'}
               </span>
             </td>
             <td>
@@ -138,25 +131,25 @@ export default function Feedback({ notify }) {
                   className="admin-action"
                   disabled={busy}
                   onClick={() => {
-                    setActionError("");
+                    setActionError('');
                     setReplying(item);
-                    setReply(item.adminResponse || "");
+                    setReply(item.adminResponse || '');
                   }}
                 >
-                  {item.adminResponse ? "Sửa trả lời" : "Trả lời"}
+                  {item.adminResponse ? 'Sửa trả lời' : 'Trả lời'}
                 </button>
                 <button
                   className="admin-action"
                   disabled={busy}
                   onClick={() => update(item, { hidden: !item.hidden })}
                 >
-                  {item.hidden ? "Hiện lại" : "Ẩn"}
+                  {item.hidden ? 'Hiện lại' : 'Ẩn'}
                 </button>
                 <button
                   className="admin-action danger-text"
                   disabled={busy}
                   onClick={() => {
-                    setActionError("");
+                    setActionError('');
                     setDeleting(item);
                   }}
                 >
@@ -180,20 +173,16 @@ export default function Feedback({ notify }) {
           onClose={() => {
             if (!busy) setReplying(null);
           }}
-          title={
-            replying.adminResponse ? "Sửa câu trả lời" : "Trả lời khách hàng"
-          }
+          title={replying.adminResponse ? 'Sửa câu trả lời' : 'Trả lời khách hàng'}
         >
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              if (reply.trim())
-                update(replying, { adminResponse: reply.trim() });
+              if (reply.trim()) update(replying, { adminResponse: reply.trim() });
             }}
           >
             <p className="admin-feedback-quote">
-              <b>{replying.customer?.fullName || "Khách hàng"}</b>:{" "}
-              {replying.comment}
+              <b>{replying.customer?.fullName || 'Khách hàng'}</b>: {replying.comment}
             </p>
             <label htmlFor="admin-feedback-reply">Nội dung trả lời</label>
             <textarea
@@ -204,28 +193,18 @@ export default function Feedback({ notify }) {
               value={reply}
               onChange={(event) => setReply(event.target.value)}
             />
-            <small>
-              {reply.length}/4000 ký tự · Câu trả lời hiển thị cùng đánh giá
-              công khai.
-            </small>
+            <small>{reply.length}/4000 ký tự · Câu trả lời hiển thị cùng đánh giá công khai.</small>
             {actionError && (
               <p role="alert" className="danger-text">
                 {actionError}
               </p>
             )}
             <div className="admin-dialog-actions">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setReplying(null)}
-              >
+              <button type="button" disabled={busy} onClick={() => setReplying(null)}>
                 Quay lại
               </button>
-              <button
-                className="admin-primary"
-                disabled={busy || !reply.trim()}
-              >
-                {busy ? "Đang lưu..." : "Lưu trả lời"}
+              <button className="admin-primary" disabled={busy || !reply.trim()}>
+                {busy ? 'Đang lưu...' : 'Lưu trả lời'}
               </button>
             </div>
           </form>
@@ -248,15 +227,14 @@ export default function Feedback({ notify }) {
                 disabled={busy}
                 onClick={remove}
               >
-                {busy ? "Đang xóa..." : "Xác nhận xóa"}
+                {busy ? 'Đang xóa...' : 'Xác nhận xóa'}
               </button>
             </>
           }
         >
           <p>
-            Phản hồi của {deleting.customer?.fullName || "khách hàng"} sẽ bị gỡ
-            khỏi trang sản phẩm và danh sách quản lý. Dữ liệu lịch sử vẫn được
-            giữ lại.
+            Phản hồi của {deleting.customer?.fullName || 'khách hàng'} sẽ bị gỡ khỏi trang sản phẩm
+            và danh sách quản lý. Dữ liệu lịch sử vẫn được giữ lại.
           </p>
           {actionError && (
             <p role="alert" className="danger-text">

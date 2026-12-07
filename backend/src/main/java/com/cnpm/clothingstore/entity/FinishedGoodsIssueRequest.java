@@ -52,23 +52,80 @@ public class FinishedGoodsIssueRequest {
     @OrderBy("id ASC")
     private List<FinishedGoodsIssueRequestItem> items = new ArrayList<>();
 
-    public Long getId() { return id; }
-    public String getRequestCode() { return requestCode; }
-    public void setRequestCode(String requestCode) { this.requestCode = requestCode; }
-    public EmployeeProfile getEmployee() { return employee; }
-    public void setEmployee(EmployeeProfile employee) { this.employee = employee; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-    public String getEmployeeNote() { return employeeNote; }
-    public void setEmployeeNote(String employeeNote) { this.employeeNote = employeeNote; }
-    public Instant getRequestedAt() { return requestedAt; }
-    public void setRequestedAt(Instant requestedAt) { this.requestedAt = requestedAt; }
-    public Long getDecidedBy() { return decidedBy; }
-    public void setDecidedBy(Long decidedBy) { this.decidedBy = decidedBy; }
-    public Instant getDecidedAt() { return decidedAt; }
-    public void setDecidedAt(Instant decidedAt) { this.decidedAt = decidedAt; }
-    public String getDecisionNote() { return decisionNote; }
-    public void setDecisionNote(String decisionNote) { this.decisionNote = decisionNote; }
-    public List<FinishedGoodsIssueRequestItem> getItems() { return items; }
-    public void addItem(FinishedGoodsIssueRequestItem item) { items.add(item); item.setRequest(this); }
+    public Long getId() {
+        return id;
+    }
+
+    public String getRequestCode() {
+        return requestCode;
+    }
+
+    public void setRequestCode(String requestCode) {
+        this.requestCode = requestCode;
+    }
+
+    public EmployeeProfile getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(EmployeeProfile employee) {
+        this.employee = employee;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getEmployeeNote() {
+        return employeeNote;
+    }
+
+    public void setEmployeeNote(String employeeNote) {
+        this.employeeNote = employeeNote;
+    }
+
+    public Instant getRequestedAt() {
+        return requestedAt;
+    }
+
+    public void setRequestedAt(Instant requestedAt) {
+        this.requestedAt = requestedAt;
+    }
+
+    public Long getDecidedBy() {
+        return decidedBy;
+    }
+
+    public void setDecidedBy(Long decidedBy) {
+        this.decidedBy = decidedBy;
+    }
+
+    public Instant getDecidedAt() {
+        return decidedAt;
+    }
+
+    public void setDecidedAt(Instant decidedAt) {
+        this.decidedAt = decidedAt;
+    }
+
+    public String getDecisionNote() {
+        return decisionNote;
+    }
+
+    public void setDecisionNote(String decisionNote) {
+        this.decisionNote = decisionNote;
+    }
+
+    public List<FinishedGoodsIssueRequestItem> getItems() {
+        return items;
+    }
+
+    public void addItem(FinishedGoodsIssueRequestItem item) {
+        items.add(item);
+        item.setRequest(this);
+    }
 }

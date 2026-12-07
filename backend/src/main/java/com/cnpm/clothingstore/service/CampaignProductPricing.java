@@ -27,15 +27,25 @@ public class CampaignProductPricing {
     }
 
     public Map<Long, Offer> offersOn(LocalDate day) {
-        return rules.findCurrentOffers(day).stream().collect(Collectors.toMap(
-                PromotionProductRuleRepository.CurrentCampaignProductOffer::getProductId,
-                rule -> new Offer(rule.getDiscountPercent(), rule.getQuantityLimit() == null
-                        ? null : rule.getQuantityLimit() - rule.getUsedQuantity())));
+        return rules.findCurrentOffers(day).stream()
+                .collect(
+                        Collectors.toMap(
+                                PromotionProductRuleRepository.CurrentCampaignProductOffer
+                                        ::getProductId,
+                                rule ->
+                                        new Offer(
+                                                rule.getDiscountPercent(),
+                                                rule.getQuantityLimit() == null
+                                                        ? null
+                                                        : rule.getQuantityLimit()
+                                                                - rule.getUsedQuantity())));
     }
 
     public static BigDecimal discount(BigDecimal price, int quantity, BigDecimal percent) {
-        return price.multiply(BigDecimal.valueOf(quantity)).multiply(percent)
-                .movePointLeft(2).setScale(2, RoundingMode.HALF_UP);
+        return price.multiply(BigDecimal.valueOf(quantity))
+                .multiply(percent)
+                .movePointLeft(2)
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     public record Offer(BigDecimal percent, Integer remaining) {

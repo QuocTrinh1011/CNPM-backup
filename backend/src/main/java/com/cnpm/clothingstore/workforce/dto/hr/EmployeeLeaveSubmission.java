@@ -10,5 +10,4 @@ public record EmployeeLeaveSubmission(
         @NotBlank @Size(max = 20) String requestType,
         @NotNull LocalDate startDate,
         @NotNull LocalDate endDate,
-        @Size(max = 4000) String employeeNote
-) {}
+        @Size(max = 4000) String employeeNote) {}

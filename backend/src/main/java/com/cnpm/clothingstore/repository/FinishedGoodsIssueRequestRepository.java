@@ -11,7 +11,8 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface FinishedGoodsIssueRequestRepository extends JpaRepository<FinishedGoodsIssueRequest, Long> {
+public interface FinishedGoodsIssueRequestRepository
+        extends JpaRepository<FinishedGoodsIssueRequest, Long> {
     @EntityGraph(attributePaths = {"employee", "employee.account"})
     Page<FinishedGoodsIssueRequest> findAllByEmployee_EmployeeIdOrderByRequestedAtDescIdDesc(
             Long employeeId, Pageable pageable);

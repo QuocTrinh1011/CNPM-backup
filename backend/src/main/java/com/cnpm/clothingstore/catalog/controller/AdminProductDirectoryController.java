@@ -23,18 +23,20 @@ public class AdminProductDirectoryController {
     }
 
     @GetMapping("/api/admin/products")
-    public Page<Product> products(@RequestParam(defaultValue = "") String q,
-                                  @RequestParam(defaultValue = "") String category,
-                                  @RequestParam(required = false) Long supplierId,
-                                  @RequestParam(required = false) BigDecimal minPrice,
-                                  @RequestParam(required = false) BigDecimal maxPrice,
-                                  @RequestParam(defaultValue = "") String stock,
-                                  @RequestParam(required = false) Boolean active,
-                                  @RequestParam(defaultValue = "0") int page,
-                                  @RequestParam(defaultValue = "20") int size,
-                                  @RequestParam(defaultValue = "createdAt") String sort,
-                                  @RequestParam(defaultValue = "true") boolean desc) {
-        return service.products(q, category, supplierId, minPrice, maxPrice, stock, active, page, size, sort, desc);
+    public Page<Product> products(
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "") String category,
+            @RequestParam(required = false) Long supplierId,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(defaultValue = "") String stock,
+            @RequestParam(required = false) Boolean active,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "createdAt") String sort,
+            @RequestParam(defaultValue = "true") boolean desc) {
+        return service.products(
+                q, category, supplierId, minPrice, maxPrice, stock, active, page, size, sort, desc);
     }
 
     @PatchMapping("/api/manager/products/{id}/supplier")
@@ -42,5 +44,5 @@ public class AdminProductDirectoryController {
         return service.assign(id, input.supplierId());
     }
 
-    public record Assignment(@NotNull Long supplierId) { }
+    public record Assignment(@NotNull Long supplierId) {}
 }

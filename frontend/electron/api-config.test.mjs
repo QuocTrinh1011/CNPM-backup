@@ -13,7 +13,7 @@ describe('validateApiBaseUrl', () => {
     'http://[::1]:8080',
     'https://api.example.com',
     'https://api.example.com:8443',
-  ])('accepts a secure API origin: %s', value => {
+  ])('accepts a secure API origin: %s', (value) => {
     expect(validateApiBaseUrl(value)).toMatchObject({ ok: true, value: value.replace(/\/$/, '') });
   });
 
@@ -30,8 +30,10 @@ describe('validateApiBaseUrl', () => {
   });
 
   it('normalizes a trailing slash to the API origin', () => {
-    expect(validateApiBaseUrl('https://api.example.com/'))
-      .toEqual({ ok: true, value: 'https://api.example.com' });
+    expect(validateApiBaseUrl('https://api.example.com/')).toEqual({
+      ok: true,
+      value: 'https://api.example.com',
+    });
   });
 
   it('holds the validated startup origin in memory until a new runtime loads the edited config', async () => {
@@ -54,7 +56,9 @@ describe('validateApiBaseUrl', () => {
   });
 
   it('leaves invalid startup values unconfigured', async () => {
-    const active = createActiveApiConfig({ load: async () => ({ apiBaseUrl: 'http://api.example.com' }) });
+    const active = createActiveApiConfig({
+      load: async () => ({ apiBaseUrl: 'http://api.example.com' }),
+    });
     expect(await active.initialize()).toBeNull();
     expect(active.current()).toBeNull();
   });
@@ -64,7 +68,7 @@ describe('validateApiBaseUrl', () => {
     const clearAuthCookies = vi.fn(async () => {});
     const store = {
       load: async () => saved,
-      save: async apiBaseUrl => ({ apiBaseUrl }),
+      save: async (apiBaseUrl) => ({ apiBaseUrl }),
     };
     const active = createActiveApiConfig(store, { clearAuthCookies });
     await active.initialize();
@@ -74,7 +78,9 @@ describe('validateApiBaseUrl', () => {
     await active.save('https://api-b.example.com');
     expect(clearAuthCookies).toHaveBeenCalledOnce();
     expect(active.current()).toBe('https://api-b.example.com');
-    await expect(active.save('http://api-c.example.com')).rejects.toMatchObject({ code: 'INSECURE_REMOTE_HTTP' });
+    await expect(active.save('http://api-c.example.com')).rejects.toMatchObject({
+      code: 'INSECURE_REMOTE_HTTP',
+    });
     expect(active.current()).toBe('https://api-b.example.com');
   });
 });

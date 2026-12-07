@@ -24,23 +24,44 @@ final class CachedBodyRequest extends HttpServletRequestWrapper {
         this.tooLarge = this.body.length > maxBodyBytes;
     }
 
-    byte[] cachedBody() { return tooLarge ? new byte[0] : body; }
-    boolean bodyTooLarge() { return tooLarge; }
+    byte[] cachedBody() {
+        return tooLarge ? new byte[0] : body;
+    }
+
+    boolean bodyTooLarge() {
+        return tooLarge;
+    }
 
     @Override
     public ServletInputStream getInputStream() {
         var stream = new ByteArrayInputStream(cachedBody());
         return new ServletInputStream() {
-            @Override public boolean isFinished() { return stream.available() == 0; }
-            @Override public boolean isReady() { return true; }
-            @Override public void setReadListener(ReadListener listener) { }
-            @Override public int read() { return stream.read(); }
+            @Override
+            public boolean isFinished() {
+                return stream.available() == 0;
+            }
+
+            @Override
+            public boolean isReady() {
+                return true;
+            }
+
+            @Override
+            public void setReadListener(ReadListener listener) {}
+
+            @Override
+            public int read() {
+                return stream.read();
+            }
         };
     }
 
     @Override
     public BufferedReader getReader() {
-        Charset charset = getCharacterEncoding() == null ? StandardCharsets.UTF_8 : Charset.forName(getCharacterEncoding());
+        Charset charset =
+                getCharacterEncoding() == null
+                        ? StandardCharsets.UTF_8
+                        : Charset.forName(getCharacterEncoding());
         return new BufferedReader(new InputStreamReader(getInputStream(), charset));
     }
 }

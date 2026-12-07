@@ -18,7 +18,7 @@
 .manager-shell .stock-page-heading h2 {
   margin: 7px 0 5px;
   font-size: clamp(24.5px, 2.2vw, 29px);
-  letter-spacing: -.01em;
+  letter-spacing: -0.01em;
 }
 
 .manager-shell :is(.stock-page-heading, .stock-section-heading) p {
@@ -35,7 +35,7 @@
   color: var(--admin-primary);
   font-size: 12.5px;
   font-weight: 750;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
 }
 
 .manager-shell .stock-work-stack {
@@ -82,7 +82,7 @@
   margin-bottom: 4px;
   font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
   color: var(--admin-primary);
 }
 
@@ -102,7 +102,7 @@
 
 .manager-shell .stock-work-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
   gap: 18px;
   align-items: start;
 }
@@ -240,7 +240,10 @@
 .manager-shell .stock-line {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(64px, .55fr) minmax(92px, .85fr) minmax(78px, .65fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(64px, 0.55fr) minmax(92px, 0.85fr) minmax(
+      78px,
+      0.65fr
+    );
   gap: 7px;
   align-items: end;
   box-sizing: border-box;
@@ -298,7 +301,7 @@
 }
 
 .manager-shell .stock-remove-line:disabled {
-  opacity: .35;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
@@ -349,7 +352,9 @@
   background: var(--admin-card);
   color: inherit;
   cursor: pointer;
-  transition: border-color var(--manager-transition), background-color var(--manager-transition);
+  transition:
+    border-color var(--manager-transition),
+    background-color var(--manager-transition);
 }
 
 .manager-shell .stock-history-row:hover {
@@ -394,7 +399,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.manager-shell .stock-history-card > p[role="status"] {
+.manager-shell .stock-history-card > p[role='status'] {
   margin: 0;
   color: var(--admin-muted);
   font-size: 14.5px;
@@ -461,7 +466,7 @@
   color: var(--admin-muted);
   font-size: 12px;
   font-weight: 750;
-  letter-spacing: .06em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -525,7 +530,9 @@
   font-size: 14.5px;
 }
 
-.manager-shell :is(.warehouse-form-card, .warehouse-report-filters) :is(input, select, textarea):focus {
+.manager-shell
+  :is(.warehouse-form-card, .warehouse-report-filters)
+  :is(input, select, textarea):focus {
   outline: none;
   border-color: color-mix(in srgb, var(--admin-primary) 60%, var(--admin-border));
   box-shadow: 0 0 0 3px var(--admin-focus);
@@ -568,7 +575,7 @@
 }
 
 .manager-shell .warehouse-recipe-line {
-  grid-template-columns: minmax(220px, 2fr) minmax(150px, 1fr) minmax(100px, .7fr) auto;
+  grid-template-columns: minmax(220px, 2fr) minmax(150px, 1fr) minmax(100px, 0.7fr) auto;
 }
 
 .manager-shell .warehouse-recipe-line > span {
@@ -587,7 +594,9 @@
   background: var(--admin-card);
   color: var(--admin-text);
   cursor: pointer;
-  transition: border-color var(--manager-transition), color var(--manager-transition);
+  transition:
+    border-color var(--manager-transition),
+    color var(--manager-transition);
 }
 
 .manager-shell .warehouse-icon-button:hover:not(:disabled) {
@@ -596,7 +605,7 @@
 }
 
 .manager-shell .warehouse-icon-button:disabled {
-  opacity: .45;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 

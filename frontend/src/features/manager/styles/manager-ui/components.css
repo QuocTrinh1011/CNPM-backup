@@ -180,7 +180,12 @@
   flex: 1 1 auto;
   height: 14px;
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--admin-input), color-mix(in srgb, var(--admin-input) 40%, var(--admin-card)), var(--admin-input));
+  background: linear-gradient(
+    90deg,
+    var(--admin-input),
+    color-mix(in srgb, var(--admin-input) 40%, var(--admin-card)),
+    var(--admin-input)
+  );
   background-size: 200% 100%;
   animation: manager-shimmer 1.4s ease-in-out infinite;
 }
@@ -190,12 +195,16 @@
 }
 
 .manager-shell .manager-skeleton__row:nth-child(even) {
-  opacity: .7;
+  opacity: 0.7;
 }
 
 @keyframes manager-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 /* Inline notice */
@@ -358,7 +367,10 @@
   font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--manager-transition), color var(--manager-transition), border-color var(--manager-transition);
+  transition:
+    background-color var(--manager-transition),
+    color var(--manager-transition),
+    border-color var(--manager-transition);
 }
 
 .manager-shell .manager-tab:hover {
@@ -366,7 +378,7 @@
   background: color-mix(in srgb, var(--admin-card) 70%, transparent);
 }
 
-.manager-shell .manager-tab[aria-selected="true"] {
+.manager-shell .manager-tab[aria-selected='true'] {
   border-color: var(--admin-border);
   background: var(--admin-card);
   color: var(--admin-primary);
@@ -385,7 +397,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.manager-shell .manager-tab[aria-selected="true"] .manager-tab__count {
+.manager-shell .manager-tab[aria-selected='true'] .manager-tab__count {
   background: var(--admin-primary-soft);
   color: var(--admin-primary);
 }
@@ -416,7 +428,7 @@
   color: var(--admin-muted);
   font-size: 12px;
   font-weight: 750;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -424,7 +436,7 @@
   color: var(--admin-text);
   font-size: 29px;
   font-weight: 750;
-  letter-spacing: -.035em;
+  letter-spacing: -0.035em;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
@@ -434,9 +446,15 @@
   font-size: 13px;
 }
 
-.manager-shell .manager-metric--success .manager-metric__value { color: var(--admin-success); }
-.manager-shell .manager-metric--warning .manager-metric__value { color: var(--admin-warning); }
-.manager-shell .manager-metric--danger .manager-metric__value { color: var(--admin-danger); }
+.manager-shell .manager-metric--success .manager-metric__value {
+  color: var(--admin-success);
+}
+.manager-shell .manager-metric--warning .manager-metric__value {
+  color: var(--admin-warning);
+}
+.manager-shell .manager-metric--danger .manager-metric__value {
+  color: var(--admin-danger);
+}
 
 /* Sticky table head option */
 .manager-shell .admin-table-wrap.is-sticky thead th {
@@ -510,4 +528,3 @@
   background: var(--admin-warning);
   color: var(--admin-on-primary);
 }
-

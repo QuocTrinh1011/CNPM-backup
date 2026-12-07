@@ -8,16 +8,23 @@ const MATERIAL_QUANTITY = 24;
 const QUANTITY_PER_PRODUCT = 2.5;
 const PLAN_TARGET = 4;
 
-const apiResponse = (page, path, method) => page.waitForResponse(response =>
-  new URL(response.url()).pathname === path && response.request().method() === method,
-);
+const apiResponse = (page, path, method) =>
+  page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === path && response.request().method() === method,
+  );
 
-const warehouseReportResponse = (page, expected) => page.waitForResponse(response => {
-  const url = new URL(response.url());
-  return url.pathname === '/api/manager/warehouse/reports'
-    && response.request().method() === 'GET'
-    && Object.entries(expected).every(([name, value]) => url.searchParams.get(name) === String(value));
-});
+const warehouseReportResponse = (page, expected) =>
+  page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname === '/api/manager/warehouse/reports' &&
+      response.request().method() === 'GET' &&
+      Object.entries(expected).every(
+        ([name, value]) => url.searchParams.get(name) === String(value),
+      )
+    );
+  });
 
 async function signIn(page, email = MANAGER_WAREHOUSE_EMAIL) {
   await page.goto(`${MANAGER_ORIGIN}/manager/login`);
@@ -37,7 +44,7 @@ async function rawMaterialBalance(page, accessToken, materialCode) {
   });
   expect(response.status()).toBe(200);
   const materials = await response.json();
-  const material = materials.find(row => row.code === materialCode);
+  const material = materials.find((row) => row.code === materialCode);
   expect(material, `${materialCode} should exist in the raw-material directory`).toBeTruthy();
   return Number(material.availableQuantity);
 }
@@ -54,19 +61,28 @@ async function finishedGoodsBalance(page, accessToken, productId) {
   });
   expect(response.status()).toBe(200);
   const report = await response.json();
-  const balance = report.balances.find(row => row.itemType === 'PRODUCT'
-    && row.itemId === productId && row.location === 'FINISHED_WAREHOUSE');
+  const balance = report.balances.find(
+    (row) =>
+      row.itemType === 'PRODUCT' &&
+      row.itemId === productId &&
+      row.location === 'FINISHED_WAREHOUSE',
+  );
   return Number(balance?.closingQuantity || 0);
 }
 
 function movementQuantity(report, itemType, location, movementType, field) {
-  const row = report.movementTotals.find(item => item.itemType === itemType
-    && item.location === location && item.movementType === movementType);
+  const row = report.movementTotals.find(
+    (item) =>
+      item.itemType === itemType &&
+      item.location === location &&
+      item.movementType === movementType,
+  );
   return Number(row?.[field] || 0);
 }
 
-const quantityLabel = value => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 }).format(value);
-const quantityFromLabel = value => Number(value.trim().replace(/\./g, '').replace(',', '.'));
+const quantityLabel = (value) =>
+  new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 }).format(value);
+const quantityFromLabel = (value) => Number(value.trim().replace(/\./g, '').replace(',', '.'));
 
 async function createProductionFixture(page, runId) {
   const suffix = runId.replaceAll('-', '').slice(-12).toUpperCase();
@@ -105,7 +121,9 @@ async function createProductionFixture(page, runId) {
   await expect(materialRow).toBeVisible();
 
   await page.getByRole('tab', { name: 'Phiếu nhập nguyên liệu' }).click();
-  await page.getByLabel('Nhà cung cấp').selectOption({ label: `${supplierCode} · ${supplierName}` });
+  await page
+    .getByLabel('Nhà cung cấp')
+    .selectOption({ label: `${supplierCode} · ${supplierName}` });
   await page.getByLabel('Nguyên liệu', { exact: true }).selectOption(String(material.id));
   await page.getByLabel('Số lượng nhập').fill(String(MATERIAL_QUANTITY));
   await page.getByLabel('Đơn giá nhập').fill('25000');
@@ -117,21 +135,31 @@ async function createProductionFixture(page, runId) {
   const receipt = await receiptResponse.json();
   expect(receipt.receiptCode).toBeTruthy();
   expect(receipt.supplierId).toBe(supplier.id);
-  expect(receipt.items).toEqual(expect.arrayContaining([
-    expect.objectContaining({ materialId: material.id, quantity: MATERIAL_QUANTITY }),
-  ]));
-  await expect(page.getByRole('status').filter({ hasText: receipt.receiptCode })).toContainText(receipt.receiptCode);
+  expect(receipt.items).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ materialId: material.id, quantity: MATERIAL_QUANTITY }),
+    ]),
+  );
+  await expect(page.getByRole('status').filter({ hasText: receipt.receiptCode })).toContainText(
+    receipt.receiptCode,
+  );
 
   await page.getByRole('tab', { name: 'Danh sách nguyên liệu' }).click();
-  await expect(materialRow.locator('td').nth(3)).toHaveText(new RegExp(`^${MATERIAL_QUANTITY}(?:\\.000)?$`));
+  await expect(materialRow.locator('td').nth(3)).toHaveText(
+    new RegExp(`^${MATERIAL_QUANTITY}(?:\\.000)?$`),
+  );
 
   await page.goto(`${MANAGER_ORIGIN}/manager/recipes`);
   const productPicker = page.getByLabel('Sản phẩm');
   await expect(productPicker).toContainText(PRODUCT_NAME);
-  const productId = await productPicker.locator('option').filter({ hasText: PRODUCT_NAME }).getAttribute('value');
-  const existingRecipe = page.waitForResponse(response =>
-    new URL(response.url()).pathname === `/api/manager/products/${productId}/recipe`
-      && response.request().method() === 'GET',
+  const productId = await productPicker
+    .locator('option')
+    .filter({ hasText: PRODUCT_NAME })
+    .getAttribute('value');
+  const existingRecipe = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === `/api/manager/products/${productId}/recipe` &&
+      response.request().method() === 'GET',
   );
   await productPicker.selectOption(productId);
   expect((await existingRecipe).status()).toBe(200);
@@ -142,9 +170,14 @@ async function createProductionFixture(page, runId) {
   const recipeResponse = await recipeSaved;
   expect(recipeResponse.status(), await recipeResponse.text()).toBe(200);
   const recipe = await recipeResponse.json();
-  expect(recipe.items).toEqual(expect.arrayContaining([
-    expect.objectContaining({ materialId: material.id, quantityPerProduct: QUANTITY_PER_PRODUCT }),
-  ]));
+  expect(recipe.items).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        materialId: material.id,
+        quantityPerProduct: QUANTITY_PER_PRODUCT,
+      }),
+    ]),
+  );
   await expect(page.getByRole('status')).toContainText(`phiên bản công thức ${recipe.version}`);
 
   const plansLoaded = apiResponse(page, '/api/manager/production-plans', 'GET');
@@ -154,7 +187,9 @@ async function createProductionFixture(page, runId) {
   await page.getByLabel('Sản phẩm').selectOption({ label: PRODUCT_NAME });
   await page.getByLabel('Số lượng cần sản xuất').fill(String(PLAN_TARGET));
   const employeeSelect = page.getByLabel('Nhân viên kho phụ trách');
-  const employeeOption = employeeSelect.locator('option').filter({ hasText: 'E2E-WAREHOUSE-STAFF' });
+  const employeeOption = employeeSelect
+    .locator('option')
+    .filter({ hasText: 'E2E-WAREHOUSE-STAFF' });
   const employeeId = await employeeOption.getAttribute('value');
   expect(employeeId).toBeTruthy();
   await employeeSelect.selectOption(employeeId);
@@ -167,13 +202,15 @@ async function createProductionFixture(page, runId) {
   expect(plan.targetQuantity).toBe(PLAN_TARGET);
   expect(plan.recipeVersion).toBe(recipe.version);
   expect(plan.assignedEmployeeId).toBe(Number(employeeId));
-  expect(plan.materials).toEqual(expect.arrayContaining([
-    expect.objectContaining({
-      materialId: material.id,
-      quantityPerProduct: QUANTITY_PER_PRODUCT,
-      requiredQuantity: QUANTITY_PER_PRODUCT * PLAN_TARGET,
-    }),
-  ]));
+  expect(plan.materials).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        materialId: material.id,
+        quantityPerProduct: QUANTITY_PER_PRODUCT,
+        requiredQuantity: QUANTITY_PER_PRODUCT * PLAN_TARGET,
+      }),
+    ]),
+  );
   const planRow = page.locator('tr').filter({ hasText: plan.planCode });
   await expect(planRow).toBeVisible();
   await expect(planRow).toContainText(PRODUCT_NAME);
@@ -188,21 +225,29 @@ test('warehouseManagerReceivesMaterialDefinesRecipeAndAssignsProductionPlan', as
   await createProductionFixture(page, runId);
 });
 
-test('warehouseEmployeeRequestsMaterialProducesAndRequestsFinishedGoodsTransfer', async ({ page, browser }) => {
+test('warehouseEmployeeRequestsMaterialProducesAndRequestsFinishedGoodsTransfer', async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(180_000);
   const managerPage = await browser.newPage();
   const marker = `warehouse-flow-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`;
 
   try {
-    const { plan: workflowPlan, managerSession } = await createProductionFixture(managerPage, marker);
+    const { plan: workflowPlan, managerSession } = await createProductionFixture(
+      managerPage,
+      marker,
+    );
     await signIn(page, EMPLOYEE_WAREHOUSE_EMAIL);
     const plansResponse = apiResponse(page, '/api/manager/warehouse/me/plans', 'GET');
     await page.goto(`${MANAGER_ORIGIN}/manager/warehouse-tasks`);
     expect((await plansResponse).status()).toBe(200);
-    const plansPage = await plansResponse.then(response => response.json());
-    const plan = plansPage.content.find(row => row.id === workflowPlan.id);
+    const plansPage = await plansResponse.then((response) => response.json());
+    const plan = plansPage.content.find((row) => row.id === workflowPlan.id);
     expect(plan).toBeTruthy();
-    const planMaterial = plan.materials.find(row => row.materialId === workflowPlan.materials[0].materialId);
+    const planMaterial = plan.materials.find(
+      (row) => row.materialId === workflowPlan.materials[0].materialId,
+    );
     expect(planMaterial).toBeTruthy();
     expect(Number(planMaterial.requiredQuantity)).toBe(QUANTITY_PER_PRODUCT * PLAN_TARGET);
     expect(Number(planMaterial.allocatedQuantity)).toBe(0);
@@ -210,8 +255,16 @@ test('warehouseEmployeeRequestsMaterialProducesAndRequestsFinishedGoodsTransfer'
     const materialCode = planMaterial.materialCode;
     const materialName = planMaterial.materialName;
 
-    const finishedBeforeProduction = await finishedGoodsBalance(managerPage, managerSession.accessToken, plan.productId);
-    const availableBeforeRequest = await rawMaterialBalance(page, managerSession.accessToken, materialCode);
+    const finishedBeforeProduction = await finishedGoodsBalance(
+      managerPage,
+      managerSession.accessToken,
+      plan.productId,
+    );
+    const availableBeforeRequest = await rawMaterialBalance(
+      page,
+      managerSession.accessToken,
+      materialCode,
+    );
     const planCard = page.locator('.warehouse-employee-plan').filter({ hasText: plan.planCode });
     await expect(planCard).toBeVisible();
     await planCard.getByRole('button', { name: `Đề nghị nguyên liệu ${plan.planCode}` }).click();
@@ -223,98 +276,153 @@ test('warehouseEmployeeRequestsMaterialProducesAndRequestsFinishedGoodsTransfer'
     expect(issueResponse.status()).toBe(201);
     const issueRequest = await issueResponse.json();
     expect(issueRequest.status).toBe('PENDING');
-    expect(issueRequest.items).toEqual(expect.arrayContaining([
-      expect.objectContaining({ planMaterialId: planMaterial.id, quantity: issueQuantity }),
-    ]));
-    await expect(page.locator('.warehouse-employee-history[aria-label="Yêu cầu cấp nguyên liệu"]'))
-      .toContainText(issueRequest.requestCode);
-    await expect(page.locator('.warehouse-employee-history[aria-label="Yêu cầu cấp nguyên liệu"]'))
-      .toContainText('Chờ duyệt');
-    expect(await rawMaterialBalance(managerPage, managerSession.accessToken, materialCode))
-      .toBe(availableBeforeRequest);
+    expect(issueRequest.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ planMaterialId: planMaterial.id, quantity: issueQuantity }),
+      ]),
+    );
+    await expect(
+      page.locator('.warehouse-employee-history[aria-label="Yêu cầu cấp nguyên liệu"]'),
+    ).toContainText(issueRequest.requestCode);
+    await expect(
+      page.locator('.warehouse-employee-history[aria-label="Yêu cầu cấp nguyên liệu"]'),
+    ).toContainText('Chờ duyệt');
+    expect(await rawMaterialBalance(managerPage, managerSession.accessToken, materialCode)).toBe(
+      availableBeforeRequest,
+    );
 
     const issueQueue = apiResponse(managerPage, '/api/manager/warehouse/material-requests', 'GET');
     await managerPage.goto(`${MANAGER_ORIGIN}/manager/warehouse-approvals`);
     expect((await issueQueue).status()).toBe(200);
-    const issueCard = managerPage.locator('.warehouse-approval-card').filter({ hasText: issueRequest.requestCode });
+    const issueCard = managerPage
+      .locator('.warehouse-approval-card')
+      .filter({ hasText: issueRequest.requestCode });
     await expect(issueCard).toContainText('Chờ duyệt');
     await expect(issueCard).toContainText(`${marker} material issue`);
-    const issueDecision = apiResponse(managerPage, `/api/manager/warehouse/material-requests/${issueRequest.id}/decision`, 'PATCH');
+    const issueDecision = apiResponse(
+      managerPage,
+      `/api/manager/warehouse/material-requests/${issueRequest.id}/decision`,
+      'PATCH',
+    );
     await issueCard.getByRole('button', { name: `Duyệt ${issueRequest.requestCode}` }).click();
     const issueDecisionResponse = await issueDecision;
     expect(issueDecisionResponse.status()).toBe(200);
     expect((await issueDecisionResponse.json()).status).toBe('APPROVED');
     await expect(issueCard).toContainText('Đã duyệt');
-    expect(await rawMaterialBalance(managerPage, managerSession.accessToken, materialCode))
-      .toBe(availableBeforeRequest - issueQuantity);
+    expect(await rawMaterialBalance(managerPage, managerSession.accessToken, materialCode)).toBe(
+      availableBeforeRequest - issueQuantity,
+    );
 
-    const allocatedPlansResponse = apiResponse(page, '/api/manager/warehouse/me/plans', 'GET').then(async response => ({
-      status: response.status(),
-      body: await response.json(),
-    }));
+    const allocatedPlansResponse = apiResponse(page, '/api/manager/warehouse/me/plans', 'GET').then(
+      async (response) => ({
+        status: response.status(),
+        body: await response.json(),
+      }),
+    );
     await page.reload();
     const allocatedResult = await allocatedPlansResponse;
     expect(allocatedResult.status).toBe(200);
     const allocatedPlans = allocatedResult.body;
-    const allocatedPlan = allocatedPlans.content.find(row => row.id === plan.id);
-    expect(Number(allocatedPlan.materials.find(row => row.id === planMaterial.id).allocatedQuantity)).toBe(issueQuantity);
-    const updatedPlanCard = page.locator('.warehouse-employee-plan').filter({ hasText: plan.planCode });
-    await expect(updatedPlanCard.locator('.warehouse-material-breakdown')).toContainText(`Đã cấp ${issueQuantity}`);
+    const allocatedPlan = allocatedPlans.content.find((row) => row.id === plan.id);
+    expect(
+      Number(allocatedPlan.materials.find((row) => row.id === planMaterial.id).allocatedQuantity),
+    ).toBe(issueQuantity);
+    const updatedPlanCard = page
+      .locator('.warehouse-employee-plan')
+      .filter({ hasText: plan.planCode });
+    await expect(updatedPlanCard.locator('.warehouse-material-breakdown')).toContainText(
+      `Đã cấp ${issueQuantity}`,
+    );
 
-    await updatedPlanCard.getByRole('button', { name: `Ghi nhận sản lượng ${plan.planCode}` }).click();
+    await updatedPlanCard
+      .getByRole('button', { name: `Ghi nhận sản lượng ${plan.planCode}` })
+      .click();
     await page.getByLabel('Số lượng hoàn thành').fill('1');
     await page.locator('.warehouse-employee-form textarea').fill(`${marker} production run`);
-    const productionRun = apiResponse(page, `/api/manager/warehouse/me/plans/${plan.id}/production-runs`, 'POST');
+    const productionRun = apiResponse(
+      page,
+      `/api/manager/warehouse/me/plans/${plan.id}/production-runs`,
+      'POST',
+    );
     await page.getByRole('button', { name: 'Lưu sản lượng' }).click();
     const productionResponse = await productionRun;
     expect(productionResponse.status()).toBe(201);
     const run = await productionResponse.json();
     expect(run.producedQuantity).toBe(1);
-    expect(run.consumptions).toEqual(expect.arrayContaining([
-      expect.objectContaining({ materialCode, quantity: issueQuantity }),
-    ]));
-    const finishedAfterProduction = await finishedGoodsBalance(page, managerSession.accessToken, plan.productId);
+    expect(run.consumptions).toEqual(
+      expect.arrayContaining([expect.objectContaining({ materialCode, quantity: issueQuantity })]),
+    );
+    const finishedAfterProduction = await finishedGoodsBalance(
+      page,
+      managerSession.accessToken,
+      plan.productId,
+    );
     expect(finishedAfterProduction).toBe(finishedBeforeProduction + 1);
 
-    const completedPlansResponse = apiResponse(page, '/api/manager/warehouse/me/plans', 'GET').then(async response => ({
-      status: response.status(),
-      body: await response.json(),
-    }));
+    const completedPlansResponse = apiResponse(page, '/api/manager/warehouse/me/plans', 'GET').then(
+      async (response) => ({
+        status: response.status(),
+        body: await response.json(),
+      }),
+    );
     await page.reload();
     const completedResult = await completedPlansResponse;
     expect(completedResult.status).toBe(200);
     const completedPlans = completedResult.body;
-    const completedPlan = completedPlans.content.find(row => row.id === plan.id);
+    const completedPlan = completedPlans.content.find((row) => row.id === plan.id);
     expect(completedPlan.completedQuantity).toBe(1);
     expect(completedPlan.status).toBe('IN_PROGRESS');
-    const completedPlanCard = page.locator('.warehouse-employee-plan').filter({ hasText: plan.planCode });
+    const completedPlanCard = page
+      .locator('.warehouse-employee-plan')
+      .filter({ hasText: plan.planCode });
     await expect(completedPlanCard).toContainText('Đang thực hiện');
-    await expect(completedPlanCard.locator('.warehouse-material-breakdown')).toContainText(`Đã dùng ${issueQuantity}`);
+    await expect(completedPlanCard.locator('.warehouse-material-breakdown')).toContainText(
+      `Đã dùng ${issueQuantity}`,
+    );
 
     await page.getByRole('button', { name: 'Đề nghị chuyển thành phẩm' }).click();
     await page.getByLabel('Sản phẩm cần chuyển').selectOption(String(plan.productId));
     await page.getByLabel('Số lượng chuyển').fill('1');
     await page.locator('form.warehouse-form-card textarea').fill(`${marker} finished goods`);
-    const transferCreated = apiResponse(page, '/api/manager/warehouse/me/finished-goods-requests', 'POST');
+    const transferCreated = apiResponse(
+      page,
+      '/api/manager/warehouse/me/finished-goods-requests',
+      'POST',
+    );
     await page.getByRole('button', { name: 'Gửi đề nghị chuyển thành phẩm' }).click();
     const transferResponse = await transferCreated;
     expect(transferResponse.status()).toBe(201);
     const transferRequest = await transferResponse.json();
     expect(transferRequest.status).toBe('PENDING');
-    await expect(page.locator('.warehouse-employee-history[aria-label="Yêu cầu chuyển thành phẩm"]'))
-      .toContainText(transferRequest.requestCode);
-    await expect(page.locator('.warehouse-employee-history[aria-label="Yêu cầu chuyển thành phẩm"]'))
-      .toContainText('Chờ duyệt');
-    expect(await finishedGoodsBalance(managerPage, managerSession.accessToken, plan.productId))
-      .toBe(finishedAfterProduction);
+    await expect(
+      page.locator('.warehouse-employee-history[aria-label="Yêu cầu chuyển thành phẩm"]'),
+    ).toContainText(transferRequest.requestCode);
+    await expect(
+      page.locator('.warehouse-employee-history[aria-label="Yêu cầu chuyển thành phẩm"]'),
+    ).toContainText('Chờ duyệt');
+    expect(
+      await finishedGoodsBalance(managerPage, managerSession.accessToken, plan.productId),
+    ).toBe(finishedAfterProduction);
 
-    const finishedQueue = apiResponse(managerPage, '/api/manager/warehouse/finished-goods-requests', 'GET');
+    const finishedQueue = apiResponse(
+      managerPage,
+      '/api/manager/warehouse/finished-goods-requests',
+      'GET',
+    );
     await managerPage.getByRole('tab', { name: 'Yêu cầu xuất thành phẩm' }).click();
     expect((await finishedQueue).status()).toBe(200);
-    const transferCard = managerPage.locator('.warehouse-approval-card').filter({ hasText: transferRequest.requestCode });
+    const transferCard = managerPage
+      .locator('.warehouse-approval-card')
+      .filter({ hasText: transferRequest.requestCode });
     await expect(transferCard).toContainText('Chờ duyệt');
-    const transferDecision = apiResponse(managerPage, `/api/manager/warehouse/finished-goods-requests/${transferRequest.id}/decision`, 'PATCH');
-    await transferCard.getByRole('button', { name: `Duyệt ${transferRequest.requestCode}` }).click();
+    const transferDecision = apiResponse(
+      managerPage,
+      `/api/manager/warehouse/finished-goods-requests/${transferRequest.id}/decision`,
+      'PATCH',
+    );
+    await transferCard
+      .getByRole('button', { name: `Duyệt ${transferRequest.requestCode}` })
+      .click();
     const transferDecisionResponse = await transferDecision;
     expect(transferDecisionResponse.status()).toBe(200);
     expect((await transferDecisionResponse.json()).status).toBe('APPROVED');
@@ -322,38 +430,76 @@ test('warehouseEmployeeRequestsMaterialProducesAndRequestsFinishedGoodsTransfer'
 
     const duplicateDecision = await managerPage.request.patch(
       `${API_ORIGIN}/api/manager/warehouse/finished-goods-requests/${transferRequest.id}/decision`,
-      { headers: { Authorization: `Bearer ${managerSession.accessToken}` }, data: { decision: 'APPROVE', note: '' } },
+      {
+        headers: { Authorization: `Bearer ${managerSession.accessToken}` },
+        data: { decision: 'APPROVE', note: '' },
+      },
     );
     expect(duplicateDecision.status()).toBe(400);
-    expect(await finishedGoodsBalance(managerPage, managerSession.accessToken, plan.productId)).toBe(finishedBeforeProduction);
+    expect(
+      await finishedGoodsBalance(managerPage, managerSession.accessToken, plan.productId),
+    ).toBe(finishedBeforeProduction);
 
     await page.reload();
-    await expect(page.locator('.warehouse-employee-history[aria-label="Yêu cầu chuyển thành phẩm"]'))
-      .toContainText('Đã duyệt');
+    await expect(
+      page.locator('.warehouse-employee-history[aria-label="Yêu cầu chuyển thành phẩm"]'),
+    ).toContainText('Đã duyệt');
 
     const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: 'numeric',
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: 'numeric',
     }).formatToParts(new Date());
-    const year = parts.find(part => part.type === 'year').value;
-    const month = parts.find(part => part.type === 'month').value;
+    const year = parts.find((part) => part.type === 'year').value;
+    const month = parts.find((part) => part.type === 'month').value;
     const monthReport = warehouseReportResponse(managerPage, { period: 'MONTH', year, month });
     await managerPage.goto(`${MANAGER_ORIGIN}/manager/warehouse-reports`);
     const reportResponse = await monthReport;
     expect(reportResponse.status()).toBe(200);
     const reportData = await reportResponse.json();
-    const issueOutgoing = movementQuantity(reportData, 'MATERIAL', 'RAW_MATERIAL_AVAILABLE', 'MATERIAL_ISSUE', 'outgoingQuantity');
-    const productionOutput = movementQuantity(reportData, 'PRODUCT', 'FINISHED_WAREHOUSE', 'PRODUCTION_OUTPUT', 'incomingQuantity');
-    const finishedGoodsTransfer = movementQuantity(reportData, 'PRODUCT', 'FINISHED_WAREHOUSE', 'FINISHED_GOODS_TRANSFER', 'outgoingQuantity');
+    const issueOutgoing = movementQuantity(
+      reportData,
+      'MATERIAL',
+      'RAW_MATERIAL_AVAILABLE',
+      'MATERIAL_ISSUE',
+      'outgoingQuantity',
+    );
+    const productionOutput = movementQuantity(
+      reportData,
+      'PRODUCT',
+      'FINISHED_WAREHOUSE',
+      'PRODUCTION_OUTPUT',
+      'incomingQuantity',
+    );
+    const finishedGoodsTransfer = movementQuantity(
+      reportData,
+      'PRODUCT',
+      'FINISHED_WAREHOUSE',
+      'FINISHED_GOODS_TRANSFER',
+      'outgoingQuantity',
+    );
     expect(issueOutgoing).toBeGreaterThanOrEqual(QUANTITY_PER_PRODUCT);
     expect(productionOutput).toBeGreaterThanOrEqual(1);
     expect(finishedGoodsTransfer).toBeGreaterThanOrEqual(1);
     const movementRows = managerPage.locator('table[aria-label="Tổng hợp luân chuyển"] tbody tr');
-    const materialIssue = movementRows.filter({ hasText: 'RAW_MATERIAL_AVAILABLE' }).filter({ hasText: 'Cấp nguyên liệu' });
-    const productionOutputRow = movementRows.filter({ hasText: 'FINISHED_WAREHOUSE' }).filter({ hasText: 'Nhập thành phẩm' });
-    const finishedTransferRow = movementRows.filter({ hasText: 'FINISHED_WAREHOUSE' }).filter({ hasText: 'Chuyển sang kho bán' });
-    expect(quantityFromLabel(await materialIssue.locator('td').nth(4).innerText())).toBeGreaterThanOrEqual(QUANTITY_PER_PRODUCT);
-    expect(quantityFromLabel(await productionOutputRow.locator('td').nth(3).innerText())).toBeGreaterThanOrEqual(1);
-    expect(quantityFromLabel(await finishedTransferRow.locator('td').nth(4).innerText())).toBeGreaterThanOrEqual(1);
+    const materialIssue = movementRows
+      .filter({ hasText: 'RAW_MATERIAL_AVAILABLE' })
+      .filter({ hasText: 'Cấp nguyên liệu' });
+    const productionOutputRow = movementRows
+      .filter({ hasText: 'FINISHED_WAREHOUSE' })
+      .filter({ hasText: 'Nhập thành phẩm' });
+    const finishedTransferRow = movementRows
+      .filter({ hasText: 'FINISHED_WAREHOUSE' })
+      .filter({ hasText: 'Chuyển sang kho bán' });
+    expect(
+      quantityFromLabel(await materialIssue.locator('td').nth(4).innerText()),
+    ).toBeGreaterThanOrEqual(QUANTITY_PER_PRODUCT);
+    expect(
+      quantityFromLabel(await productionOutputRow.locator('td').nth(3).innerText()),
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      quantityFromLabel(await finishedTransferRow.locator('td').nth(4).innerText()),
+    ).toBeGreaterThanOrEqual(1);
   } finally {
     await managerPage.close();
   }
@@ -364,25 +510,33 @@ test('warehouseReportsRequestMonthQuarterAndYearPeriods', async ({ page }) => {
   await signIn(page);
 
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: 'numeric',
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: 'numeric',
   }).formatToParts(new Date());
-  const year = parts.find(part => part.type === 'year').value;
-  const month = parts.find(part => part.type === 'month').value;
+  const year = parts.find((part) => part.type === 'year').value;
+  const month = parts.find((part) => part.type === 'month').value;
   const currentQuarter = Math.floor((Number(month) - 1) / 3) + 1;
 
   const monthReport = warehouseReportResponse(page, { period: 'MONTH', year, month });
   await page.goto(`${MANAGER_ORIGIN}/manager/warehouse-reports`);
   const monthResponse = await monthReport;
   expect(monthResponse.status()).toBe(200);
-  expect(await monthResponse.json()).toMatchObject({ period: 'MONTH', year: Number(year), month: Number(month) });
+  expect(await monthResponse.json()).toMatchObject({
+    period: 'MONTH',
+    year: Number(year),
+    month: Number(month),
+  });
   await expect(page.locator('.warehouse-period-label')).toHaveText(`Tháng ${month}/${year}`);
 
   const currentQuarterReport = warehouseReportResponse(page, {
-    period: 'QUARTER', year, quarter: currentQuarter,
+    period: 'QUARTER',
+    year,
+    quarter: currentQuarter,
   });
   await page.getByLabel('Loại kỳ').selectOption('QUARTER');
   expect((await currentQuarterReport).status()).toBe(200);
-  for (const quarter of [1, 2, 3, 4].filter(value => value !== currentQuarter)) {
+  for (const quarter of [1, 2, 3, 4].filter((value) => value !== currentQuarter)) {
     const nextReport = warehouseReportResponse(page, { period: 'QUARTER', year, quarter });
     await page.getByLabel('Quý').selectOption(String(quarter));
     const response = await nextReport;

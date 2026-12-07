@@ -26,8 +26,9 @@ public class EmployeeSelfProfileController {
     }
 
     @PutMapping
-    public EmployeeProfileDto update(@RequestHeader("Authorization") String authorization,
-                                     @Valid @RequestBody EmployeeSelfProfileUpdate request) {
+    public EmployeeProfileDto update(
+            @RequestHeader("Authorization") String authorization,
+            @Valid @RequestBody EmployeeSelfProfileUpdate request) {
         return employees.updateSelfProfile(authorization, request);
     }
 }

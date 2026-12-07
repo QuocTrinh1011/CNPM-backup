@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import DesktopConfigScreen from './DesktopConfigScreen';
 import DesktopConnectionScreen from './DesktopConnectionScreen';
 
-export default function DesktopBootstrap({ children, reloadPage = () => window.location.reload() }) {
+export default function DesktopBootstrap({
+  children,
+  reloadPage = () => window.location.reload(),
+}) {
   const [config, setConfig] = useState(null);
   const [configLoaded, setConfigLoaded] = useState(false);
   const [showConfig, setShowConfig] = useState(false);
@@ -20,7 +23,7 @@ export default function DesktopBootstrap({ children, reloadPage = () => window.l
     let active = true;
     Promise.resolve()
       .then(() => window.desktopConfig.load())
-      .then(loadedConfig => {
+      .then((loadedConfig) => {
         if (!active) return;
         setConfig(loadedConfig?.apiBaseUrl ? loadedConfig : null);
         setShowConfig(!loadedConfig?.apiBaseUrl);
@@ -40,14 +43,19 @@ export default function DesktopBootstrap({ children, reloadPage = () => window.l
     };
   }, []);
 
-  if (!configLoaded) return <main className="desktop-config"><p role="status">Đang kiểm tra cấu hình máy chủ...</p></main>;
+  if (!configLoaded)
+    return (
+      <main className="desktop-config">
+        <p role="status">Đang kiểm tra cấu hình máy chủ...</p>
+      </main>
+    );
   if (showConfig || !config?.apiBaseUrl) {
     return (
       <DesktopConfigScreen
         configLoaded
         forceOpen={showConfig}
         initialConfig={config}
-        onConfigured={apiBaseUrl => {
+        onConfigured={(apiBaseUrl) => {
           setConfig({ apiBaseUrl });
           setShowConfig(false);
           setBackendUnavailable(false);

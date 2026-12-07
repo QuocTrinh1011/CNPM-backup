@@ -12,7 +12,9 @@ export function DirectoryAccountTabs({ kind, accountGroup, setAccountGroup, setP
               type="button"
               role="tab"
               aria-selected={accountGroup === group.id}
-              className={accountGroup === group.id ? 'admin-account-tab is-active' : 'admin-account-tab'}
+              className={
+                accountGroup === group.id ? 'admin-account-tab is-active' : 'admin-account-tab'
+              }
               onClick={() => {
                 setAccountGroup(group.id);
                 setPage(0);

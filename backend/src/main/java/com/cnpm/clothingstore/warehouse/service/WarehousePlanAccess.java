@@ -15,6 +15,7 @@ import static com.cnpm.clothingstore.warehouse.service.WarehouseWorkValidator.*;
 public final class WarehousePlanAccess {
     private final ProductionPlanRepository plans;
     private final RawMaterialRepository materials;
+
     public WarehousePlanAccess(ProductionPlanRepository plans, RawMaterialRepository materials) {
         this.plans = plans;
         this.materials = materials;
@@ -22,10 +23,18 @@ public final class WarehousePlanAccess {
 
     public ProductionPlan lockEmployeePlan(EmployeeProfile employee, Long planId) {
         if (planId == null || planId < 1) throw invalid("Kế hoạch không hợp lệ.");
-        ProductionPlan plan = plans.findByIdForUpdate(planId).orElseThrow(() ->
-                notFound("PRODUCTION_PLAN_NOT_FOUND", "Không tìm thấy kế hoạch sản xuất."));
+        ProductionPlan plan =
+                plans.findByIdForUpdate(planId)
+                        .orElseThrow(
+                                () ->
+                                        notFound(
+                                                "PRODUCTION_PLAN_NOT_FOUND",
+                                                "Không tìm thấy kế hoạch sản xuất."));
         if (!plan.getAssignedEmployee().getEmployeeId().equals(employee.getEmployeeId())) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "PRODUCTION_PLAN_NOT_ASSIGNED", "Kế hoạch không được giao cho tài khoản này.");
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "PRODUCTION_PLAN_NOT_ASSIGNED",
+                    "Kế hoạch không được giao cho tài khoản này.");
         }
         if ("CANCELLED".equals(plan.getStatus()) || "COMPLETED".equals(plan.getStatus())) {
             throw invalid("Kế hoạch đã đóng.");

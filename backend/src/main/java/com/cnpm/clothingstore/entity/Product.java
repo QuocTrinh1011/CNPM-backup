@@ -18,8 +18,15 @@ import java.util.Map;
 @Table(name = "products")
 public class Product {
     private Long supplierId;
-    public Long getSupplierId(){return supplierId;}
-    public void setSupplierId(Long value){supplierId=value;}
+
+    public Long getSupplierId() {
+        return supplierId;
+    }
+
+    public void setSupplierId(Long value) {
+        supplierId = value;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "product_id")
@@ -82,54 +89,185 @@ public class Product {
 
     public Product() {}
 
-    public Long getId() { return id; }
-    public String getName() { return name; }
-    public void setName(String value) { name = value; }
-    @JsonProperty("category") public String getCategory() { return categoryEntity == null ? null : categoryEntity.getName(); }
-    public void setCategoryEntity(Category value) { categoryEntity = value; }
-    @JsonIgnore public Category getCategoryEntity() { return categoryEntity; }
-    public String getGender() { return gender; }
-    public void setGender(String value) { gender = value; }
-    public String getDescription() { return description; }
-    public void setDescription(String value) { description = value; }
-    public String getMaterial() { return material; }
-    public void setMaterial(String value) { material = value; }
-    public String getSizes() { return sizes; }
-    public void setSizes(String value) { sizes = value; }
-    public String getColors() { return colors; }
-    public void setColors(String value) { colors = value; }
-    public BigDecimal getPrice() { return price; }
-    public void setPrice(BigDecimal value) { price = value; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String value) {
+        name = value;
+    }
+
+    @JsonProperty("category")
+    public String getCategory() {
+        return categoryEntity == null ? null : categoryEntity.getName();
+    }
+
+    public void setCategoryEntity(Category value) {
+        categoryEntity = value;
+    }
+
+    @JsonIgnore
+    public Category getCategoryEntity() {
+        return categoryEntity;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String value) {
+        gender = value;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String value) {
+        description = value;
+    }
+
+    public String getMaterial() {
+        return material;
+    }
+
+    public void setMaterial(String value) {
+        material = value;
+    }
+
+    public String getSizes() {
+        return sizes;
+    }
+
+    public void setSizes(String value) {
+        sizes = value;
+    }
+
+    public String getColors() {
+        return colors;
+    }
+
+    public void setColors(String value) {
+        colors = value;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public void setPrice(BigDecimal value) {
+        price = value;
+    }
+
     public BigDecimal getSalePrice() {
         return catalogSaleLimit != null && catalogSaleUsed >= catalogSaleLimit ? null : salePrice;
     }
-    public void setSalePrice(BigDecimal value) { salePrice = value; }
-    @JsonIgnore public BigDecimal getConfiguredSalePrice() { return salePrice; }
-    @JsonIgnore public Integer getCatalogSaleLimit() { return catalogSaleLimit; }
-    public void setCatalogSaleLimit(Integer value) { catalogSaleLimit = value; }
-    @JsonIgnore public int getCatalogSaleUsed() { return catalogSaleUsed; }
+
+    public void setSalePrice(BigDecimal value) {
+        salePrice = value;
+    }
+
+    @JsonIgnore
+    public BigDecimal getConfiguredSalePrice() {
+        return salePrice;
+    }
+
+    @JsonIgnore
+    public Integer getCatalogSaleLimit() {
+        return catalogSaleLimit;
+    }
+
+    public void setCatalogSaleLimit(Integer value) {
+        catalogSaleLimit = value;
+    }
+
+    @JsonIgnore
+    public int getCatalogSaleUsed() {
+        return catalogSaleUsed;
+    }
+
     public Integer getCatalogSaleRemaining() {
         return catalogSaleLimit == null ? null : Math.max(0, catalogSaleLimit - catalogSaleUsed);
     }
-    public void reserveCatalogSale(int quantity) { catalogSaleUsed = Math.addExact(catalogSaleUsed, quantity); }
-    public void releaseCatalogSale(int quantity) { catalogSaleUsed = Math.max(0, catalogSaleUsed - quantity); }
-    public int getStock() { return stock; }
-    public void setStock(int value) { stock = value; }
-    public String getImageUrl() { return imageUrl; }
-    public void setImageUrl(String value) { imageUrl = value; }
-    public Map<String, List<String>> getColorImages() { return colorImages; }
+
+    public void reserveCatalogSale(int quantity) {
+        catalogSaleUsed = Math.addExact(catalogSaleUsed, quantity);
+    }
+
+    public void releaseCatalogSale(int quantity) {
+        catalogSaleUsed = Math.max(0, catalogSaleUsed - quantity);
+    }
+
+    public int getStock() {
+        return stock;
+    }
+
+    public void setStock(int value) {
+        stock = value;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String value) {
+        imageUrl = value;
+    }
+
+    public Map<String, List<String>> getColorImages() {
+        return colorImages;
+    }
+
     public void setColorImages(Map<String, List<String>> value) {
         colorImages = new LinkedHashMap<>();
-        if (value != null) value.forEach((color, urls) -> colorImages.put(color, urls == null ? List.of() : new ArrayList<>(urls)));
+        if (value != null)
+            value.forEach(
+                    (color, urls) ->
+                            colorImages.put(
+                                    color, urls == null ? List.of() : new ArrayList<>(urls)));
     }
-    public String getBadge() { return badge; }
-    public void setBadge(String value) { badge = value; }
-    public boolean isFeatured() { return featured; }
-    public void setFeatured(boolean value) { featured = value; }
-    public boolean isActive() { return active; }
-    public void setActive(boolean value) { active = value; }
-    public Instant getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Instant value) { createdAt = value; }
-    public Instant getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(Instant value) { updatedAt = value; }
+
+    public String getBadge() {
+        return badge;
+    }
+
+    public void setBadge(String value) {
+        badge = value;
+    }
+
+    public boolean isFeatured() {
+        return featured;
+    }
+
+    public void setFeatured(boolean value) {
+        featured = value;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean value) {
+        active = value;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant value) {
+        createdAt = value;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant value) {
+        updatedAt = value;
+    }
 }

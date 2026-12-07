@@ -29,7 +29,7 @@
   --admin-focus: rgb(201 35 44 / 45%);
   --admin-login-card: #1c1815;
   --admin-login-border: #2e2724;
-  --admin-mono: "JetBrains Mono", ui-monospace, monospace;
+  --admin-mono: 'JetBrains Mono', ui-monospace, monospace;
   --manager-sidebar-width: 264px;
   --manager-sidebar-rail: 76px;
   --manager-radius-sm: 6px;
@@ -42,16 +42,16 @@
   --admin-shadow-sm: 0 1px 2px rgb(22 18 15 / 6%);
   --admin-shadow-md: 0 12px 32px rgb(22 18 15 / 9%);
   --admin-shadow-lg: 0 28px 70px rgb(22 18 15 / 22%);
-  --manager-transition: 160ms cubic-bezier(.2, .7, .3, 1);
+  --manager-transition: 160ms cubic-bezier(0.2, 0.7, 0.3, 1);
   background: var(--admin-bg);
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
   font-size: 15.5px;
   line-height: 1.6;
   color: var(--admin-text);
 }
 
-.manager-shell.admin-shell[data-theme="dark"],
-.manager-login.admin-login[data-theme="dark"] {
+.manager-shell.admin-shell[data-theme='dark'],
+.manager-login.admin-login[data-theme='dark'] {
   --admin-bg: #12100e;
   --admin-card: #1a1714;
   --admin-input: #231f1b;

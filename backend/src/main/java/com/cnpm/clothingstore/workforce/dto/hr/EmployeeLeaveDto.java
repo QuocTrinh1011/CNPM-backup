@@ -20,16 +20,26 @@ public record EmployeeLeaveDto(
         Instant reviewedAt,
         String reviewerNote,
         Instant createdAt,
-        Instant updatedAt
-) {
+        Instant updatedAt) {
     public static EmployeeLeaveDto from(EmployeeLeaveRequest request) {
         var employee = request.getEmployee();
         var account = employee.getAccount();
         var reviewer = request.getReviewedBy();
-        return new EmployeeLeaveDto(request.getId(), employee.getEmployeeId(), employee.getEmployeeCode(),
-                account.getFullName(), request.getRequestType(), request.getStartDate(), request.getEndDate(),
-                request.getEmployeeNote(), request.getStatus(), reviewer == null ? null : reviewer.getId(),
-                reviewer == null ? null : reviewer.getFullName(), request.getReviewedAt(), request.getReviewerNote(),
-                request.getCreatedAt(), request.getUpdatedAt());
+        return new EmployeeLeaveDto(
+                request.getId(),
+                employee.getEmployeeId(),
+                employee.getEmployeeCode(),
+                account.getFullName(),
+                request.getRequestType(),
+                request.getStartDate(),
+                request.getEndDate(),
+                request.getEmployeeNote(),
+                request.getStatus(),
+                reviewer == null ? null : reviewer.getId(),
+                reviewer == null ? null : reviewer.getFullName(),
+                request.getReviewedAt(),
+                request.getReviewerNote(),
+                request.getCreatedAt(),
+                request.getUpdatedAt());
     }
 }

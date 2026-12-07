@@ -19,7 +19,8 @@
   color: var(--ink);
   text-align: left;
   overflow: hidden;
-  transition: border-color var(--dur-base) var(--ease-out),
+  transition:
+    border-color var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out);
 }
 
@@ -42,10 +43,15 @@
 }
 
 .site-shell .shop-collection-tile.has-image::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(22, 21, 19, 0.34) 0%, rgba(22, 21, 19, 0) 38%, rgba(22, 21, 19, 0.72) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(22, 21, 19, 0.34) 0%,
+    rgba(22, 21, 19, 0) 38%,
+    rgba(22, 21, 19, 0.72) 100%
+  );
   pointer-events: none;
 }
 
@@ -111,7 +117,8 @@
   border-radius: 50%;
   background: var(--white);
   color: var(--ink);
-  transition: background-color var(--dur-fast) var(--ease-out),
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
 }

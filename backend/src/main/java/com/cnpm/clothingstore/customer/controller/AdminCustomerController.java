@@ -23,7 +23,8 @@ public class AdminCustomerController {
     }
 
     @PutMapping("/{id}")
-    public AdminCustomerView update(@PathVariable Long id, @Valid @RequestBody AdminCustomerUpdateRequest request) {
+    public AdminCustomerView update(
+            @PathVariable Long id, @Valid @RequestBody AdminCustomerUpdateRequest request) {
         return view(customers.updateAdminCustomer(id, request));
     }
 
@@ -33,7 +34,14 @@ public class AdminCustomerController {
     }
 
     private AdminCustomerView view(User user) {
-        return new AdminCustomerView(user.getId(), user.getFullName(), user.getEmail(), user.getPhone(),
-                user.getPreferences(), user.getRole(), user.isLocked(), user.getLockReason());
+        return new AdminCustomerView(
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getPreferences(),
+                user.getRole(),
+                user.isLocked(),
+                user.getLockReason());
     }
 }

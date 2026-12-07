@@ -27,28 +27,66 @@ try {
   app = await launchApp();
   const window = await app.firstWindow();
   await window.waitForFunction(() => typeof window.runAuthFlows === 'function');
-  assert.deepEqual(await window.evaluate(() => Object.keys(window.desktopConfig).sort()), ['load', 'saveApiBaseUrl']);
-  assert.equal(await window.evaluate(() => window.desktopConfig.load()), null, 'a fresh profile must start unconfigured');
-  assert.equal(await window.evaluate(() => typeof window.require), 'undefined', 'Node APIs must not be exposed to renderer code');
+  assert.deepEqual(await window.evaluate(() => Object.keys(window.desktopConfig).sort()), [
+    'load',
+    'saveApiBaseUrl',
+  ]);
+  assert.equal(
+    await window.evaluate(() => window.desktopConfig.load()),
+    null,
+    'a fresh profile must start unconfigured',
+  );
+  assert.equal(
+    await window.evaluate(() => typeof window.require),
+    'undefined',
+    'Node APIs must not be exposed to renderer code',
+  );
   const result = await window.evaluate(() => window.runAuthFlows());
 
-  assert.deepEqual(result.flows.map(flow => [flow.name, flow.login.status, flow.refresh.status, flow.logout.status]), [
-    ['customer', 200, 200, 204],
-    ['admin', 200, 200, 204],
-    ['manager', 200, 200, 204],
-  ]);
-  assert.equal(result.visibleCookies, '', 'HttpOnly refresh cookies must not be visible to renderer JavaScript');
-  const cookieObservations = await window.evaluate(async () => (await fetch('/__test/observations')).json());
-  const nativeCookieCount = cookieObservations.filter(item => item.browserCookiePresent).length;
-  console.info(`app://desktop Chromium cookie handling: ${nativeCookieCount}/${cookieObservations.length} refresh requests carried a browser cookie`);
+  assert.deepEqual(
+    result.flows.map((flow) => [
+      flow.name,
+      flow.login.status,
+      flow.refresh.status,
+      flow.logout.status,
+    ]),
+    [
+      ['customer', 200, 200, 204],
+      ['admin', 200, 200, 204],
+      ['manager', 200, 200, 204],
+    ],
+  );
+  assert.equal(
+    result.visibleCookies,
+    '',
+    'HttpOnly refresh cookies must not be visible to renderer JavaScript',
+  );
+  const cookieObservations = await window.evaluate(async () =>
+    (await fetch('/__test/observations')).json(),
+  );
+  const nativeCookieCount = cookieObservations.filter((item) => item.browserCookiePresent).length;
+  console.info(
+    `app://desktop Chromium cookie handling: ${nativeCookieCount}/${cookieObservations.length} refresh requests carried a browser cookie`,
+  );
 
   for (const audience of ['customer', 'admin', 'manager']) {
-    assert.deepEqual(backend.requests.filter(item => item.audience === audience).map(item => item.action), ['login', 'refresh', 'logout']);
-    assert.ok(backend.requests.find(item => item.audience === audience && item.action === 'refresh')?.cookie, `${audience} refresh must forward its cookie`);
+    assert.deepEqual(
+      backend.requests.filter((item) => item.audience === audience).map((item) => item.action),
+      ['login', 'refresh', 'logout'],
+    );
+    assert.ok(
+      backend.requests.find((item) => item.audience === audience && item.action === 'refresh')
+        ?.cookie,
+      `${audience} refresh must forward its cookie`,
+    );
   }
 
   const managerRouteResponse = await window.goto('app://desktop/manager');
-  assert.equal(managerRouteResponse.status(), 200, 'direct SPA routes must resolve to the app document');
+  assert.equal(
+    managerRouteResponse.status(),
+    200,
+    'direct SPA routes must resolve to the app document',
+  );
   const csp = managerRouteResponse.headers()['content-security-policy'];
   assert.match(csp, /script-src 'self'/);
   assert.match(csp, /connect-src 'self'/);
@@ -63,7 +101,11 @@ try {
   await freshWindow.waitForFunction(() => typeof window.refreshCustomer === 'function');
   const freshRefresh = await freshWindow.evaluate(() => window.refreshCustomer());
   assert.equal(freshRefresh.status, 401, 'a new app process must not retain refresh cookies');
-  assert.equal(backend.requests.at(-1).cookie, '', 'the next process must send no cookie from the prior launch');
+  assert.equal(
+    backend.requests.at(-1).cookie,
+    '',
+    'the next process must send no cookie from the prior launch',
+  );
 } finally {
   if (app) await app.close();
   await backend.close();

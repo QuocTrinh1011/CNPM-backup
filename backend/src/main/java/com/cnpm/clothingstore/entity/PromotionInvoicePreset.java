@@ -31,16 +31,51 @@ public class PromotionInvoicePreset {
 
     public PromotionInvoicePreset() {}
 
-    public Long getId() { return id; }
-    public String getTierName() { return tierName; }
-    public void setTierName(String tierName) { this.tierName = tierName; }
-    public BigDecimal getMinimumInvoiceAmount() { return minimumInvoiceAmount; }
-    public void setMinimumInvoiceAmount(BigDecimal minimumInvoiceAmount) { this.minimumInvoiceAmount = minimumInvoiceAmount; }
-    public BigDecimal getMaxDiscountAmount() { return maxDiscountAmount; }
-    public void setMaxDiscountAmount(BigDecimal amount) { maxDiscountAmount = amount; }
-    public BigDecimal getDiscountPercent() { return discountPercent; }
-    public void setDiscountPercent(BigDecimal discountPercent) { this.discountPercent = discountPercent; }
-    public boolean isActive() { return active; }
-    public void setActive(boolean active) { this.active = active; }
-    public Instant getCreatedAt() { return createdAt; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getTierName() {
+        return tierName;
+    }
+
+    public void setTierName(String tierName) {
+        this.tierName = tierName;
+    }
+
+    public BigDecimal getMinimumInvoiceAmount() {
+        return minimumInvoiceAmount;
+    }
+
+    public void setMinimumInvoiceAmount(BigDecimal minimumInvoiceAmount) {
+        this.minimumInvoiceAmount = minimumInvoiceAmount;
+    }
+
+    public BigDecimal getMaxDiscountAmount() {
+        return maxDiscountAmount;
+    }
+
+    public void setMaxDiscountAmount(BigDecimal amount) {
+        maxDiscountAmount = amount;
+    }
+
+    public BigDecimal getDiscountPercent() {
+        return discountPercent;
+    }
+
+    public void setDiscountPercent(BigDecimal discountPercent) {
+        this.discountPercent = discountPercent;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
 }

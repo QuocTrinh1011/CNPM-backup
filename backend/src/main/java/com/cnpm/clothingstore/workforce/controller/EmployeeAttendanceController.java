@@ -19,7 +19,9 @@ import java.util.List;
 public class EmployeeAttendanceController {
     private final EmployeeAttendanceService attendance;
 
-    public EmployeeAttendanceController(EmployeeAttendanceService attendance) { this.attendance = attendance; }
+    public EmployeeAttendanceController(EmployeeAttendanceService attendance) {
+        this.attendance = attendance;
+    }
 
     @GetMapping("/api/manager/hr/attendance")
     public List<EmployeeAttendanceDto> hrMonth(

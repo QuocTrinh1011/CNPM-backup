@@ -19,18 +19,26 @@ import com.cnpm.clothingstore.warehouse.service.WarehouseWorkService.*;
 
 public final class WarehouseWorkValidator {
     private static final BigDecimal MAX_QUANTITY = new BigDecimal("999999999999.999");
+
     public static Map<Long, ProductionPlanMaterial> indexLines(List<ProductionPlanMaterial> lines) {
-        return lines.stream().collect(Collectors.toMap(ProductionPlanMaterial::getId, Function.identity()));
+        return lines.stream()
+                .collect(Collectors.toMap(ProductionPlanMaterial::getId, Function.identity()));
     }
 
     public static List<LineInput> validateLines(List<LineInput> lines) {
         Set<Long> ids = new HashSet<>();
         for (LineInput line : lines) {
-            if (line == null || line.planMaterialId() == null || line.planMaterialId() < 1
-                    || line.quantity() == null || line.quantity().signum() <= 0
-                    || line.quantity().scale() > 3 || line.quantity().precision() > 15
-                    || line.quantity().compareTo(MAX_QUANTITY) > 0 || !ids.add(line.planMaterialId())) {
-                throw invalid("Mỗi nguyên liệu chỉ được khai báo một lần; số lượng phải dương, tối đa 3 số thập phân.");
+            if (line == null
+                    || line.planMaterialId() == null
+                    || line.planMaterialId() < 1
+                    || line.quantity() == null
+                    || line.quantity().signum() <= 0
+                    || line.quantity().scale() > 3
+                    || line.quantity().precision() > 15
+                    || line.quantity().compareTo(MAX_QUANTITY) > 0
+                    || !ids.add(line.planMaterialId())) {
+                throw invalid(
+                        "Mỗi nguyên liệu chỉ được khai báo một lần; số lượng phải dương, tối đa 3 số thập phân.");
             }
         }
         return lines.stream().sorted(Comparator.comparing(LineInput::planMaterialId)).toList();
@@ -41,7 +49,8 @@ public final class WarehouseWorkValidator {
     }
 
     public static Decision validateDecision(DecisionInput input) {
-        if (input == null || input.decision() == null
+        if (input == null
+                || input.decision() == null
                 || !("APPROVE".equals(input.decision()) || "REJECT".equals(input.decision()))
                 || input.note() != null && input.note().length() > 2000) {
             throw invalid("Quyết định phải là APPROVE hoặc REJECT; ghi chú tối đa 2000 ký tự.");
@@ -51,7 +60,8 @@ public final class WarehouseWorkValidator {
 
     public static AuditTrail.Actor requireActor() {
         AuditTrail.Actor actor = AuditTrail.actor();
-        if (actor == null || actor.id() == null) throw new IllegalStateException("Authenticated warehouse actor required");
+        if (actor == null || actor.id() == null)
+            throw new IllegalStateException("Authenticated warehouse actor required");
         return actor;
     }
 
@@ -73,6 +83,6 @@ public final class WarehouseWorkValidator {
     public static ApiException notFound(String code, String message) {
         return new ApiException(HttpStatus.NOT_FOUND, code, message);
     }
-    public record Decision(boolean approved, String note) {}
 
+    public record Decision(boolean approved, String note) {}
 }

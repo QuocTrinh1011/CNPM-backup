@@ -74,14 +74,17 @@
   margin: 0;
   font-size: 19px;
   font-weight: 750;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
 }
 
 .manager-shell :is(.invoice-detail-panel, .order-detail-panel) .admin-detail-grid {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.manager-shell :is(.invoice-detail-panel, .order-detail-panel) .admin-detail-grid .admin-detail-wide {
+.manager-shell
+  :is(.invoice-detail-panel, .order-detail-panel)
+  .admin-detail-grid
+  .admin-detail-wide {
   grid-column: 1;
 }
 
@@ -95,8 +98,8 @@
   margin-top: 14px;
 }
 
-.manager-shell .order-layout.has-detail tr:has(button[aria-expanded="true"]) td,
-.manager-shell .order-layout.has-detail .admin-order-card:has(button[aria-expanded="true"]) {
+.manager-shell .order-layout.has-detail tr:has(button[aria-expanded='true']) td,
+.manager-shell .order-layout.has-detail .admin-order-card:has(button[aria-expanded='true']) {
   background: color-mix(in srgb, var(--admin-input) 65%, var(--admin-card));
 }
 
@@ -247,7 +250,7 @@
   color: var(--admin-muted);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: .06em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 

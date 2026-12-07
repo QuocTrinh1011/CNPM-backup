@@ -18,13 +18,16 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ProductsYearlyReportService {
     private static final ZoneId REPORT_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
-    private static final String INCOME_AT = "CASE WHEN o.payment_method = 'COD' "
-            + "THEN COALESCE(o.cod_collected_at, o.created_at) "
-            + "ELSE COALESCE((SELECT p.updated_at FROM payments p WHERE p.order_id = o.order_id AND p.status = 'PAID'), o.created_at) END";
-    private static final String CAPTURED_ORDER = "o.status <> 'CANCELLED' AND (o.payment_status = 'PAID' OR "
-            + "(o.payment_method = 'COD' AND o.cod_collected_at IS NOT NULL))";
+    private static final String INCOME_AT =
+            "CASE WHEN o.payment_method = 'COD' "
+                    + "THEN COALESCE(o.cod_collected_at, o.created_at) "
+                    + "ELSE COALESCE((SELECT p.updated_at FROM payments p WHERE p.order_id = o.order_id AND p.status = 'PAID'), o.created_at) END";
+    private static final String CAPTURED_ORDER =
+            "o.status <> 'CANCELLED' AND (o.payment_status = 'PAID' OR "
+                    + "(o.payment_method = 'COD' AND o.cod_collected_at IS NOT NULL))";
 
-    private static final String PRODUCT_SALES_SQL = """
+    private static final String PRODUCT_SALES_SQL =
+            """
             SELECT p.product_id, p.name AS product_name,
                    CAST(EXTRACT(YEAR FROM (%s AT TIME ZONE 'Asia/Ho_Chi_Minh')) AS INTEGER) AS report_year,
                    COALESCE(SUM(i.quantity), 0) AS quantity_sold,
@@ -37,7 +40,8 @@ public class ProductsYearlyReportService {
               AND %s < :toExclusive
             GROUP BY p.product_id, p.name, report_year
             ORDER BY p.name, report_year
-            """.formatted(INCOME_AT, CAPTURED_ORDER, INCOME_AT, INCOME_AT);
+            """
+                    .formatted(INCOME_AT, CAPTURED_ORDER, INCOME_AT, INCOME_AT);
 
     private final NamedParameterJdbcTemplate db;
 
@@ -48,31 +52,46 @@ public class ProductsYearlyReportService {
     @Transactional(readOnly = true)
     public Report report() {
         int currentYear = LocalDate.now(REPORT_ZONE).getYear();
-        List<Integer> years = List.of(currentYear - 3, currentYear - 2, currentYear - 1, currentYear);
-        Instant fromInclusive = LocalDate.of(years.getFirst(), 1, 1).atStartOfDay(REPORT_ZONE).toInstant();
-        Instant toExclusive = LocalDate.of(currentYear + 1, 1, 1).atStartOfDay(REPORT_ZONE).toInstant();
-        Map<String, Object> bounds = Map.of(
-                "fromInclusive", Timestamp.from(fromInclusive),
-                "toExclusive", Timestamp.from(toExclusive));
+        List<Integer> years =
+                List.of(currentYear - 3, currentYear - 2, currentYear - 1, currentYear);
+        Instant fromInclusive =
+                LocalDate.of(years.getFirst(), 1, 1).atStartOfDay(REPORT_ZONE).toInstant();
+        Instant toExclusive =
+                LocalDate.of(currentYear + 1, 1, 1).atStartOfDay(REPORT_ZONE).toInstant();
+        Map<String, Object> bounds =
+                Map.of(
+                        "fromInclusive", Timestamp.from(fromInclusive),
+                        "toExclusive", Timestamp.from(toExclusive));
 
         Map<ProductKey, ProductTotals> totals = new LinkedHashMap<>();
         for (Map<String, Object> row : db.queryForList(PRODUCT_SALES_SQL, bounds)) {
             long productId = number(row.get("product_id"));
             String name = string(row.get("product_name"));
             ProductKey key = new ProductKey(productId, name);
-            ProductTotals product = totals.computeIfAbsent(key,
-                    ignored -> new ProductTotals(productId, name, years.size()));
+            ProductTotals product =
+                    totals.computeIfAbsent(
+                            key, ignored -> new ProductTotals(productId, name, years.size()));
             int yearIndex = Math.toIntExact(number(row.get("report_year"))) - years.getFirst();
             if (yearIndex >= 0 && yearIndex < years.size()) {
-                product.add(yearIndex, number(row.get("quantity_sold")), decimal(row.get("total_revenue")));
+                product.add(
+                        yearIndex,
+                        number(row.get("quantity_sold")),
+                        decimal(row.get("total_revenue")));
             }
         }
-        List<ProductSales> products = totals.values().stream()
-                .map(ProductTotals::toReport)
-                .sorted(Comparator.comparing(ProductSales::totalRevenue).reversed()
-                        .thenComparing(Comparator.comparingLong(ProductSales::totalQuantity).reversed())
-                        .thenComparing(row -> row.productName().toLowerCase(Locale.ROOT)))
-                .toList();
+        List<ProductSales> products =
+                totals.values().stream()
+                        .map(ProductTotals::toReport)
+                        .sorted(
+                                Comparator.comparing(ProductSales::totalRevenue)
+                                        .reversed()
+                                        .thenComparing(
+                                                Comparator.comparingLong(
+                                                                ProductSales::totalQuantity)
+                                                        .reversed())
+                                        .thenComparing(
+                                                row -> row.productName().toLowerCase(Locale.ROOT)))
+                        .toList();
         return new Report(currentYear, years, products);
     }
 
@@ -92,8 +111,13 @@ public class ProductsYearlyReportService {
 
     public record Report(int currentYear, List<Integer> years, List<ProductSales> annualProducts) {}
 
-    public record ProductSales(long productId, String productName, List<Long> yearlyQuantities,
-                               List<BigDecimal> yearlyRevenue, long totalQuantity, BigDecimal totalRevenue) {}
+    public record ProductSales(
+            long productId,
+            String productName,
+            List<Long> yearlyQuantities,
+            List<BigDecimal> yearlyRevenue,
+            long totalQuantity,
+            BigDecimal totalRevenue) {}
 
     private record ProductKey(long productId, String productName) {}
 
@@ -109,7 +133,8 @@ public class ProductsYearlyReportService {
             this.productId = productId;
             this.productName = productName;
             this.yearlyQuantities = new ArrayList<>(java.util.Collections.nCopies(yearCount, 0L));
-            this.yearlyRevenue = new ArrayList<>(java.util.Collections.nCopies(yearCount, BigDecimal.ZERO));
+            this.yearlyRevenue =
+                    new ArrayList<>(java.util.Collections.nCopies(yearCount, BigDecimal.ZERO));
         }
 
         private void add(int index, long quantity, BigDecimal revenue) {
@@ -120,8 +145,13 @@ public class ProductsYearlyReportService {
         }
 
         private ProductSales toReport() {
-            return new ProductSales(productId, productName, List.copyOf(yearlyQuantities),
-                    List.copyOf(yearlyRevenue), totalQuantity, totalRevenue);
+            return new ProductSales(
+                    productId,
+                    productName,
+                    List.copyOf(yearlyQuantities),
+                    List.copyOf(yearlyRevenue),
+                    totalQuantity,
+                    totalRevenue);
         }
     }
 }

@@ -45,8 +45,9 @@ class WebConfigTest {
 
     private AnnotationConfigApplicationContext startContext(String corsOrigins) {
         var context = new AnnotationConfigApplicationContext();
-        context.getEnvironment().getPropertySources().addFirst(
-                new MapPropertySource("test", Map.of("CORS_ORIGINS", corsOrigins)));
+        context.getEnvironment()
+                .getPropertySources()
+                .addFirst(new MapPropertySource("test", Map.of("CORS_ORIGINS", corsOrigins)));
         context.register(WebConfig.class);
         context.refresh();
         return context;

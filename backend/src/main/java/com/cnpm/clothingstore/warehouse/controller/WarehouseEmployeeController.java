@@ -24,25 +24,31 @@ public class WarehouseEmployeeController {
     private final WarehouseWorkService work;
     private final FinishedGoodsTransferService finishedGoods;
 
-    public WarehouseEmployeeController(WarehouseEmployeeAccessService access, WarehouseWorkService work,
-                                       FinishedGoodsTransferService finishedGoods) {
+    public WarehouseEmployeeController(
+            WarehouseEmployeeAccessService access,
+            WarehouseWorkService work,
+            FinishedGoodsTransferService finishedGoods) {
         this.access = access;
         this.work = work;
         this.finishedGoods = finishedGoods;
     }
 
     @GetMapping("/plans")
-    public WarehouseWorkService.PlanPage plans(@RequestHeader("Authorization") String authorization,
-                                               @RequestParam(defaultValue = "0") int page,
-                                               @RequestParam(defaultValue = "20") int size) {
-        return work.myPlans(access.requireWarehouseEmployee(authorization).getEmployeeId(), page, size);
+    public WarehouseWorkService.PlanPage plans(
+            @RequestHeader("Authorization") String authorization,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return work.myPlans(
+                access.requireWarehouseEmployee(authorization).getEmployeeId(), page, size);
     }
 
     @GetMapping("/material-requests")
-    public WarehouseWorkService.RequestPage materialRequests(@RequestHeader("Authorization") String authorization,
-                                                             @RequestParam(defaultValue = "0") int page,
-                                                             @RequestParam(defaultValue = "20") int size) {
-        return work.myIssueRequests(access.requireWarehouseEmployee(authorization).getEmployeeId(), page, size);
+    public WarehouseWorkService.RequestPage materialRequests(
+            @RequestHeader("Authorization") String authorization,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return work.myIssueRequests(
+                access.requireWarehouseEmployee(authorization).getEmployeeId(), page, size);
     }
 
     @PostMapping("/material-requests")
@@ -55,23 +61,27 @@ public class WarehouseEmployeeController {
 
     @PostMapping("/plans/{planId}/production-runs")
     @ResponseStatus(HttpStatus.CREATED)
-    public WarehouseWorkService.RunView productionRun(@RequestHeader("Authorization") String authorization,
-                                                      @PathVariable Long planId,
-                                                      @Valid @RequestBody WarehouseWorkService.ProductionInput input) {
+    public WarehouseWorkService.RunView productionRun(
+            @RequestHeader("Authorization") String authorization,
+            @PathVariable Long planId,
+            @Valid @RequestBody WarehouseWorkService.ProductionInput input) {
         return work.produce(access.requireWarehouseEmployee(authorization), planId, input);
     }
 
     @GetMapping("/material-returns")
-    public WarehouseWorkService.ReturnPage materialReturns(@RequestHeader("Authorization") String authorization,
-                                                           @RequestParam(defaultValue = "0") int page,
-                                                           @RequestParam(defaultValue = "20") int size) {
-        return work.myReturns(access.requireWarehouseEmployee(authorization).getEmployeeId(), page, size);
+    public WarehouseWorkService.ReturnPage materialReturns(
+            @RequestHeader("Authorization") String authorization,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return work.myReturns(
+                access.requireWarehouseEmployee(authorization).getEmployeeId(), page, size);
     }
 
     @PostMapping("/plans/{planId}/material-returns")
     @ResponseStatus(HttpStatus.CREATED)
     public WarehouseWorkService.ReturnView createMaterialReturn(
-            @RequestHeader("Authorization") String authorization, @PathVariable Long planId,
+            @RequestHeader("Authorization") String authorization,
+            @PathVariable Long planId,
             @Valid @RequestBody WarehouseWorkService.ReturnRequestInput input) {
         return work.createReturn(access.requireWarehouseEmployee(authorization), planId, input);
     }
@@ -79,8 +89,10 @@ public class WarehouseEmployeeController {
     @GetMapping("/finished-goods-requests")
     public FinishedGoodsTransferService.RequestPage finishedGoodsRequests(
             @RequestHeader("Authorization") String authorization,
-            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return finishedGoods.myRequests(access.requireWarehouseEmployee(authorization).getEmployeeId(), page, size);
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return finishedGoods.myRequests(
+                access.requireWarehouseEmployee(authorization).getEmployeeId(), page, size);
     }
 
     @PostMapping("/finished-goods-requests")

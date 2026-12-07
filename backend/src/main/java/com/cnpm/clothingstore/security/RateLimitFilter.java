@@ -18,10 +18,16 @@ import java.util.stream.Collectors;
 
 /** Two-tier rate limiter: a per-IP token bucket on every API request, and a per-IP+account limit on failed auth attempts. */
 final class RateLimitFilter extends OncePerRequestFilter {
-    private static final Set<String> AUTH_PATHS = Set.of(
-            "/api/auth/login", "/api/auth/register", "/api/auth/refresh", "/api/auth/forgot-password",
-            "/api/auth/reset-password", "/api/auth/change-password",
-            "/api/admin/auth/login", "/api/manager/auth/login");
+    private static final Set<String> AUTH_PATHS =
+            Set.of(
+                    "/api/auth/login",
+                    "/api/auth/register",
+                    "/api/auth/refresh",
+                    "/api/auth/forgot-password",
+                    "/api/auth/reset-password",
+                    "/api/auth/change-password",
+                    "/api/admin/auth/login",
+                    "/api/manager/auth/login");
     private static final String WEBHOOK_PATH = "/api/payments/payos/webhook";
 
     private final RateLimitStore store;
@@ -30,32 +36,57 @@ final class RateLimitFilter extends OncePerRequestFilter {
     private final int maxBodyBytes;
     private final Set<String> trustedProxyIps;
 
-    RateLimitFilter(RateLimitStore store, ObjectMapper mapper, boolean enabled, int maxBodyBytes, String trustedProxies) {
+    RateLimitFilter(
+            RateLimitStore store,
+            ObjectMapper mapper,
+            boolean enabled,
+            int maxBodyBytes,
+            String trustedProxies) {
         this.store = store;
         this.mapper = mapper;
         this.enabled = enabled;
         this.maxBodyBytes = maxBodyBytes;
-        this.trustedProxyIps = Arrays.stream(trustedProxies.split(","))
-                .map(RateLimitFilter::canonicalIp)
-                .filter(ip -> ip != null)
-                .collect(Collectors.toUnmodifiableSet());
+        this.trustedProxyIps =
+                Arrays.stream(trustedProxies.split(","))
+                        .map(RateLimitFilter::canonicalIp)
+                        .filter(ip -> ip != null)
+                        .collect(Collectors.toUnmodifiableSet());
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
+    protected void doFilterInternal(
+            HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
         String path = request.getRequestURI();
         boolean webhook = "POST".equals(request.getMethod()) && WEBHOOK_PATH.equals(path);
-        if (!enabled || "OPTIONS".equalsIgnoreCase(request.getMethod()) || webhook) { chain.doFilter(request, response); return; }
+        if (!enabled || "OPTIONS".equalsIgnoreCase(request.getMethod()) || webhook) {
+            chain.doFilter(request, response);
+            return;
+        }
 
         CachedBodyRequest wrapped = new CachedBodyRequest(request, maxBodyBytes);
-        if (wrapped.bodyTooLarge()) { writeJsonError(response, 413, "PAYLOAD_TOO_LARGE", "Payload quá lớn. Giới hạn " + maxBodyBytes / 1024 + " KB.", null); return; }
+        if (wrapped.bodyTooLarge()) {
+            writeJsonError(
+                    response,
+                    413,
+                    "PAYLOAD_TOO_LARGE",
+                    "Payload quá lớn. Giới hạn " + maxBodyBytes / 1024 + " KB.",
+                    null);
+            return;
+        }
         String ipHash = TokenDigests.sha256(clientIp(request));
-        if (!store.tryConsumeGlobal(ipHash)) { write429(response, store.globalRetryAfterSeconds(ipHash)); return; }
+        if (!store.tryConsumeGlobal(ipHash)) {
+            write429(response, store.globalRetryAfterSeconds(ipHash));
+            return;
+        }
 
         String authKey = null;
         if ("POST".equals(request.getMethod()) && AUTH_PATHS.contains(path)) {
             authKey = authKey(ipHash, wrapped);
-            if (store.isAuthBlocked(authKey)) { write429(response, store.authRetryAfterSeconds(authKey)); return; }
+            if (store.isAuthBlocked(authKey)) {
+                write429(response, store.authRetryAfterSeconds(authKey));
+                return;
+            }
         }
 
         chain.doFilter(wrapped, response);
@@ -70,7 +101,8 @@ final class RateLimitFilter extends OncePerRequestFilter {
                 JsonNode node = mapper.readTree(body);
                 email = node.path("email").asText(null);
             }
-        } catch (Exception ignored) { }
+        } catch (Exception ignored) {
+        }
         if (email == null || email.isBlank()) return ipHash + ":noemail";
         return ipHash + ":" + TokenDigests.sha256(email.trim().toLowerCase(Locale.ROOT));
     }
@@ -100,7 +132,8 @@ final class RateLimitFilter extends OncePerRequestFilter {
         if (octets.length == 4) {
             StringBuilder canonical = new StringBuilder();
             for (String octet : octets) {
-                if (!octet.matches("[0-9]{1,3}") || (octet.length() > 1 && octet.charAt(0) == '0')) return null;
+                if (!octet.matches("[0-9]{1,3}") || (octet.length() > 1 && octet.charAt(0) == '0'))
+                    return null;
                 int number;
                 try {
                     number = Integer.parseInt(octet);
@@ -121,11 +154,23 @@ final class RateLimitFilter extends OncePerRequestFilter {
         }
     }
 
-    private static void write429(HttpServletResponse response, long retryAfterSeconds) throws IOException {
-        writeJsonError(response, 429, "RATE_LIMITED", "Quá nhiều yêu cầu. Vui lòng thử lại sau.", String.valueOf(retryAfterSeconds));
+    private static void write429(HttpServletResponse response, long retryAfterSeconds)
+            throws IOException {
+        writeJsonError(
+                response,
+                429,
+                "RATE_LIMITED",
+                "Quá nhiều yêu cầu. Vui lòng thử lại sau.",
+                String.valueOf(retryAfterSeconds));
     }
 
-    private static void writeJsonError(HttpServletResponse response, int status, String code, String message, String retryAfter) throws IOException {
+    private static void writeJsonError(
+            HttpServletResponse response,
+            int status,
+            String code,
+            String message,
+            String retryAfter)
+            throws IOException {
         response.setStatus(status);
         if (retryAfter != null) response.setHeader("Retry-After", retryAfter);
         response.setContentType("application/json;charset=UTF-8");

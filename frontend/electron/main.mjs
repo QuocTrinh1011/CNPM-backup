@@ -9,7 +9,11 @@ import { createActiveApiConfig } from './api-config.mjs';
 import { registerDesktopConfigIpc } from './config-ipc.mjs';
 import { createConfigStore } from './config-store.mjs';
 import { installNavigationGuards } from './external-links.mjs';
-import { classifyAppRequest, resolveDistPath, withDesktopContentSecurityPolicy } from './protocol-router.mjs';
+import {
+  classifyAppRequest,
+  resolveDistPath,
+  withDesktopContentSecurityPolicy,
+} from './protocol-router.mjs';
 import { createRefreshCookieStore } from './refresh-cookie-store.mjs';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
@@ -21,10 +25,12 @@ const testUserData = process.env.DESKTOP_E2E_USER_DATA;
 const testStartRoute = process.env.DESKTOP_E2E_START_ROUTE;
 if (testUserData) app.setPath('userData', testUserData);
 
-protocol.registerSchemesAsPrivileged([{
-  scheme: 'app',
-  privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true },
-}]);
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'app',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true },
+  },
+]);
 
 const cookieStore = createRefreshCookieStore();
 const authCookieObservations = [];
@@ -41,7 +47,11 @@ function desktopAssetExists(pathname) {
   if (testFixture) return pathname === '/index.html' || pathname === '/test/auth-fixture.js';
   const filePath = resolveDistPath(distRoot, pathname);
   if (!filePath || !existsSync(filePath)) return false;
-  try { return statSync(filePath).isFile(); } catch { return false; }
+  try {
+    return statSync(filePath).isFile();
+  } catch {
+    return false;
+  }
 }
 
 const contentTypes = new Map([
@@ -61,15 +71,17 @@ const contentTypes = new Map([
 ]);
 
 async function readAsset(pathname) {
-  const filePath = testFixture && pathname === '/index.html'
-    ? path.join(currentDir, 'test', 'auth-fixture.html')
-    : testFixture && pathname === '/test/auth-fixture.js'
-      ? path.join(currentDir, 'test', 'auth-fixture.js')
-      : resolveDistPath(distRoot, pathname);
+  const filePath =
+    testFixture && pathname === '/index.html'
+      ? path.join(currentDir, 'test', 'auth-fixture.html')
+      : testFixture && pathname === '/test/auth-fixture.js'
+        ? path.join(currentDir, 'test', 'auth-fixture.js')
+        : resolveDistPath(distRoot, pathname);
   if (!filePath) return new Response('Not found', { status: 404 });
   try {
     const body = await readFileAsync(filePath);
-    const contentType = contentTypes.get(path.extname(filePath).toLowerCase()) || 'application/octet-stream';
+    const contentType =
+      contentTypes.get(path.extname(filePath).toLowerCase()) || 'application/octet-stream';
     return new Response(body, { headers: { 'Content-Type': contentType } });
   } catch {
     return new Response('Not found', { status: 404 });
@@ -78,20 +90,30 @@ async function readAsset(pathname) {
 
 async function appProtocolResponse(request) {
   const classification = classifyAppRequest(request.url, desktopAssetExists);
-  if (classification.kind === 'reject') return withDesktopContentSecurityPolicy(new Response('Not found', { status: 404 }));
+  if (classification.kind === 'reject')
+    return withDesktopContentSecurityPolicy(new Response('Not found', { status: 404 }));
   const url = new URL(request.url);
   if (testFixture && url.pathname === '/__test/observations') {
     return withDesktopContentSecurityPolicy(Response.json(authCookieObservations));
   }
   if (classification.kind === 'api') {
     if (testFixture && url.pathname.endsWith('/refresh')) {
-      authCookieObservations.push({ pathname: url.pathname, browserCookiePresent: Boolean(request.headers.get('cookie')) });
+      authCookieObservations.push({
+        pathname: url.pathname,
+        browserCookiePresent: Boolean(request.headers.get('cookie')),
+      });
     }
     const apiBaseUrl = testFixture ? process.env.DESKTOP_E2E_API_URL : apiConfig.current();
     if (!apiBaseUrl) {
-      return withDesktopContentSecurityPolicy(Response.json({ code: 'DESKTOP_CONFIG_REQUIRED' }, { status: 503 }));
+      return withDesktopContentSecurityPolicy(
+        Response.json({ code: 'DESKTOP_CONFIG_REQUIRED' }, { status: 503 }),
+      );
     }
-    const response = await proxyApiRequest(request, { apiBaseUrl, cookieStore, fetchImpl: net.fetch });
+    const response = await proxyApiRequest(request, {
+      apiBaseUrl,
+      cookieStore,
+      fetchImpl: net.fetch,
+    });
     return withDesktopContentSecurityPolicy(response);
   }
   const response = await readAsset(classification.path);
@@ -113,16 +135,18 @@ function createWindow() {
   });
   installNavigationGuards(window.webContents, shell);
   if (!testFixture) {
-    Menu.setApplicationMenu(Menu.buildFromTemplate([
-      {
-        label: 'Cổng',
-        submenu: [
-          { label: 'Khách hàng', click: () => window.loadURL('app://desktop/') },
-          { label: 'Quản trị', click: () => window.loadURL('app://desktop/admin') },
-          { label: 'Quản lý', click: () => window.loadURL('app://desktop/manager') },
-        ],
-      },
-    ]));
+    Menu.setApplicationMenu(
+      Menu.buildFromTemplate([
+        {
+          label: 'Cổng',
+          submenu: [
+            { label: 'Khách hàng', click: () => window.loadURL('app://desktop/') },
+            { label: 'Quản trị', click: () => window.loadURL('app://desktop/admin') },
+            { label: 'Quản lý', click: () => window.loadURL('app://desktop/manager') },
+          ],
+        },
+      ]),
+    );
   }
   const initialRoute = ['/admin', '/manager'].includes(testStartRoute) ? testStartRoute : '/';
   void window.loadURL(`app://desktop${initialRoute}`);
@@ -136,7 +160,7 @@ if (!squirrelStartupEvent) {
     await apiConfig.initialize();
     registerDesktopConfigIpc(ipcMain, {
       apiConfig,
-      onSaved: event => BrowserWindow.fromWebContents(event.sender)?.webContents.reload(),
+      onSaved: (event) => BrowserWindow.fromWebContents(event.sender)?.webContents.reload(),
     });
     createWindow();
   });

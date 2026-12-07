@@ -23,16 +23,17 @@ public class SupplierController {
     }
 
     @GetMapping({"/api/admin/suppliers", "/api/manager/suppliers"})
-    public Page<Supplier> suppliers(@RequestParam(defaultValue = "") String q,
-                                    @RequestParam(defaultValue = "") String code,
-                                    @RequestParam(defaultValue = "") String email,
-                                    @RequestParam(defaultValue = "") String phone,
-                                    @RequestParam(defaultValue = "") String address,
-                                    @RequestParam(required = false) Boolean active,
-                                    @RequestParam(defaultValue = "0") int page,
-                                    @RequestParam(defaultValue = "20") int size,
-                                    @RequestParam(defaultValue = "name") String sort,
-                                    @RequestParam(defaultValue = "false") boolean desc) {
+    public Page<Supplier> suppliers(
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "") String code,
+            @RequestParam(defaultValue = "") String email,
+            @RequestParam(defaultValue = "") String phone,
+            @RequestParam(defaultValue = "") String address,
+            @RequestParam(required = false) Boolean active,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sort,
+            @RequestParam(defaultValue = "false") boolean desc) {
         return service.suppliers(q, code, email, phone, address, active, page, size, sort, desc);
     }
 

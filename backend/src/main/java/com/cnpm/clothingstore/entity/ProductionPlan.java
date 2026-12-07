@@ -70,33 +70,120 @@ public class ProductionPlan {
     @OrderBy("id ASC")
     private List<ProductionPlanMaterial> materials = new ArrayList<>();
 
-    public Long getId() { return id; }
-    public String getPlanCode() { return planCode; }
-    public void setPlanCode(String planCode) { this.planCode = planCode; }
-    public Product getProduct() { return product; }
-    public void setProduct(Product product) { this.product = product; }
-    public ProductRecipe getRecipe() { return recipe; }
-    public void setRecipe(ProductRecipe recipe) { this.recipe = recipe; }
-    public int getTargetQuantity() { return targetQuantity; }
-    public void setTargetQuantity(int targetQuantity) { this.targetQuantity = targetQuantity; }
-    public int getCompletedQuantity() { return completedQuantity; }
-    public void setCompletedQuantity(int completedQuantity) { this.completedQuantity = completedQuantity; }
-    public EmployeeProfile getAssignedEmployee() { return assignedEmployee; }
-    public void setAssignedEmployee(EmployeeProfile assignedEmployee) { this.assignedEmployee = assignedEmployee; }
-    public LocalDate getDueDate() { return dueDate; }
-    public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-    public String getNote() { return note; }
-    public void setNote(String note) { this.note = note; }
-    public Long getCreatedBy() { return createdBy; }
-    public void setCreatedBy(Long createdBy) { this.createdBy = createdBy; }
-    public Instant getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
-    public Instant getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
-    public Instant getClosedAt() { return closedAt; }
-    public void setClosedAt(Instant closedAt) { this.closedAt = closedAt; }
-    public List<ProductionPlanMaterial> getMaterials() { return materials; }
-    public void addMaterial(ProductionPlanMaterial material) { materials.add(material); material.setPlan(this); }
+    public Long getId() {
+        return id;
+    }
+
+    public String getPlanCode() {
+        return planCode;
+    }
+
+    public void setPlanCode(String planCode) {
+        this.planCode = planCode;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public void setProduct(Product product) {
+        this.product = product;
+    }
+
+    public ProductRecipe getRecipe() {
+        return recipe;
+    }
+
+    public void setRecipe(ProductRecipe recipe) {
+        this.recipe = recipe;
+    }
+
+    public int getTargetQuantity() {
+        return targetQuantity;
+    }
+
+    public void setTargetQuantity(int targetQuantity) {
+        this.targetQuantity = targetQuantity;
+    }
+
+    public int getCompletedQuantity() {
+        return completedQuantity;
+    }
+
+    public void setCompletedQuantity(int completedQuantity) {
+        this.completedQuantity = completedQuantity;
+    }
+
+    public EmployeeProfile getAssignedEmployee() {
+        return assignedEmployee;
+    }
+
+    public void setAssignedEmployee(EmployeeProfile assignedEmployee) {
+        this.assignedEmployee = assignedEmployee;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public Long getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(Long createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public Instant getClosedAt() {
+        return closedAt;
+    }
+
+    public void setClosedAt(Instant closedAt) {
+        this.closedAt = closedAt;
+    }
+
+    public List<ProductionPlanMaterial> getMaterials() {
+        return materials;
+    }
+
+    public void addMaterial(ProductionPlanMaterial material) {
+        materials.add(material);
+        material.setPlan(this);
+    }
 }

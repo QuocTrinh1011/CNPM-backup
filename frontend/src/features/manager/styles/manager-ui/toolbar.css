@@ -127,7 +127,10 @@
   font-size: 14px;
   font-weight: 650;
   cursor: pointer;
-  transition: border-color var(--manager-transition), color var(--manager-transition), background-color var(--manager-transition);
+  transition:
+    border-color var(--manager-transition),
+    color var(--manager-transition),
+    background-color var(--manager-transition);
 }
 
 .manager-shell .manager-filter-toggle:hover {

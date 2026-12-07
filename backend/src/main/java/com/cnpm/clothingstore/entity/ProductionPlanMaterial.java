@@ -50,25 +50,87 @@ public class ProductionPlanMaterial {
     @Column(name = "returned_quantity", nullable = false, precision = 15, scale = 3)
     private BigDecimal returnedQuantity = BigDecimal.ZERO.setScale(3);
 
-    public Long getId() { return id; }
-    public ProductionPlan getPlan() { return plan; }
-    public void setPlan(ProductionPlan plan) { this.plan = plan; }
-    public RawMaterial getMaterial() { return material; }
-    public void setMaterial(RawMaterial material) { this.material = material; }
-    public String getMaterialCode() { return materialCode; }
-    public void setMaterialCode(String materialCode) { this.materialCode = materialCode; }
-    public String getMaterialName() { return materialName; }
-    public void setMaterialName(String materialName) { this.materialName = materialName; }
-    public String getUnit() { return unit; }
-    public void setUnit(String unit) { this.unit = unit; }
-    public BigDecimal getQuantityPerProduct() { return quantityPerProduct; }
-    public void setQuantityPerProduct(BigDecimal quantityPerProduct) { this.quantityPerProduct = quantityPerProduct; }
-    public BigDecimal getRequiredQuantity() { return requiredQuantity; }
-    public void setRequiredQuantity(BigDecimal requiredQuantity) { this.requiredQuantity = requiredQuantity; }
-    public BigDecimal getAllocatedQuantity() { return allocatedQuantity; }
-    public void setAllocatedQuantity(BigDecimal allocatedQuantity) { this.allocatedQuantity = allocatedQuantity; }
-    public BigDecimal getConsumedQuantity() { return consumedQuantity; }
-    public void setConsumedQuantity(BigDecimal consumedQuantity) { this.consumedQuantity = consumedQuantity; }
-    public BigDecimal getReturnedQuantity() { return returnedQuantity; }
-    public void setReturnedQuantity(BigDecimal returnedQuantity) { this.returnedQuantity = returnedQuantity; }
+    public Long getId() {
+        return id;
+    }
+
+    public ProductionPlan getPlan() {
+        return plan;
+    }
+
+    public void setPlan(ProductionPlan plan) {
+        this.plan = plan;
+    }
+
+    public RawMaterial getMaterial() {
+        return material;
+    }
+
+    public void setMaterial(RawMaterial material) {
+        this.material = material;
+    }
+
+    public String getMaterialCode() {
+        return materialCode;
+    }
+
+    public void setMaterialCode(String materialCode) {
+        this.materialCode = materialCode;
+    }
+
+    public String getMaterialName() {
+        return materialName;
+    }
+
+    public void setMaterialName(String materialName) {
+        this.materialName = materialName;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = unit;
+    }
+
+    public BigDecimal getQuantityPerProduct() {
+        return quantityPerProduct;
+    }
+
+    public void setQuantityPerProduct(BigDecimal quantityPerProduct) {
+        this.quantityPerProduct = quantityPerProduct;
+    }
+
+    public BigDecimal getRequiredQuantity() {
+        return requiredQuantity;
+    }
+
+    public void setRequiredQuantity(BigDecimal requiredQuantity) {
+        this.requiredQuantity = requiredQuantity;
+    }
+
+    public BigDecimal getAllocatedQuantity() {
+        return allocatedQuantity;
+    }
+
+    public void setAllocatedQuantity(BigDecimal allocatedQuantity) {
+        this.allocatedQuantity = allocatedQuantity;
+    }
+
+    public BigDecimal getConsumedQuantity() {
+        return consumedQuantity;
+    }
+
+    public void setConsumedQuantity(BigDecimal consumedQuantity) {
+        this.consumedQuantity = consumedQuantity;
+    }
+
+    public BigDecimal getReturnedQuantity() {
+        return returnedQuantity;
+    }
+
+    public void setReturnedQuantity(BigDecimal returnedQuantity) {
+        this.returnedQuantity = returnedQuantity;
+    }
 }

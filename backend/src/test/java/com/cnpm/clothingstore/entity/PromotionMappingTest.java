@@ -39,7 +39,8 @@ class PromotionMappingTest {
         assertEquals(expected, type.getAnnotation(Table.class).name());
     }
 
-    private static void assertColumn(Class<?> type, String fieldName, String expected) throws ReflectiveOperationException {
+    private static void assertColumn(Class<?> type, String fieldName, String expected)
+            throws ReflectiveOperationException {
         Field field = type.getDeclaredField(fieldName);
         assertEquals(expected, field.getAnnotation(Column.class).name());
     }

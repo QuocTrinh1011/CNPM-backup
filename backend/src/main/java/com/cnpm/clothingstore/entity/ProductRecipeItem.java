@@ -38,17 +38,55 @@ public class ProductRecipeItem {
     @Column(name = "quantity_per_product", nullable = false, precision = 15, scale = 3)
     private BigDecimal quantityPerProduct;
 
-    public Long getId() { return id; }
-    public ProductRecipe getRecipe() { return recipe; }
-    public void setRecipe(ProductRecipe recipe) { this.recipe = recipe; }
-    public RawMaterial getMaterial() { return material; }
-    public void setMaterial(RawMaterial material) { this.material = material; }
-    public String getMaterialCode() { return materialCode; }
-    public void setMaterialCode(String materialCode) { this.materialCode = materialCode; }
-    public String getMaterialName() { return materialName; }
-    public void setMaterialName(String materialName) { this.materialName = materialName; }
-    public String getUnit() { return unit; }
-    public void setUnit(String unit) { this.unit = unit; }
-    public BigDecimal getQuantityPerProduct() { return quantityPerProduct; }
-    public void setQuantityPerProduct(BigDecimal quantityPerProduct) { this.quantityPerProduct = quantityPerProduct; }
+    public Long getId() {
+        return id;
+    }
+
+    public ProductRecipe getRecipe() {
+        return recipe;
+    }
+
+    public void setRecipe(ProductRecipe recipe) {
+        this.recipe = recipe;
+    }
+
+    public RawMaterial getMaterial() {
+        return material;
+    }
+
+    public void setMaterial(RawMaterial material) {
+        this.material = material;
+    }
+
+    public String getMaterialCode() {
+        return materialCode;
+    }
+
+    public void setMaterialCode(String materialCode) {
+        this.materialCode = materialCode;
+    }
+
+    public String getMaterialName() {
+        return materialName;
+    }
+
+    public void setMaterialName(String materialName) {
+        this.materialName = materialName;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = unit;
+    }
+
+    public BigDecimal getQuantityPerProduct() {
+        return quantityPerProduct;
+    }
+
+    public void setQuantityPerProduct(BigDecimal quantityPerProduct) {
+        this.quantityPerProduct = quantityPerProduct;
+    }
 }

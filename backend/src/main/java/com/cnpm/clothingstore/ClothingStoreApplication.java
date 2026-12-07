@@ -7,5 +7,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication
 @EnableScheduling
 public class ClothingStoreApplication {
-  public static void main(String[] args) { SpringApplication.run(ClothingStoreApplication.class, args); }
+    public static void main(String[] args) {
+        SpringApplication.run(ClothingStoreApplication.class, args);
+    }
 }

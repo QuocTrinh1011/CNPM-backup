@@ -17,12 +17,24 @@ public record WarehouseReportDto(
         List<BalanceLine> balances,
         List<MovementTotal> movementTotals) {
 
-    public record BalanceLine(String itemType, Long itemId, String itemCode, String itemName,
-                              String unit, String location, Long scopeId,
-                              BigDecimal openingQuantity, BigDecimal incomingQuantity,
-                              BigDecimal outgoingQuantity, BigDecimal closingQuantity) {}
+    public record BalanceLine(
+            String itemType,
+            Long itemId,
+            String itemCode,
+            String itemName,
+            String unit,
+            String location,
+            Long scopeId,
+            BigDecimal openingQuantity,
+            BigDecimal incomingQuantity,
+            BigDecimal outgoingQuantity,
+            BigDecimal closingQuantity) {}
 
-    public record MovementTotal(String itemType, String location, String movementType,
-                                BigDecimal incomingQuantity, BigDecimal outgoingQuantity,
-                                BigDecimal netQuantity) {}
+    public record MovementTotal(
+            String itemType,
+            String location,
+            String movementType,
+            BigDecimal incomingQuantity,
+            BigDecimal outgoingQuantity,
+            BigDecimal netQuantity) {}
 }

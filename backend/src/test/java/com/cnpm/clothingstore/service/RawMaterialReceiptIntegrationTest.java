@@ -43,15 +43,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:rawMaterialReceipt;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
-        "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "app.rate-limit.enabled=false"
-})
+@SpringBootTest(
+        properties = {
+            "spring.datasource.url=jdbc:h2:mem:rawMaterialReceipt;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000",
+            "spring.datasource.driver-class-name=org.h2.Driver",
+            "spring.datasource.username=sa",
+            "spring.datasource.password=",
+            "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
+            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "app.rate-limit.enabled=false"
+        })
 @AutoConfigureMockMvc
 class RawMaterialReceiptIntegrationTest {
     private static final String PASSWORD = "WarehouseTest123!";
@@ -92,24 +93,35 @@ class RawMaterialReceiptIntegrationTest {
     void receivingMaterialPersistsSupplierSnapshotBalanceReceiptAndLedger() throws Exception {
         long materialId = createMaterial("MAT-" + UUID.randomUUID(), "Cotton fabric", "m");
         long receiptCountBefore = receipts.count();
-        String response = mvc.perform(post("/api/manager/raw-material-receipts")
-                        .header("Authorization", managerToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(receiptJson(supplierId, materialId, "4.000", "125.50")))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.supplierId").value(supplierId))
-                .andExpect(jsonPath("$.supplierName").value("Material supplier"))
-                .andExpect(jsonPath("$.note").value("test receipt"))
-                .andExpect(jsonPath("$.totalCost").value(502.00))
-                .andExpect(jsonPath("$.items[0].quantity").value(4.000))
-                .andExpect(jsonPath("$.items[0].lineTotal").value(502.00))
-                .andReturn().getResponse().getContentAsString();
+        String response =
+                mvc.perform(
+                                post("/api/manager/raw-material-receipts")
+                                        .header("Authorization", managerToken)
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(
+                                                receiptJson(
+                                                        supplierId, materialId, "4.000", "125.50")))
+                        .andExpect(status().isCreated())
+                        .andExpect(jsonPath("$.supplierId").value(supplierId))
+                        .andExpect(jsonPath("$.supplierName").value("Material supplier"))
+                        .andExpect(jsonPath("$.note").value("test receipt"))
+                        .andExpect(jsonPath("$.totalCost").value(502.00))
+                        .andExpect(jsonPath("$.items[0].quantity").value(4.000))
+                        .andExpect(jsonPath("$.items[0].lineTotal").value(502.00))
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString();
         long receiptId = ((Number) com.jayway.jsonpath.JsonPath.read(response, "$.id")).longValue();
 
-        assertEquals(new BigDecimal("4.000"), materials.findById(materialId).orElseThrow().getAvailableQuantity());
+        assertEquals(
+                new BigDecimal("4.000"),
+                materials.findById(materialId).orElseThrow().getAvailableQuantity());
         assertEquals(receiptCountBefore + 1, receipts.count());
-        var ledgerRows = movements.findAllByMovementTypeAndReferenceTypeAndReferenceId(
-                InventoryMovementType.RAW_MATERIAL_RECEIPT, "RAW_MATERIAL_RECEIPT", receiptId);
+        var ledgerRows =
+                movements.findAllByMovementTypeAndReferenceTypeAndReferenceId(
+                        InventoryMovementType.RAW_MATERIAL_RECEIPT,
+                        "RAW_MATERIAL_RECEIPT",
+                        receiptId);
         assertEquals(1, ledgerRows.size());
         assertEquals(InventoryItemType.MATERIAL, ledgerRows.getFirst().getItemType());
         assertEquals(materialId, ledgerRows.getFirst().getItemId());
@@ -118,10 +130,13 @@ class RawMaterialReceiptIntegrationTest {
         assertEquals(new BigDecimal("4.000"), ledgerRows.getFirst().getQuantityAfter());
         assertEquals(managerId, ledgerRows.getFirst().getActorId());
         assertEquals("MANAGER_WAREHOUSE", ledgerRows.getFirst().getActorRole());
-        mvc.perform(get("/api/manager/raw-material-receipts/" + receiptId)
-                        .header("Authorization", managerToken))
+        mvc.perform(
+                        get("/api/manager/raw-material-receipts/" + receiptId)
+                                .header("Authorization", managerToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items[0].materialCode").value(materials.findById(materialId).orElseThrow().getCode()));
+                .andExpect(
+                        jsonPath("$.items[0].materialCode")
+                                .value(materials.findById(materialId).orElseThrow().getCode()));
     }
 
     @Test
@@ -129,17 +144,25 @@ class RawMaterialReceiptIntegrationTest {
         long materialId = createMaterial("MAT-" + UUID.randomUUID(), "Cotton fabric", "m");
         long receiptCountBefore = receipts.count();
         long movementCountBefore = movements.count();
-        String body = """
+        String body =
+                """
                 {"supplierId":%d,"receivedAt":"%s","items":[
                   {"materialId":%d,"quantity":1,"unitCost":10},
                   {"materialId":%d,"quantity":2,"unitCost":10}]}
-                """.formatted(supplierId, Instant.now().minusSeconds(60), materialId, materialId);
+                """
+                        .formatted(
+                                supplierId, Instant.now().minusSeconds(60), materialId, materialId);
 
-        mvc.perform(post("/api/manager/raw-material-receipts")
-                        .header("Authorization", managerToken).contentType(MediaType.APPLICATION_JSON).content(body))
+        mvc.perform(
+                        post("/api/manager/raw-material-receipts")
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(body))
                 .andExpect(status().isBadRequest());
 
-        assertEquals(BigDecimal.ZERO.setScale(3), materials.findById(materialId).orElseThrow().getAvailableQuantity());
+        assertEquals(
+                BigDecimal.ZERO.setScale(3),
+                materials.findById(materialId).orElseThrow().getAvailableQuantity());
         assertEquals(receiptCountBefore, receipts.count());
         assertEquals(movementCountBefore, movements.count());
     }
@@ -149,32 +172,40 @@ class RawMaterialReceiptIntegrationTest {
         long materialId = createMaterial("MAT-" + UUID.randomUUID(), "Cotton fabric", "m");
         long receiptCountBefore = receipts.count();
         long movementCountBefore = movements.count();
-        mvc.perform(post("/api/manager/raw-material-receipts")
-                        .header("Authorization", managerToken).contentType(MediaType.APPLICATION_JSON)
-                        .content(receiptJson(999999L, materialId, "1.000", "10.00")))
+        mvc.perform(
+                        post("/api/manager/raw-material-receipts")
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(receiptJson(999999L, materialId, "1.000", "10.00")))
                 .andExpect(status().isNotFound());
 
         Supplier inactiveSupplier = suppliers.findById(supplierId).orElseThrow();
         inactiveSupplier.active = false;
         suppliers.saveAndFlush(inactiveSupplier);
-        mvc.perform(post("/api/manager/raw-material-receipts")
-                        .header("Authorization", managerToken).contentType(MediaType.APPLICATION_JSON)
-                        .content(receiptJson(supplierId, materialId, "1.000", "10.00")))
+        mvc.perform(
+                        post("/api/manager/raw-material-receipts")
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(receiptJson(supplierId, materialId, "1.000", "10.00")))
                 .andExpect(status().isNotFound());
 
         inactiveSupplier.active = true;
         suppliers.saveAndFlush(inactiveSupplier);
-        mvc.perform(post("/api/manager/raw-material-receipts")
-                        .header("Authorization", managerToken).contentType(MediaType.APPLICATION_JSON)
-                        .content(receiptJson(supplierId, 999999L, "1.000", "10.00")))
+        mvc.perform(
+                        post("/api/manager/raw-material-receipts")
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(receiptJson(supplierId, 999999L, "1.000", "10.00")))
                 .andExpect(status().isNotFound());
 
         RawMaterial inactiveMaterial = materials.findById(materialId).orElseThrow();
         inactiveMaterial.setActive(false);
         materials.saveAndFlush(inactiveMaterial);
-        mvc.perform(post("/api/manager/raw-material-receipts")
-                        .header("Authorization", managerToken).contentType(MediaType.APPLICATION_JSON)
-                        .content(receiptJson(supplierId, materialId, "1.000", "10.00")))
+        mvc.perform(
+                        post("/api/manager/raw-material-receipts")
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(receiptJson(supplierId, materialId, "1.000", "10.00")))
                 .andExpect(status().isNotFound());
 
         assertEquals(receiptCountBefore, receipts.count());
@@ -186,17 +217,28 @@ class RawMaterialReceiptIntegrationTest {
         long materialId = createMaterial("MAT-" + UUID.randomUUID(), "Cotton fabric", "m");
         long receiptCountBefore = receipts.count();
         long movementCountBefore = movements.count();
-        mvc.perform(post("/api/manager/raw-material-receipts")
-                        .header("Authorization", managerToken).contentType(MediaType.APPLICATION_JSON)
-                        .content(receiptJson(supplierId, materialId, "1.0001", "10.00")))
+        mvc.perform(
+                        post("/api/manager/raw-material-receipts")
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(receiptJson(supplierId, materialId, "1.0001", "10.00")))
                 .andExpect(status().isBadRequest());
 
-        mvc.perform(post("/api/manager/raw-material-receipts")
-                        .header("Authorization", managerToken).contentType(MediaType.APPLICATION_JSON)
-                        .content(receiptJson(supplierId, materialId, "999999999999.999", "9999999999999.99")))
+        mvc.perform(
+                        post("/api/manager/raw-material-receipts")
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        receiptJson(
+                                                supplierId,
+                                                materialId,
+                                                "999999999999.999",
+                                                "9999999999999.99")))
                 .andExpect(status().isBadRequest());
 
-        assertEquals(BigDecimal.ZERO.setScale(3), materials.findById(materialId).orElseThrow().getAvailableQuantity());
+        assertEquals(
+                BigDecimal.ZERO.setScale(3),
+                materials.findById(materialId).orElseThrow().getAvailableQuantity());
         assertEquals(receiptCountBefore, receipts.count());
         assertEquals(movementCountBefore, movements.count());
     }
@@ -210,8 +252,10 @@ class RawMaterialReceiptIntegrationTest {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(2);
         try {
-            Future<?> first = executor.submit(() -> receiveConcurrently(materialId, "1.125", ready, start));
-            Future<?> second = executor.submit(() -> receiveConcurrently(materialId, "2.250", ready, start));
+            Future<?> first =
+                    executor.submit(() -> receiveConcurrently(materialId, "1.125", ready, start));
+            Future<?> second =
+                    executor.submit(() -> receiveConcurrently(materialId, "2.250", ready, start));
             assertTrue(ready.await(5, TimeUnit.SECONDS));
             start.countDown();
             first.get(15, TimeUnit.SECONDS);
@@ -220,20 +264,34 @@ class RawMaterialReceiptIntegrationTest {
             executor.shutdownNow();
         }
 
-        assertEquals(new BigDecimal("3.375"), materials.findById(materialId).orElseThrow().getAvailableQuantity());
+        assertEquals(
+                new BigDecimal("3.375"),
+                materials.findById(materialId).orElseThrow().getAvailableQuantity());
         assertEquals(receiptCountBefore + 2, receipts.count());
         assertEquals(movementCountBefore + 2, movements.count());
     }
 
-    private void receiveConcurrently(long materialId, String quantity, CountDownLatch ready, CountDownLatch start) {
+    private void receiveConcurrently(
+            long materialId, String quantity, CountDownLatch ready, CountDownLatch start) {
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.setAttribute(ACTOR_ATTRIBUTE, new AuditTrail.Actor(managerId, "Warehouse manager", "MANAGER_WAREHOUSE"));
+        request.setAttribute(
+                ACTOR_ATTRIBUTE,
+                new AuditTrail.Actor(managerId, "Warehouse manager", "MANAGER_WAREHOUSE"));
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
         try {
             ready.countDown();
-            if (!start.await(5, TimeUnit.SECONDS)) throw new IllegalStateException("Timed out waiting for concurrent start");
-            receiptService.receive(new RawMaterialReceiptService.CreateRequest(supplierId, Instant.now().minusSeconds(60), null,
-                    java.util.List.of(new RawMaterialReceiptService.ItemInput(materialId, new BigDecimal(quantity), new BigDecimal("10.00")))));
+            if (!start.await(5, TimeUnit.SECONDS))
+                throw new IllegalStateException("Timed out waiting for concurrent start");
+            receiptService.receive(
+                    new RawMaterialReceiptService.CreateRequest(
+                            supplierId,
+                            Instant.now().minusSeconds(60),
+                            null,
+                            java.util.List.of(
+                                    new RawMaterialReceiptService.ItemInput(
+                                            materialId,
+                                            new BigDecimal(quantity),
+                                            new BigDecimal("10.00")))));
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(interrupted);
@@ -243,19 +301,33 @@ class RawMaterialReceiptIntegrationTest {
     }
 
     private long createMaterial(String code, String name, String unit) throws Exception {
-        String response = mvc.perform(post("/api/manager/raw-materials")
-                        .header("Authorization", managerToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"" + code + "\",\"name\":\"" + name + "\",\"unit\":\"" + unit + "\"}"))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+        String response =
+                mvc.perform(
+                                post("/api/manager/raw-materials")
+                                        .header("Authorization", managerToken)
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(
+                                                "{\"code\":\""
+                                                        + code
+                                                        + "\",\"name\":\""
+                                                        + name
+                                                        + "\",\"unit\":\""
+                                                        + unit
+                                                        + "\"}"))
+                        .andExpect(status().isCreated())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString();
         return ((Number) com.jayway.jsonpath.JsonPath.read(response, "$.id")).longValue();
     }
 
-    private static String receiptJson(Long supplierId, long materialId, String quantity, String unitCost) {
+    private static String receiptJson(
+            Long supplierId, long materialId, String quantity, String unitCost) {
         return """
                 {"supplierId":%d,"receivedAt":"%s","note":" test receipt ","items":[
                   {"materialId":%d,"quantity":%s,"unitCost":%s}]}
-                """.formatted(supplierId, Instant.now().minusSeconds(60), materialId, quantity, unitCost);
+                """
+                .formatted(
+                        supplierId, Instant.now().minusSeconds(60), materialId, quantity, unitCost);
     }
 }

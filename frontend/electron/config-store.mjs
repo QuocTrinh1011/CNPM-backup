@@ -26,7 +26,10 @@ export function createConfigStore(configPath) {
       await mkdir(path.dirname(configPath), { recursive: true, mode: 0o700 });
       const temporaryPath = `${configPath}.${process.pid}.${randomUUID()}.tmp`;
       try {
-        await writeFile(temporaryPath, `${JSON.stringify({ apiBaseUrl: result.value })}\n`, { encoding: 'utf8', mode: 0o600 });
+        await writeFile(temporaryPath, `${JSON.stringify({ apiBaseUrl: result.value })}\n`, {
+          encoding: 'utf8',
+          mode: 0o600,
+        });
         await rename(temporaryPath, configPath);
       } finally {
         await rm(temporaryPath, { force: true });

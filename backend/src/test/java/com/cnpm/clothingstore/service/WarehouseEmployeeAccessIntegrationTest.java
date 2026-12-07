@@ -20,15 +20,16 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:warehouseEmployeeAccess;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
-        "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "app.rate-limit.enabled=false"
-})
+@SpringBootTest(
+        properties = {
+            "spring.datasource.url=jdbc:h2:mem:warehouseEmployeeAccess;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+            "spring.datasource.driver-class-name=org.h2.Driver",
+            "spring.datasource.username=sa",
+            "spring.datasource.password=",
+            "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
+            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "app.rate-limit.enabled=false"
+        })
 @Transactional
 class WarehouseEmployeeAccessIntegrationTest {
     private static final String PASSWORD = "TestPassword123!";
@@ -51,18 +52,22 @@ class WarehouseEmployeeAccessIntegrationTest {
         profile.setWorkArea("GENERAL");
         profiles.saveAndFlush(profile);
 
-        ApiException denied = assertThrows(ApiException.class,
-                () -> access.requireWarehouseEmployee(fixture.authorization()));
+        ApiException denied =
+                assertThrows(
+                        ApiException.class,
+                        () -> access.requireWarehouseEmployee(fixture.authorization()));
         assertEquals("WAREHOUSE_EMPLOYEE_REQUIRED", denied.code());
     }
 
     @Test
     void salesOrGeneralEmployeeIsDeniedEvenWhenJobTitleSaysWarehouse() {
-        for (String workArea : new String[]{"GENERAL", "SALES"}) {
+        for (String workArea : new String[] {"GENERAL", "SALES"}) {
             EmployeeFixture fixture = employee(workArea, "Nhân viên kho");
 
-            ApiException denied = assertThrows(ApiException.class,
-                    () -> access.requireWarehouseEmployee(fixture.authorization()));
+            ApiException denied =
+                    assertThrows(
+                            ApiException.class,
+                            () -> access.requireWarehouseEmployee(fixture.authorization()));
             assertEquals("WAREHOUSE_EMPLOYEE_REQUIRED", denied.code());
         }
     }
@@ -89,8 +94,9 @@ class WarehouseEmployeeAccessIntegrationTest {
     }
 
     private void assertDenied(String authorization) {
-        ApiException denied = assertThrows(ApiException.class,
-                () -> access.requireWarehouseEmployee(authorization));
+        ApiException denied =
+                assertThrows(
+                        ApiException.class, () -> access.requireWarehouseEmployee(authorization));
         assertEquals("WAREHOUSE_EMPLOYEE_REQUIRED", denied.code());
     }
 

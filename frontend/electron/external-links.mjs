@@ -1,7 +1,14 @@
 export function approvedExternalUrl(value) {
   try {
     const url = new URL(value);
-    if (url.protocol !== 'https:' || url.hostname !== 'pay.payos.vn' || url.port || url.username || url.password) return null;
+    if (
+      url.protocol !== 'https:' ||
+      url.hostname !== 'pay.payos.vn' ||
+      url.port ||
+      url.username ||
+      url.password
+    )
+      return null;
     return url;
   } catch {
     return null;
@@ -11,7 +18,13 @@ export function approvedExternalUrl(value) {
 export function isDesktopAppUrl(value) {
   try {
     const url = new URL(value);
-    return url.protocol === 'app:' && url.hostname === 'desktop' && !url.port && !url.username && !url.password;
+    return (
+      url.protocol === 'app:' &&
+      url.hostname === 'desktop' &&
+      !url.port &&
+      !url.username &&
+      !url.password
+    );
   } catch {
     return false;
   }

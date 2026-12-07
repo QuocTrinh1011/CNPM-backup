@@ -51,7 +51,7 @@
 }
 
 .manager-shell .admin-breadcrumb span {
-  opacity: .55;
+  opacity: 0.55;
 }
 
 .manager-shell .manager-mobile-title {
@@ -81,11 +81,11 @@
   color: var(--admin-primary);
   font-size: 10.5px;
   font-weight: 750;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
 }
 
 .manager-shell.admin-shell .admin-live-dot::before {
-  content: "";
+  content: '';
   width: 6px;
   height: 6px;
   border-radius: 999px;
@@ -109,7 +109,10 @@
   font-weight: 650;
   text-decoration: none;
   cursor: pointer;
-  transition: border-color var(--manager-transition), color var(--manager-transition), background-color var(--manager-transition);
+  transition:
+    border-color var(--manager-transition),
+    color var(--manager-transition),
+    background-color var(--manager-transition);
 }
 
 .manager-shell .manager-theme-toggle:hover,
@@ -137,13 +140,13 @@
   color: var(--admin-primary);
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   line-height: 1;
   text-transform: uppercase;
 }
 
 .manager-shell .manager-page-kicker::before {
-  content: "";
+  content: '';
   width: 18px;
   height: 2px;
   border-radius: 999px;
@@ -155,7 +158,7 @@
   color: var(--admin-text);
   font-size: clamp(29px, 2.6vw, 38px);
   font-weight: 750;
-  letter-spacing: -.03em;
+  letter-spacing: -0.03em;
   line-height: 1.2;
 }
 

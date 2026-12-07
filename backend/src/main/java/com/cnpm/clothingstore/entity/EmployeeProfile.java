@@ -23,8 +23,7 @@ public class EmployeeProfile implements Persistable<Long> {
     @Column(name = "employee_id")
     private Long employeeId;
 
-    @Transient
-    private boolean newEntity = true;
+    @Transient private boolean newEntity = true;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "employee_id", insertable = false, updatable = false)
@@ -79,46 +78,158 @@ public class EmployeeProfile implements Persistable<Long> {
     private Instant updatedAt = Instant.now();
 
     @Override
-    public Long getId() { return employeeId; }
+    public Long getId() {
+        return employeeId;
+    }
+
     @Override
-    public boolean isNew() { return newEntity; }
+    public boolean isNew() {
+        return newEntity;
+    }
+
     @PostPersist
     @PostLoad
-    void markNotNew() { newEntity = false; }
+    void markNotNew() {
+        newEntity = false;
+    }
 
-    public Long getEmployeeId() { return employeeId; }
-    public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
-    public User getAccount() { return account; }
-    public void setAccount(User account) { this.account = account; }
-    public String getEmployeeCode() { return employeeCode; }
-    public void setEmployeeCode(String employeeCode) { this.employeeCode = employeeCode; }
-    public String getEducationLevel() { return educationLevel; }
-    public void setEducationLevel(String educationLevel) { this.educationLevel = educationLevel; }
-    public String getJobTitle() { return jobTitle; }
-    public void setJobTitle(String jobTitle) { this.jobTitle = jobTitle; }
-    public String getPermissionProfile() { return permissionProfile; }
-    public void setPermissionProfile(String permissionProfile) { this.permissionProfile = permissionProfile; }
-    public String getWorkArea() { return workArea; }
-    public void setWorkArea(String workArea) { this.workArea = workArea; }
-    public String getEmploymentStatus() { return employmentStatus; }
-    public void setEmploymentStatus(String employmentStatus) { this.employmentStatus = employmentStatus; }
-    public LocalDate getHireDate() { return hireDate; }
-    public void setHireDate(LocalDate hireDate) { this.hireDate = hireDate; }
-    public LocalDate getResignationDate() { return resignationDate; }
-    public void setResignationDate(LocalDate resignationDate) { this.resignationDate = resignationDate; }
-    public BigDecimal getMonthlyBaseSalary() { return monthlyBaseSalary; }
-    public void setMonthlyBaseSalary(BigDecimal monthlyBaseSalary) { this.monthlyBaseSalary = monthlyBaseSalary; }
-    public BigDecimal getInsuranceSalaryBase() { return insuranceSalaryBase; }
-    public void setInsuranceSalaryBase(BigDecimal insuranceSalaryBase) { this.insuranceSalaryBase = insuranceSalaryBase; }
-    public Long getReportsToEmployeeId() { return reportsToEmployeeId; }
-    public void setReportsToEmployeeId(Long reportsToEmployeeId) { this.reportsToEmployeeId = reportsToEmployeeId; }
-    public String getEmergencyContactName() { return emergencyContactName; }
-    public void setEmergencyContactName(String emergencyContactName) { this.emergencyContactName = emergencyContactName; }
-    public String getEmergencyContactPhone() { return emergencyContactPhone; }
-    public void setEmergencyContactPhone(String emergencyContactPhone) { this.emergencyContactPhone = emergencyContactPhone; }
-    public String getEmergencyContactRelationship() { return emergencyContactRelationship; }
-    public void setEmergencyContactRelationship(String emergencyContactRelationship) { this.emergencyContactRelationship = emergencyContactRelationship; }
-    public Instant getCreatedAt() { return createdAt; }
-    public Instant getUpdatedAt() { return updatedAt; }
-    public void touch() { updatedAt = Instant.now(); }
+    public Long getEmployeeId() {
+        return employeeId;
+    }
+
+    public void setEmployeeId(Long employeeId) {
+        this.employeeId = employeeId;
+    }
+
+    public User getAccount() {
+        return account;
+    }
+
+    public void setAccount(User account) {
+        this.account = account;
+    }
+
+    public String getEmployeeCode() {
+        return employeeCode;
+    }
+
+    public void setEmployeeCode(String employeeCode) {
+        this.employeeCode = employeeCode;
+    }
+
+    public String getEducationLevel() {
+        return educationLevel;
+    }
+
+    public void setEducationLevel(String educationLevel) {
+        this.educationLevel = educationLevel;
+    }
+
+    public String getJobTitle() {
+        return jobTitle;
+    }
+
+    public void setJobTitle(String jobTitle) {
+        this.jobTitle = jobTitle;
+    }
+
+    public String getPermissionProfile() {
+        return permissionProfile;
+    }
+
+    public void setPermissionProfile(String permissionProfile) {
+        this.permissionProfile = permissionProfile;
+    }
+
+    public String getWorkArea() {
+        return workArea;
+    }
+
+    public void setWorkArea(String workArea) {
+        this.workArea = workArea;
+    }
+
+    public String getEmploymentStatus() {
+        return employmentStatus;
+    }
+
+    public void setEmploymentStatus(String employmentStatus) {
+        this.employmentStatus = employmentStatus;
+    }
+
+    public LocalDate getHireDate() {
+        return hireDate;
+    }
+
+    public void setHireDate(LocalDate hireDate) {
+        this.hireDate = hireDate;
+    }
+
+    public LocalDate getResignationDate() {
+        return resignationDate;
+    }
+
+    public void setResignationDate(LocalDate resignationDate) {
+        this.resignationDate = resignationDate;
+    }
+
+    public BigDecimal getMonthlyBaseSalary() {
+        return monthlyBaseSalary;
+    }
+
+    public void setMonthlyBaseSalary(BigDecimal monthlyBaseSalary) {
+        this.monthlyBaseSalary = monthlyBaseSalary;
+    }
+
+    public BigDecimal getInsuranceSalaryBase() {
+        return insuranceSalaryBase;
+    }
+
+    public void setInsuranceSalaryBase(BigDecimal insuranceSalaryBase) {
+        this.insuranceSalaryBase = insuranceSalaryBase;
+    }
+
+    public Long getReportsToEmployeeId() {
+        return reportsToEmployeeId;
+    }
+
+    public void setReportsToEmployeeId(Long reportsToEmployeeId) {
+        this.reportsToEmployeeId = reportsToEmployeeId;
+    }
+
+    public String getEmergencyContactName() {
+        return emergencyContactName;
+    }
+
+    public void setEmergencyContactName(String emergencyContactName) {
+        this.emergencyContactName = emergencyContactName;
+    }
+
+    public String getEmergencyContactPhone() {
+        return emergencyContactPhone;
+    }
+
+    public void setEmergencyContactPhone(String emergencyContactPhone) {
+        this.emergencyContactPhone = emergencyContactPhone;
+    }
+
+    public String getEmergencyContactRelationship() {
+        return emergencyContactRelationship;
+    }
+
+    public void setEmergencyContactRelationship(String emergencyContactRelationship) {
+        this.emergencyContactRelationship = emergencyContactRelationship;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void touch() {
+        updatedAt = Instant.now();
+    }
 }

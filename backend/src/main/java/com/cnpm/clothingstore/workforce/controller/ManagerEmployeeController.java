@@ -20,21 +20,24 @@ public class ManagerEmployeeController {
     }
 
     @GetMapping
-    public Page<EmployeeProfileDto> list(@RequestParam(defaultValue = "") String q,
-                           @RequestParam(defaultValue = "ACTIVE") String status,
-                           @RequestParam(required = false) String permissionProfile,
-                           @RequestParam(defaultValue = "0") int page,
-                           @RequestParam(defaultValue = "20") int size) {
+    public Page<EmployeeProfileDto> list(
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "ACTIVE") String status,
+            @RequestParam(required = false) String permissionProfile,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
         return employees.list(q, status, permissionProfile, page, size);
     }
 
     @PostMapping
-    public ResponseEntity<EmployeeProfileDto> create(@Valid @RequestBody CreateEmployeeRequest request) {
+    public ResponseEntity<EmployeeProfileDto> create(
+            @Valid @RequestBody CreateEmployeeRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(employees.create(request));
     }
 
     @PutMapping("/{id}")
-    public EmployeeProfileDto update(@PathVariable Long id, @Valid @RequestBody UpdateEmployeeRequest request) {
+    public EmployeeProfileDto update(
+            @PathVariable Long id, @Valid @RequestBody UpdateEmployeeRequest request) {
         return employees.update(id, request);
     }
 

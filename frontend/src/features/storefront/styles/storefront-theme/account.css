@@ -91,7 +91,8 @@
   font-weight: 600;
   line-height: 1.4;
   text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease-out),
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
 
@@ -107,14 +108,14 @@
   transform: none;
 }
 
-.site-shell .customer-sidebar a[aria-current="page"] {
+.site-shell .customer-sidebar a[aria-current='page'] {
   border-left-color: var(--accent) !important;
   background: var(--white) !important;
   color: var(--ink) !important;
   font-weight: 700;
 }
 
-.site-shell .customer-sidebar a[aria-current="page"] svg {
+.site-shell .customer-sidebar a[aria-current='page'] svg {
   color: var(--accent);
 }
 
@@ -203,7 +204,7 @@
 }
 
 .site-shell .shop-orders-search > button:not(.button),
-.site-shell .shop-orders-search button[type="button"] {
+.site-shell .shop-orders-search button[type='button'] {
   display: grid;
   flex: none;
   place-items: center;
@@ -217,7 +218,7 @@
 }
 
 .site-shell .shop-orders-search > button:not(.button):hover,
-.site-shell .shop-orders-search button[type="button"]:hover {
+.site-shell .shop-orders-search button[type='button']:hover {
   background: var(--surface);
   color: var(--ink);
 }
@@ -1023,7 +1024,8 @@
   border-radius: 50%;
   background: var(--white);
   color: var(--muted);
-  transition: border-color var(--dur-fast) var(--ease-out),
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
 
@@ -1198,7 +1200,7 @@
   line-height: 1.1;
 }
 
-.site-shell .shop-wallet > p[role="status"] {
+.site-shell .shop-wallet > p[role='status'] {
   margin: 0 0 14px;
   color: var(--muted);
   font-family: var(--font-data);
@@ -1221,7 +1223,7 @@
   max-width: 560px;
 }
 
-.site-shell .shop-wallet > :is(h2, p, [role="alert"], .order-actions) {
+.site-shell .shop-wallet > :is(h2, p, [role='alert'], .order-actions) {
   grid-column: 1 / -1;
 }
 
@@ -1405,7 +1407,7 @@
     white-space: nowrap;
   }
 
-  .site-shell .customer-sidebar a[aria-current="page"] {
+  .site-shell .customer-sidebar a[aria-current='page'] {
     background: transparent !important;
     border-bottom-color: var(--accent) !important;
   }

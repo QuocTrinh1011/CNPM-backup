@@ -25,7 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class WarehouseReportService {
     static final ZoneId REPORT_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
-    private static final String BALANCES_SQL = """
+    private static final String BALANCES_SQL =
+            """
             WITH report_items AS (
                 SELECT 'MATERIAL' AS item_type, material.id AS item_id, material.code AS item_code,
                        material.name AS item_name, material.unit AS unit,
@@ -71,7 +72,8 @@ public class WarehouseReportService {
             ORDER BY item.item_type, item.location, item.item_id, item.scope_id
             """;
 
-    private static final String MOVEMENT_TOTALS_SQL = """
+    private static final String MOVEMENT_TOTALS_SQL =
+            """
             SELECT item_type, location, movement_type,
                    SUM(CASE WHEN quantity_delta > 0 THEN quantity_delta ELSE 0 END) AS incoming_quantity,
                    SUM(CASE WHEN quantity_delta < 0 THEN -quantity_delta ELSE 0 END) AS outgoing_quantity,
@@ -89,53 +91,93 @@ public class WarehouseReportService {
     }
 
     @Transactional(readOnly = true)
-    public WarehouseReportDto report(String requestedPeriod, Integer requestedYear, Integer month, Integer quarter) {
+    public WarehouseReportDto report(
+            String requestedPeriod, Integer requestedYear, Integer month, Integer quarter) {
         PeriodWindow period = periodWindow(requestedPeriod, requestedYear, month, quarter);
         Instant historyAvailableFrom = historyAvailableFrom();
         if (historyAvailableFrom != null && !period.toExclusive().isAfter(historyAvailableFrom)) {
-            throw new ApiException(HttpStatus.CONFLICT, "REPORT_HISTORY_UNAVAILABLE",
-                    "Sổ tồn kho chỉ có dữ liệu từ " + historyAvailableFrom.atZone(REPORT_ZONE).toLocalDate() + ".");
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "REPORT_HISTORY_UNAVAILABLE",
+                    "Sổ tồn kho chỉ có dữ liệu từ "
+                            + historyAvailableFrom.atZone(REPORT_ZONE).toLocalDate()
+                            + ".");
         }
-        boolean historyComplete = historyAvailableFrom != null
-                && !period.fromInclusive().isBefore(historyAvailableFrom);
-        Instant effectiveFromInclusive = historyAvailableFrom == null || historyComplete
-                ? period.fromInclusive() : historyAvailableFrom;
+        boolean historyComplete =
+                historyAvailableFrom != null
+                        && !period.fromInclusive().isBefore(historyAvailableFrom);
+        Instant effectiveFromInclusive =
+                historyAvailableFrom == null || historyComplete
+                        ? period.fromInclusive()
+                        : historyAvailableFrom;
         Map<String, Object> bounds = new LinkedHashMap<>();
         bounds.put("fromInclusive", Timestamp.from(effectiveFromInclusive));
         bounds.put("toExclusive", Timestamp.from(period.toExclusive()));
 
-        List<WarehouseReportDto.BalanceLine> balances = db.queryForList(BALANCES_SQL, bounds).stream()
-                .map(row -> new WarehouseReportDto.BalanceLine(string(row.get("item_type")), number(row.get("item_id")),
-                        string(row.get("item_code")), string(row.get("item_name")), string(row.get("unit")),
-                        string(row.get("location")), nullableNumber(row.get("scope_id")),
-                        decimal(row.get("opening_quantity")), decimal(row.get("incoming_quantity")),
-                        decimal(row.get("outgoing_quantity")), decimal(row.get("closing_quantity"))))
-                .toList();
-        List<WarehouseReportDto.MovementTotal> movementTotals = db.queryForList(MOVEMENT_TOTALS_SQL, bounds).stream()
-                .map(row -> new WarehouseReportDto.MovementTotal(string(row.get("item_type")),
-                        string(row.get("location")), string(row.get("movement_type")),
-                        decimal(row.get("incoming_quantity")), decimal(row.get("outgoing_quantity")),
-                        decimal(row.get("net_quantity"))))
-                .toList();
+        List<WarehouseReportDto.BalanceLine> balances =
+                db.queryForList(BALANCES_SQL, bounds).stream()
+                        .map(
+                                row ->
+                                        new WarehouseReportDto.BalanceLine(
+                                                string(row.get("item_type")),
+                                                number(row.get("item_id")),
+                                                string(row.get("item_code")),
+                                                string(row.get("item_name")),
+                                                string(row.get("unit")),
+                                                string(row.get("location")),
+                                                nullableNumber(row.get("scope_id")),
+                                                decimal(row.get("opening_quantity")),
+                                                decimal(row.get("incoming_quantity")),
+                                                decimal(row.get("outgoing_quantity")),
+                                                decimal(row.get("closing_quantity"))))
+                        .toList();
+        List<WarehouseReportDto.MovementTotal> movementTotals =
+                db.queryForList(MOVEMENT_TOTALS_SQL, bounds).stream()
+                        .map(
+                                row ->
+                                        new WarehouseReportDto.MovementTotal(
+                                                string(row.get("item_type")),
+                                                string(row.get("location")),
+                                                string(row.get("movement_type")),
+                                                decimal(row.get("incoming_quantity")),
+                                                decimal(row.get("outgoing_quantity")),
+                                                decimal(row.get("net_quantity"))))
+                        .toList();
 
-        return new WarehouseReportDto(period.period(), period.year(), period.month(), period.quarter(),
-                period.fromInclusive(), period.toExclusive(), effectiveFromInclusive, historyAvailableFrom,
-                historyComplete, balances, movementTotals);
+        return new WarehouseReportDto(
+                period.period(),
+                period.year(),
+                period.month(),
+                period.quarter(),
+                period.fromInclusive(),
+                period.toExclusive(),
+                effectiveFromInclusive,
+                historyAvailableFrom,
+                historyComplete,
+                balances,
+                movementTotals);
     }
 
     private Instant historyAvailableFrom() {
-        Object value = db.queryForObject("""
+        Object value =
+                db.queryForObject(
+                        """
                 SELECT MIN(created_at) FROM inventory_movements
                 WHERE movement_type = 'OPENING'
                   AND reference_type IN ('MIGRATION_026_OPENING', 'SEED_OPENING')
-                """, Map.of(), Object.class);
+                """,
+                        Map.of(),
+                        Object.class);
         return instant(value);
     }
 
-    static PeriodWindow periodWindow(String requestedPeriod, Integer requestedYear, Integer month, Integer quarter) {
-        String period = requestedPeriod == null ? "" : requestedPeriod.trim().toUpperCase(Locale.ROOT);
+    static PeriodWindow periodWindow(
+            String requestedPeriod, Integer requestedYear, Integer month, Integer quarter) {
+        String period =
+                requestedPeriod == null ? "" : requestedPeriod.trim().toUpperCase(Locale.ROOT);
         if (!List.of("MONTH", "QUARTER", "YEAR").contains(period)) throw invalidPeriod();
-        int year = requestedYear == null ? Instant.now().atZone(REPORT_ZONE).getYear() : requestedYear;
+        int year =
+                requestedYear == null ? Instant.now().atZone(REPORT_ZONE).getYear() : requestedYear;
         if (year < 1900 || year > 9999) throw invalidPeriod();
 
         LocalDate startDate;
@@ -144,14 +186,16 @@ public class WarehouseReportService {
         Integer normalizedQuarter = null;
         switch (period) {
             case "MONTH" -> {
-                if (month == null || month < 1 || month > 12 || quarter != null) throw invalidPeriod();
+                if (month == null || month < 1 || month > 12 || quarter != null)
+                    throw invalidPeriod();
                 normalizedMonth = month;
                 YearMonth yearMonth = YearMonth.of(year, month);
                 startDate = yearMonth.atDay(1);
                 endDate = yearMonth.plusMonths(1).atDay(1);
             }
             case "QUARTER" -> {
-                if (quarter == null || quarter < 1 || quarter > 4 || month != null) throw invalidPeriod();
+                if (quarter == null || quarter < 1 || quarter > 4 || month != null)
+                    throw invalidPeriod();
                 normalizedQuarter = quarter;
                 int startMonth = (quarter - 1) * 3 + 1;
                 startDate = LocalDate.of(year, startMonth, 1);
@@ -164,13 +208,22 @@ public class WarehouseReportService {
             }
             default -> throw invalidPeriod();
         }
-        return new PeriodWindow(period, year, normalizedMonth, normalizedQuarter,
-                startDate.atStartOfDay(REPORT_ZONE).toInstant(), endDate.atStartOfDay(REPORT_ZONE).toInstant());
+        return new PeriodWindow(
+                period,
+                year,
+                normalizedMonth,
+                normalizedQuarter,
+                startDate.atStartOfDay(REPORT_ZONE).toInstant(),
+                endDate.atStartOfDay(REPORT_ZONE).toInstant());
     }
 
     private static BigDecimal decimal(Object value) {
-        BigDecimal result = value instanceof BigDecimal decimal ? decimal
-                : value instanceof Number number ? new BigDecimal(number.toString()) : BigDecimal.ZERO;
+        BigDecimal result =
+                value instanceof BigDecimal decimal
+                        ? decimal
+                        : value instanceof Number number
+                                ? new BigDecimal(number.toString())
+                                : BigDecimal.ZERO;
         return result.setScale(3, RoundingMode.UNNECESSARY);
     }
 
@@ -191,12 +244,15 @@ public class WarehouseReportService {
         if (value instanceof OffsetDateTime offsetDateTime) return offsetDateTime.toInstant();
         if (value instanceof ZonedDateTime zonedDateTime) return zonedDateTime.toInstant();
         if (value instanceof Timestamp timestamp) return timestamp.toInstant();
-        if (value instanceof java.time.LocalDateTime localDateTime) return localDateTime.atZone(REPORT_ZONE).toInstant();
+        if (value instanceof java.time.LocalDateTime localDateTime)
+            return localDateTime.atZone(REPORT_ZONE).toInstant();
         return null;
     }
 
     private static ApiException invalidPeriod() {
-        return new ApiException(HttpStatus.BAD_REQUEST, "INVALID_REPORT_PERIOD",
+        return new ApiException(
+                HttpStatus.BAD_REQUEST,
+                "INVALID_REPORT_PERIOD",
                 "Kỳ báo cáo phải là MONTH, QUARTER hoặc YEAR với tham số ngày tương ứng.");
     }
 
@@ -208,8 +264,13 @@ public class WarehouseReportService {
         private final Instant fromInclusive;
         private final Instant toExclusive;
 
-        private PeriodWindow(String period, int year, Integer month, Integer quarter,
-                             Instant fromInclusive, Instant toExclusive) {
+        private PeriodWindow(
+                String period,
+                int year,
+                Integer month,
+                Integer quarter,
+                Instant fromInclusive,
+                Instant toExclusive) {
             this.period = period;
             this.year = year;
             this.month = month;
@@ -218,11 +279,28 @@ public class WarehouseReportService {
             this.toExclusive = toExclusive;
         }
 
-        String period() { return period; }
-        int year() { return year; }
-        Integer month() { return month; }
-        Integer quarter() { return quarter; }
-        Instant fromInclusive() { return fromInclusive; }
-        Instant toExclusive() { return toExclusive; }
+        String period() {
+            return period;
+        }
+
+        int year() {
+            return year;
+        }
+
+        Integer month() {
+            return month;
+        }
+
+        Integer quarter() {
+            return quarter;
+        }
+
+        Instant fromInclusive() {
+            return fromInclusive;
+        }
+
+        Instant toExclusive() {
+            return toExclusive;
+        }
     }
 }

@@ -20,7 +20,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties={"spring.datasource.url=jdbc:h2:mem:lifecycleTests;MODE=PostgreSQL;DB_CLOSE_DELAY=-1","spring.datasource.driver-class-name=org.h2.Driver","spring.datasource.username=sa","spring.datasource.password=","spring.jpa.database-platform=org.hibernate.dialect.H2Dialect","spring.jpa.hibernate.ddl-auto=create-drop"})
+@SpringBootTest(
+        properties = {
+            "spring.datasource.url=jdbc:h2:mem:lifecycleTests;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+            "spring.datasource.driver-class-name=org.h2.Driver",
+            "spring.datasource.username=sa",
+            "spring.datasource.password=",
+            "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
+            "spring.jpa.hibernate.ddl-auto=create-drop"
+        })
 @AutoConfigureMockMvc
 @Transactional
 class AuthSessionBoundaryIntegrationTest {
@@ -39,21 +47,30 @@ class AuthSessionBoundaryIntegrationTest {
         User admin = user("ADMIN", "admin@auth-boundary.test");
 
         mvc.perform(get("/api/orders")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/orders").header("Authorization", bearer(manager))).andExpect(status().isForbidden());
-        mvc.perform(get("/api/orders").header("Authorization", bearer(admin))).andExpect(status().isForbidden());
-        mvc.perform(get("/api/orders").header("Authorization", bearer(customer))).andExpect(status().isOk());
+        mvc.perform(get("/api/orders").header("Authorization", bearer(manager)))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/orders").header("Authorization", bearer(admin)))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/orders").header("Authorization", bearer(customer)))
+                .andExpect(status().isOk());
     }
 
     @Test
     void customerRefreshCannotConsumeManagerRefreshToken() throws Exception {
         String managerRefreshToken = managerSession().refreshToken();
 
-        mvc.perform(post("/api/auth/refresh")
-                        .cookie(new jakarta.servlet.http.Cookie("refreshToken", managerRefreshToken)))
+        mvc.perform(
+                        post("/api/auth/refresh")
+                                .cookie(
+                                        new jakarta.servlet.http.Cookie(
+                                                "refreshToken", managerRefreshToken)))
                 .andExpect(status().isUnauthorized());
 
-        mvc.perform(post("/api/manager/auth/refresh")
-                        .cookie(new jakarta.servlet.http.Cookie("managerRefreshToken", managerRefreshToken)))
+        mvc.perform(
+                        post("/api/manager/auth/refresh")
+                                .cookie(
+                                        new jakarta.servlet.http.Cookie(
+                                                "managerRefreshToken", managerRefreshToken)))
                 .andExpect(status().isOk());
     }
 
@@ -61,54 +78,96 @@ class AuthSessionBoundaryIntegrationTest {
     void customerLogoutCannotRevokeManagerRefreshToken() throws Exception {
         String managerRefreshToken = managerSession().refreshToken();
 
-        mvc.perform(post("/api/auth/logout")
-                        .cookie(new jakarta.servlet.http.Cookie("refreshToken", managerRefreshToken)))
+        mvc.perform(
+                        post("/api/auth/logout")
+                                .cookie(
+                                        new jakarta.servlet.http.Cookie(
+                                                "refreshToken", managerRefreshToken)))
                 .andExpect(status().isNoContent());
 
-        mvc.perform(post("/api/manager/auth/refresh")
-                        .cookie(new jakarta.servlet.http.Cookie("managerRefreshToken", managerRefreshToken)))
+        mvc.perform(
+                        post("/api/manager/auth/refresh")
+                                .cookie(
+                                        new jakarta.servlet.http.Cookie(
+                                                "managerRefreshToken", managerRefreshToken)))
                 .andExpect(status().isOk());
     }
 
     @Test
     void customerRefreshRotatesTokenAndReuseRevokesItsTokenFamily() throws Exception {
         User customer = user("CUSTOMER", "refresh@auth-boundary.test");
-        String firstToken = cookieValue(mvc.perform(post("/api/auth/login")
-                        .contentType("application/json")
-                        .content("{\"email\":\"" + customer.getEmail() + "\",\"password\":\"" + PASSWORD + "\"}"))
-                .andExpect(status().isOk())
-                .andReturn(), "refreshToken");
+        String firstToken =
+                cookieValue(
+                        mvc.perform(
+                                        post("/api/auth/login")
+                                                .contentType("application/json")
+                                                .content(
+                                                        "{\"email\":\""
+                                                                + customer.getEmail()
+                                                                + "\",\"password\":\""
+                                                                + PASSWORD
+                                                                + "\"}"))
+                                .andExpect(status().isOk())
+                                .andReturn(),
+                        "refreshToken");
 
-        String rotatedToken = cookieValue(mvc.perform(post("/api/auth/refresh")
-                        .cookie(new jakarta.servlet.http.Cookie("refreshToken", firstToken)))
-                .andExpect(status().isOk())
-                .andReturn(), "refreshToken");
+        String rotatedToken =
+                cookieValue(
+                        mvc.perform(
+                                        post("/api/auth/refresh")
+                                                .cookie(
+                                                        new jakarta.servlet.http.Cookie(
+                                                                "refreshToken", firstToken)))
+                                .andExpect(status().isOk())
+                                .andReturn(),
+                        "refreshToken");
         assertNotEquals(firstToken, rotatedToken);
 
-        mvc.perform(post("/api/auth/refresh")
-                        .cookie(new jakarta.servlet.http.Cookie("refreshToken", firstToken)))
+        mvc.perform(
+                        post("/api/auth/refresh")
+                                .cookie(
+                                        new jakarta.servlet.http.Cookie(
+                                                "refreshToken", firstToken)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("REFRESH_TOKEN_REUSE_DETECTED"));
         em.clear();
-        mvc.perform(post("/api/auth/refresh")
-                        .cookie(new jakarta.servlet.http.Cookie("refreshToken", rotatedToken)))
+        mvc.perform(
+                        post("/api/auth/refresh")
+                                .cookie(
+                                        new jakarta.servlet.http.Cookie(
+                                                "refreshToken", rotatedToken)))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void customerLogoutRevokesThatCustomerRefreshToken() throws Exception {
         User customer = user("CUSTOMER", "logout@auth-boundary.test");
-        String refreshToken = cookieValue(mvc.perform(post("/api/auth/login")
-                        .contentType("application/json")
-                        .content("{\"email\":\"" + customer.getEmail() + "\",\"password\":\"" + PASSWORD + "\"}"))
-                .andExpect(status().isOk())
-                .andReturn(), "refreshToken");
+        String refreshToken =
+                cookieValue(
+                        mvc.perform(
+                                        post("/api/auth/login")
+                                                .contentType("application/json")
+                                                .content(
+                                                        "{\"email\":\""
+                                                                + customer.getEmail()
+                                                                + "\",\"password\":\""
+                                                                + PASSWORD
+                                                                + "\"}"))
+                                .andExpect(status().isOk())
+                                .andReturn(),
+                        "refreshToken");
 
-        mvc.perform(post("/api/auth/logout")
-                        .cookie(new jakarta.servlet.http.Cookie("refreshToken", refreshToken)))
+        mvc.perform(
+                        post("/api/auth/logout")
+                                .cookie(
+                                        new jakarta.servlet.http.Cookie(
+                                                "refreshToken", refreshToken)))
                 .andExpect(status().isNoContent());
-        mvc.perform(post("/api/auth/refresh")
-                        .cookie(new jakarta.servlet.http.Cookie("refreshToken", refreshToken)))
+        mvc.perform(
+                        post("/api/auth/refresh")
+                                .cookie(
+                                        new jakarta.servlet.http.Cookie(
+                                                "refreshToken", refreshToken)))
                 .andExpect(status().isUnauthorized());
     }
 

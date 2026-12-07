@@ -25,8 +25,14 @@ function decodeSafePath(value) {
   } catch {
     return null;
   }
-  if (!decoded.startsWith('/') || decoded.startsWith('//') || decoded.includes('\\') || /%(?:2e|2f|5c)/i.test(decoded)) return null;
-  if (decoded.split('/').some(segment => segment === '.' || segment === '..')) return null;
+  if (
+    !decoded.startsWith('/') ||
+    decoded.startsWith('//') ||
+    decoded.includes('\\') ||
+    /%(?:2e|2f|5c)/i.test(decoded)
+  )
+    return null;
+  if (decoded.split('/').some((segment) => segment === '.' || segment === '..')) return null;
   return decoded;
 }
 
@@ -37,7 +43,13 @@ export function classifyAppRequest(value, assetExists = () => false) {
   } catch {
     return { kind: 'reject' };
   }
-  if (url.protocol !== 'app:' || url.hostname !== 'desktop' || url.port || url.username || url.password) {
+  if (
+    url.protocol !== 'app:' ||
+    url.hostname !== 'desktop' ||
+    url.port ||
+    url.username ||
+    url.password
+  ) {
     return { kind: 'reject' };
   }
 
@@ -67,5 +79,9 @@ export function withDesktopContentSecurityPolicy(response) {
     for (const cookie of response.headers.getSetCookie()) headers.append('Set-Cookie', cookie);
   }
   headers.set('Content-Security-Policy', DESKTOP_CONTENT_SECURITY_POLICY);
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }

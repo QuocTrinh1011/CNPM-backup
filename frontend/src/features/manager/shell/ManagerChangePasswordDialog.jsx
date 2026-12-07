@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { managerChangePassword } from "../../../api/manager-api";
-import { InlineNotice, ManagerDialog } from "../ManagerKit";
+import React, { useState } from 'react';
+import { managerChangePassword } from '../../../api/manager-api';
+import { InlineNotice, ManagerDialog } from '../ManagerKit';
 
 export function ManagerChangePasswordDialog({ open, onClose, onSuccess, userEmail }) {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -86,7 +86,9 @@ export function ManagerChangePasswordDialog({ open, onClose, onSuccess, userEmai
           />
         </label>
         <div className="manager-change-password-actions">
-          <button type="button" className="admin-action" disabled={busy} onClick={close}>Hủy</button>
+          <button type="button" className="admin-action" disabled={busy} onClick={close}>
+            Hủy
+          </button>
           <button type="submit" className="admin-primary" disabled={busy}>
             {busy ? 'Đang cập nhật...' : 'Đổi mật khẩu'}
           </button>

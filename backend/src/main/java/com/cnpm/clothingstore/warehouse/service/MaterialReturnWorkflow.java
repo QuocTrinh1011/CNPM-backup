@@ -35,7 +35,16 @@ public final class MaterialReturnWorkflow {
     private final AuditTrail audit;
     private final WarehousePlanAccess access;
     private final WarehouseWorkViewMapper views;
-    public MaterialReturnWorkflow(ProductionPlanRepository plans, ProductionPlanMaterialRepository planMaterials, MaterialReturnRepository returns, MaterialReturnItemRepository returnItems, InventoryMovementService movements, AuditTrail audit, WarehousePlanAccess access, WarehouseWorkViewMapper views) {
+
+    public MaterialReturnWorkflow(
+            ProductionPlanRepository plans,
+            ProductionPlanMaterialRepository planMaterials,
+            MaterialReturnRepository returns,
+            MaterialReturnItemRepository returnItems,
+            InventoryMovementService movements,
+            AuditTrail audit,
+            WarehousePlanAccess access,
+            WarehouseWorkViewMapper views) {
         this.plans = plans;
         this.planMaterials = planMaterials;
         this.returns = returns;
@@ -47,16 +56,22 @@ public final class MaterialReturnWorkflow {
     }
 
     public ReturnPage myReturns(long employeeId, int page, int size) {
-        return views.returnPage(returns.findAllByEmployee_EmployeeIdOrderByRequestedAtDescIdDesc(
-                employeeId, pageRequest(page, size)));
+        return views.returnPage(
+                returns.findAllByEmployee_EmployeeIdOrderByRequestedAtDescIdDesc(
+                        employeeId, pageRequest(page, size)));
     }
 
     public ReturnPage returnQueue(int page, int size) {
-        return views.returnPage(returns.findAllByOrderByRequestedAtDescIdDesc(pageRequest(page, size)));
+        return views.returnPage(
+                returns.findAllByOrderByRequestedAtDescIdDesc(pageRequest(page, size)));
     }
 
-    public ReturnView createReturn(EmployeeProfile employee, Long planId, ReturnRequestInput input) {
-        if (input == null || input.items() == null || input.items().isEmpty() || input.items().size() > 100
+    public ReturnView createReturn(
+            EmployeeProfile employee, Long planId, ReturnRequestInput input) {
+        if (input == null
+                || input.items() == null
+                || input.items().isEmpty()
+                || input.items().size() > 100
                 || input.note() != null && input.note().length() > 2000) {
             throw invalid("Chọn ít nhất một dòng nguyên liệu để hoàn trả.");
         }
@@ -64,7 +79,8 @@ public final class MaterialReturnWorkflow {
         if ("CANCELLED".equals(plan.getStatus()) || "COMPLETED".equals(plan.getStatus())) {
             throw invalid("Kế hoạch đã đóng, không thể đề nghị hoàn trả.");
         }
-        List<ProductionPlanMaterial> lockedLines = planMaterials.findAllByPlanIdForUpdate(plan.getId());
+        List<ProductionPlanMaterial> lockedLines =
+                planMaterials.findAllByPlanIdForUpdate(plan.getId());
         Map<Long, ProductionPlanMaterial> lines = indexLines(lockedLines);
         List<LineInput> ordered = validateLines(input.items());
         List<ReturnDraft> drafts = new ArrayList<>();
@@ -72,9 +88,13 @@ public final class MaterialReturnWorkflow {
             ProductionPlanMaterial line = lines.get(item.planMaterialId());
             if (line == null) throw invalid("Nguyên liệu không thuộc kế hoạch được giao.");
             BigDecimal quantity = normalize(item.quantity());
-            BigDecimal unreturned = line.getAllocatedQuantity().subtract(line.getConsumedQuantity())
-                    .subtract(line.getReturnedQuantity()).subtract(planMaterials.sumPendingReturnQuantity(line.getId()));
-            if (quantity.compareTo(unreturned) > 0) throw invalid("Số lượng hoàn vượt tồn nguyên liệu đã cấp.");
+            BigDecimal unreturned =
+                    line.getAllocatedQuantity()
+                            .subtract(line.getConsumedQuantity())
+                            .subtract(line.getReturnedQuantity())
+                            .subtract(planMaterials.sumPendingReturnQuantity(line.getId()));
+            if (quantity.compareTo(unreturned) > 0)
+                throw invalid("Số lượng hoàn vượt tồn nguyên liệu đã cấp.");
             drafts.add(new ReturnDraft(line, quantity));
         }
         MaterialReturn materialReturn = new MaterialReturn();
@@ -91,19 +111,43 @@ public final class MaterialReturnWorkflow {
         }
         MaterialReturn saved = returns.saveAndFlush(materialReturn);
         AuditTrail.Actor actor = requireActor();
-        audit.recordAs(actor, "REQUEST", "MATERIAL_RETURN", saved.getId(), Map.of(),
-                Map.of("returnCode", saved.getReturnCode(), "planId", plan.getId(), "itemCount", drafts.size()));
-        return views.returnView(saved, returnItems.findByMaterialReturn_IdOrderByIdAsc(saved.getId()));
+        audit.recordAs(
+                actor,
+                "REQUEST",
+                "MATERIAL_RETURN",
+                saved.getId(),
+                Map.of(),
+                Map.of(
+                        "returnCode",
+                        saved.getReturnCode(),
+                        "planId",
+                        plan.getId(),
+                        "itemCount",
+                        drafts.size()));
+        return views.returnView(
+                saved, returnItems.findByMaterialReturn_IdOrderByIdAsc(saved.getId()));
     }
 
     public ReturnView decideReturn(Long returnId, DecisionInput input) {
         Decision decision = validateDecision(input);
-        MaterialReturn materialReturn = returns.findByIdForUpdate(returnId).orElseThrow(() ->
-                notFound("MATERIAL_RETURN_NOT_FOUND", "Không tìm thấy đề nghị hoàn nguyên liệu."));
-        if (!"PENDING".equals(materialReturn.getStatus())) throw invalid("Đề nghị hoàn đã được xử lý.");
-        ProductionPlan plan = plans.findByIdForUpdate(materialReturn.getPlan().getId()).orElseThrow(() ->
-                notFound("PRODUCTION_PLAN_NOT_FOUND", "Không tìm thấy kế hoạch sản xuất."));
-        if (decision.approved() && ("CANCELLED".equals(plan.getStatus()) || "COMPLETED".equals(plan.getStatus()))) {
+        MaterialReturn materialReturn =
+                returns.findByIdForUpdate(returnId)
+                        .orElseThrow(
+                                () ->
+                                        notFound(
+                                                "MATERIAL_RETURN_NOT_FOUND",
+                                                "Không tìm thấy đề nghị hoàn nguyên liệu."));
+        if (!"PENDING".equals(materialReturn.getStatus()))
+            throw invalid("Đề nghị hoàn đã được xử lý.");
+        ProductionPlan plan =
+                plans.findByIdForUpdate(materialReturn.getPlan().getId())
+                        .orElseThrow(
+                                () ->
+                                        notFound(
+                                                "PRODUCTION_PLAN_NOT_FOUND",
+                                                "Không tìm thấy kế hoạch sản xuất."));
+        if (decision.approved()
+                && ("CANCELLED".equals(plan.getStatus()) || "COMPLETED".equals(plan.getStatus()))) {
             throw invalid("Không thể hoàn nguyên liệu cho kế hoạch đã đóng.");
         }
         List<MaterialReturnItem> items = returnItems.findByMaterialReturn_IdOrderByIdAsc(returnId);
@@ -117,18 +161,36 @@ public final class MaterialReturnWorkflow {
             List<ReturnTransfer> transfers = new ArrayList<>();
             for (MaterialReturnItem item : items) {
                 ProductionPlanMaterial line = linesById.get(item.getPlanMaterial().getId());
-                BigDecimal remaining = line == null ? BigDecimal.ZERO : line.getAllocatedQuantity()
-                        .subtract(line.getConsumedQuantity()).subtract(line.getReturnedQuantity());
-                BigDecimal pending = line == null ? BigDecimal.ZERO : planMaterials.sumPendingReturnQuantity(line.getId());
-                if (line == null || item.getQuantity().compareTo(remaining) > 0 || pending.compareTo(remaining) > 0) {
+                BigDecimal remaining =
+                        line == null
+                                ? BigDecimal.ZERO
+                                : line.getAllocatedQuantity()
+                                        .subtract(line.getConsumedQuantity())
+                                        .subtract(line.getReturnedQuantity());
+                BigDecimal pending =
+                        line == null
+                                ? BigDecimal.ZERO
+                                : planMaterials.sumPendingReturnQuantity(line.getId());
+                if (line == null
+                        || item.getQuantity().compareTo(remaining) > 0
+                        || pending.compareTo(remaining) > 0) {
                     throw invalid("Nguyên liệu đã được dùng hoặc hoàn trong đề nghị khác.");
                 }
                 transfers.add(new ReturnTransfer(line, item.getQuantity()));
             }
-            List<RawMaterial> locked = access.lockMaterials(transfers.stream()
-                    .map(transfer -> transfer.line().getMaterial().getId()).toList());
-            Map<Long, RawMaterial> materialById = locked.stream().collect(Collectors.toMap(
-                    RawMaterial::getId, Function.identity(), (left, right) -> left, LinkedHashMap::new));
+            List<RawMaterial> locked =
+                    access.lockMaterials(
+                            transfers.stream()
+                                    .map(transfer -> transfer.line().getMaterial().getId())
+                                    .toList());
+            Map<Long, RawMaterial> materialById =
+                    locked.stream()
+                            .collect(
+                                    Collectors.toMap(
+                                            RawMaterial::getId,
+                                            Function.identity(),
+                                            (left, right) -> left,
+                                            LinkedHashMap::new));
             for (ReturnTransfer transfer : transfers) {
                 if (!materialById.containsKey(transfer.line().getMaterial().getId())) {
                     throw invalid("Không tìm thấy nguyên liệu cần hoàn.");
@@ -139,30 +201,55 @@ public final class MaterialReturnWorkflow {
             for (ReturnTransfer transfer : transfers) {
                 ProductionPlanMaterial line = transfer.line();
                 RawMaterial material = materialById.get(line.getMaterial().getId());
-                BigDecimal availableAfter = material.getAvailableQuantity().add(transfer.quantity()).setScale(3);
-                BigDecimal allocatedAfter = line.getAllocatedQuantity().subtract(line.getConsumedQuantity())
-                        .subtract(line.getReturnedQuantity()).subtract(transfer.quantity()).setScale(3);
+                BigDecimal availableAfter =
+                        material.getAvailableQuantity().add(transfer.quantity()).setScale(3);
+                BigDecimal allocatedAfter =
+                        line.getAllocatedQuantity()
+                                .subtract(line.getConsumedQuantity())
+                                .subtract(line.getReturnedQuantity())
+                                .subtract(transfer.quantity())
+                                .setScale(3);
                 material.setAvailableQuantity(availableAfter);
                 material.setUpdatedAt(Instant.now());
-                line.setReturnedQuantity(line.getReturnedQuantity().add(transfer.quantity()).setScale(3));
-                movements.recordTransfer(InventoryItemType.MATERIAL, material.getId(),
-                        InventoryLocation.PRODUCTION_ALLOCATED, plan.getId(), allocatedAfter,
-                        InventoryLocation.RAW_MATERIAL_AVAILABLE, null, availableAfter,
-                        transfer.quantity(), InventoryMovementType.MATERIAL_RETURN,
-                        "MATERIAL_RETURN", saved.getId());
+                line.setReturnedQuantity(
+                        line.getReturnedQuantity().add(transfer.quantity()).setScale(3));
+                movements.recordTransfer(
+                        InventoryItemType.MATERIAL,
+                        material.getId(),
+                        InventoryLocation.PRODUCTION_ALLOCATED,
+                        plan.getId(),
+                        allocatedAfter,
+                        InventoryLocation.RAW_MATERIAL_AVAILABLE,
+                        null,
+                        availableAfter,
+                        transfer.quantity(),
+                        InventoryMovementType.MATERIAL_RETURN,
+                        "MATERIAL_RETURN",
+                        saved.getId());
             }
-            audit.recordAs(actor, "APPROVE", "MATERIAL_RETURN", saved.getId(),
-                    Map.of("status", "PENDING"), Map.of("status", "APPROVED", "planId", plan.getId()));
+            audit.recordAs(
+                    actor,
+                    "APPROVE",
+                    "MATERIAL_RETURN",
+                    saved.getId(),
+                    Map.of("status", "PENDING"),
+                    Map.of("status", "APPROVED", "planId", plan.getId()));
         } else {
             materialReturn.setStatus("REJECTED");
             MaterialReturn saved = returns.saveAndFlush(materialReturn);
-            audit.recordAs(actor, "REJECT", "MATERIAL_RETURN", saved.getId(),
-                    Map.of("status", "PENDING"), Map.of("status", "REJECTED", "planId", plan.getId()));
+            audit.recordAs(
+                    actor,
+                    "REJECT",
+                    "MATERIAL_RETURN",
+                    saved.getId(),
+                    Map.of("status", "PENDING"),
+                    Map.of("status", "REJECTED", "planId", plan.getId()));
         }
-        return views.returnView(materialReturn, returnItems.findByMaterialReturn_IdOrderByIdAsc(returnId));
+        return views.returnView(
+                materialReturn, returnItems.findByMaterialReturn_IdOrderByIdAsc(returnId));
     }
+
     private record ReturnDraft(ProductionPlanMaterial line, BigDecimal quantity) {}
 
     private record ReturnTransfer(ProductionPlanMaterial line, BigDecimal quantity) {}
-
 }

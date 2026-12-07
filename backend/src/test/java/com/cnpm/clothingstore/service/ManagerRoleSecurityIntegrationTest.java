@@ -1,4 +1,5 @@
 package com.cnpm.clothingstore.service;
+
 import com.cnpm.clothingstore.auth.manager.service.ManagerAuthService;
 import com.cnpm.clothingstore.security.TokenDigests;
 
@@ -37,15 +38,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:managerRoleSecurity;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
-        "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "app.rate-limit.enabled=false"
-})
+@SpringBootTest(
+        properties = {
+            "spring.datasource.url=jdbc:h2:mem:managerRoleSecurity;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+            "spring.datasource.driver-class-name=org.h2.Driver",
+            "spring.datasource.username=sa",
+            "spring.datasource.password=",
+            "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
+            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "app.rate-limit.enabled=false"
+        })
 @AutoConfigureMockMvc
 @Transactional
 class ManagerRoleSecurityIntegrationTest {
@@ -64,16 +66,27 @@ class ManagerRoleSecurityIntegrationTest {
 
     @Test
     void eachManagerRoleGetsItsOwnLoginRefreshAudienceAndJwtClaim() {
-        for (String role : new String[]{"MANAGER_HR", "MANAGER_WAREHOUSE", "MANAGER_SALES"}) {
+        for (String role : new String[] {"MANAGER_HR", "MANAGER_WAREHOUSE", "MANAGER_SALES"}) {
             User user = account(role);
 
-            ManagerAuthService.Session login = assertDoesNotThrow(() -> managerAuth.login(user.getEmail(), PASSWORD));
+            ManagerAuthService.Session login =
+                    assertDoesNotThrow(() -> managerAuth.login(user.getEmail(), PASSWORD));
             assertEquals(role, jwt.parse("Bearer " + login.accessToken()).role());
-            assertEquals(role, refreshTokens.findForUpdate(TokenDigests.sha256(login.refreshToken())).orElseThrow().getAudience());
+            assertEquals(
+                    role,
+                    refreshTokens
+                            .findForUpdate(TokenDigests.sha256(login.refreshToken()))
+                            .orElseThrow()
+                            .getAudience());
 
             ManagerAuthService.Session refreshed = managerAuth.refresh(login.refreshToken());
             assertEquals(role, jwt.parse("Bearer " + refreshed.accessToken()).role());
-            assertEquals(role, refreshTokens.findForUpdate(TokenDigests.sha256(refreshed.refreshToken())).orElseThrow().getAudience());
+            assertEquals(
+                    role,
+                    refreshTokens
+                            .findForUpdate(TokenDigests.sha256(refreshed.refreshToken()))
+                            .orElseThrow()
+                            .getAudience());
         }
     }
 
@@ -83,26 +96,39 @@ class ManagerRoleSecurityIntegrationTest {
         ManagerAuthService.Session login = managerAuth.login(employee.getEmail(), PASSWORD);
 
         assertEquals("EMPLOYEE", jwt.parse("Bearer " + login.accessToken()).role());
-        assertEquals("EMPLOYEE", refreshTokens.findForUpdate(TokenDigests.sha256(login.refreshToken()))
-                .orElseThrow().getAudience());
+        assertEquals(
+                "EMPLOYEE",
+                refreshTokens
+                        .findForUpdate(TokenDigests.sha256(login.refreshToken()))
+                        .orElseThrow()
+                        .getAudience());
 
         ManagerAuthService.Session refreshed = managerAuth.refresh(login.refreshToken());
         assertEquals("EMPLOYEE", jwt.parse("Bearer " + refreshed.accessToken()).role());
 
-        mvc.perform(post("/api/manager/auth/change-password")
-                        .header("Authorization", "Bearer " + refreshed.accessToken())
-                        .contentType("application/json")
-                        .content("{\"currentPassword\":\"" + PASSWORD + "\",\"newPassword\":\"EmployeePassword456!\"}"))
+        mvc.perform(
+                        post("/api/manager/auth/change-password")
+                                .header("Authorization", "Bearer " + refreshed.accessToken())
+                                .contentType("application/json")
+                                .content(
+                                        "{\"currentPassword\":\""
+                                                + PASSWORD
+                                                + "\",\"newPassword\":\"EmployeePassword456!\"}"))
                 .andExpect(status().isNoContent());
         entityManager.flush();
         entityManager.clear();
         assertDoesNotThrow(() -> managerAuth.login(employee.getEmail(), "EmployeePassword456!"));
         assertThrows(ApiException.class, () -> managerAuth.refresh(refreshed.refreshToken()));
 
-        ManagerAuthService.Session current = managerAuth.login(employee.getEmail(), "EmployeePassword456!");
+        ManagerAuthService.Session current =
+                managerAuth.login(employee.getEmail(), "EmployeePassword456!");
         managerAuth.logout(current.refreshToken());
-        assertEquals("REVOKED", refreshTokens.findForUpdate(TokenDigests.sha256(current.refreshToken()))
-                .orElseThrow().getStatus());
+        assertEquals(
+                "REVOKED",
+                refreshTokens
+                        .findForUpdate(TokenDigests.sha256(current.refreshToken()))
+                        .orElseThrow()
+                        .getStatus());
     }
 
     @Test
@@ -113,8 +139,12 @@ class ManagerRoleSecurityIntegrationTest {
         users.saveAndFlush(employee);
 
         assertThrows(ApiException.class, () -> managerAuth.refresh(session.refreshToken()));
-        assertEquals("REVOKED", refreshTokens.findForUpdate(TokenDigests.sha256(session.refreshToken()))
-                .orElseThrow().getStatus());
+        assertEquals(
+                "REVOKED",
+                refreshTokens
+                        .findForUpdate(TokenDigests.sha256(session.refreshToken()))
+                        .orElseThrow()
+                        .getStatus());
     }
 
     @Test
@@ -148,21 +178,27 @@ class ManagerRoleSecurityIntegrationTest {
         user.setRole("MANAGER_WAREHOUSE");
         users.saveAndFlush(user);
 
-        mvc.perform(get("/api/manager/products/1").header("Authorization", "Bearer " + session.accessToken()))
+        mvc.perform(
+                        get("/api/manager/products/1")
+                                .header("Authorization", "Bearer " + session.accessToken()))
                 .andExpect(status().isForbidden());
         assertThrows(ApiException.class, () -> managerAuth.refresh(session.refreshToken()));
     }
 
     @Test
     void eachManagerRoleCanChangeItsPasswordAndOldRefreshSessionIsRevoked() throws Exception {
-        for (String role : new String[]{"MANAGER_HR", "MANAGER_WAREHOUSE", "MANAGER_SALES"}) {
+        for (String role : new String[] {"MANAGER_HR", "MANAGER_WAREHOUSE", "MANAGER_SALES"}) {
             User user = account(role);
             ManagerAuthService.Session oldSession = managerAuth.login(user.getEmail(), PASSWORD);
 
-            mvc.perform(post("/api/manager/auth/change-password")
-                            .header("Authorization", "Bearer " + oldSession.accessToken())
-                            .contentType("application/json")
-                            .content("{\"currentPassword\":\"" + PASSWORD + "\",\"newPassword\":\"NewPassword456!\"}"))
+            mvc.perform(
+                            post("/api/manager/auth/change-password")
+                                    .header("Authorization", "Bearer " + oldSession.accessToken())
+                                    .contentType("application/json")
+                                    .content(
+                                            "{\"currentPassword\":\""
+                                                    + PASSWORD
+                                                    + "\",\"newPassword\":\"NewPassword456!\"}"))
                     .andExpect(status().isNoContent());
 
             entityManager.flush();
@@ -188,21 +224,34 @@ class ManagerRoleSecurityIntegrationTest {
         User warehouse = account("MANAGER_WAREHOUSE");
         User hr = account("MANAGER_HR");
         String salesToken = "Bearer " + managerAuth.login(sales.getEmail(), PASSWORD).accessToken();
-        String warehouseToken = "Bearer " + managerAuth.login(warehouse.getEmail(), PASSWORD).accessToken();
+        String warehouseToken =
+                "Bearer " + managerAuth.login(warehouse.getEmail(), PASSWORD).accessToken();
         String hrToken = "Bearer " + managerAuth.login(hr.getEmail(), PASSWORD).accessToken();
 
-        mvc.perform(get("/api/manager/products/" + product.getId()).header("Authorization", salesToken))
+        mvc.perform(
+                        get("/api/manager/products/" + product.getId())
+                                .header("Authorization", salesToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(product.getId()));
-        mvc.perform(get("/api/manager/products/" + product.getId()).header("Authorization", warehouseToken))
+        mvc.perform(
+                        get("/api/manager/products/" + product.getId())
+                                .header("Authorization", warehouseToken))
                 .andExpect(status().isOk());
-        mvc.perform(patch("/api/manager/products/" + product.getId() + "/stock")
-                        .header("Authorization", salesToken).contentType("application/json").content("{\"quantity\":8}"))
+        mvc.perform(
+                        patch("/api/manager/products/" + product.getId() + "/stock")
+                                .header("Authorization", salesToken)
+                                .contentType("application/json")
+                                .content("{\"quantity\":8}"))
                 .andExpect(status().isForbidden());
-        mvc.perform(patch("/api/manager/products/" + product.getId() + "/stock")
-                        .header("Authorization", warehouseToken).contentType("application/json").content("{\"quantity\":8}"))
+        mvc.perform(
+                        patch("/api/manager/products/" + product.getId() + "/stock")
+                                .header("Authorization", warehouseToken)
+                                .contentType("application/json")
+                                .content("{\"quantity\":8}"))
                 .andExpect(status().isOk());
-        mvc.perform(get("/api/manager/products/" + product.getId()).header("Authorization", hrToken))
+        mvc.perform(
+                        get("/api/manager/products/" + product.getId())
+                                .header("Authorization", hrToken))
                 .andExpect(status().isForbidden());
         assertEquals(8, products.findById(product.getId()).orElseThrow().getStock());
     }

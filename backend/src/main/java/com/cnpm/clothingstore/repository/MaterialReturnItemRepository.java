@@ -10,5 +10,6 @@ public interface MaterialReturnItemRepository extends JpaRepository<MaterialRetu
     List<MaterialReturnItem> findByMaterialReturn_IdOrderByIdAsc(Long returnId);
 
     @EntityGraph(attributePaths = {"materialReturn", "planMaterial", "planMaterial.material"})
-    List<MaterialReturnItem> findByMaterialReturn_IdInOrderByMaterialReturn_IdAscIdAsc(List<Long> returnIds);
+    List<MaterialReturnItem> findByMaterialReturn_IdInOrderByMaterialReturn_IdAscIdAsc(
+            List<Long> returnIds);
 }

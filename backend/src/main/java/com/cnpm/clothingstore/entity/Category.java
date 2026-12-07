@@ -15,7 +15,15 @@ public class Category {
 
     public Category() {}
 
-    public Long getId() { return id; }
-    public String getName() { return name; }
-    public void setName(String value) { name = value; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String value) {
+        name = value;
+    }
 }

@@ -1,26 +1,31 @@
-import React from "react";
-import { CircleAlert, Inbox, RefreshCw, SlidersHorizontal, X } from "lucide-react";
-import { displayOrderLabel, showReturn } from "../../shared/utils/order-display";
-import { statusLabels } from "./manager-data";
+import React from 'react';
+import { CircleAlert, Inbox, RefreshCw, SlidersHorizontal, X } from 'lucide-react';
+import { displayOrderLabel, showReturn } from '../../shared/utils/order-display';
+import { statusLabels } from './manager-data';
 
 const orderTones = {
-  PENDING_PAYMENT: "warning",
-  PENDING: "warning",
-  CONFIRMED: "info",
-  SHIPPED: "info",
-  DELIVERED: "success",
-  COMPLETED: "success",
-  CANCELLED: "danger",
+  PENDING_PAYMENT: 'warning',
+  PENDING: 'warning',
+  CONFIRMED: 'info',
+  SHIPPED: 'info',
+  DELIVERED: 'success',
+  COMPLETED: 'success',
+  CANCELLED: 'danger',
 };
 
 export function OrderBadge({ status, order }) {
   return (
     <>
-    <span className="admin-badge" data-tone={showReturn(order) ? "return" : orderTones[status] || "muted"}>
-      <span className="admin-badge-dot" />
-      {order ? displayOrderLabel(order, statusLabels) : statusLabels[status] || status}
-    </span>
-    {order?.finance?.reviewRequired&&<small className="payment-review-warning">Thanh toán cần kiểm tra</small>}
+      <span
+        className="admin-badge"
+        data-tone={showReturn(order) ? 'return' : orderTones[status] || 'muted'}
+      >
+        <span className="admin-badge-dot" />
+        {order ? displayOrderLabel(order, statusLabels) : statusLabels[status] || status}
+      </span>
+      {order?.finance?.reviewRequired && (
+        <small className="payment-review-warning">Thanh toán cần kiểm tra</small>
+      )}
     </>
   );
 }
@@ -34,7 +39,7 @@ export function PanelLoading() {
 }
 
 function withTableCellLabels(cells, headers, index = { value: 0 }) {
-  return React.Children.map(cells, cell => {
+  return React.Children.map(cells, (cell) => {
     if (!React.isValidElement(cell)) return cell;
     if (cell.type === React.Fragment) {
       return React.cloneElement(cell, {}, withTableCellLabels(cell.props.children, headers, index));
@@ -43,7 +48,16 @@ function withTableCellLabels(cells, headers, index = { value: 0 }) {
   });
 }
 
-export function Table({ headers, children, className = '', loading = false, skeletonRows = 5, empty, sticky = false, ariaLabel }) {
+export function Table({
+  headers,
+  children,
+  className = '',
+  loading = false,
+  skeletonRows = 5,
+  empty,
+  sticky = false,
+  ariaLabel,
+}) {
   const hasRows = React.Children.count(children) > 0;
   const emptyCopy = typeof empty === 'object' && empty ? empty : { description: empty };
   return (
@@ -68,9 +82,11 @@ export function Table({ headers, children, className = '', loading = false, skel
               </tr>
             ))
           ) : hasRows ? (
-            React.Children.map(children, row => React.isValidElement(row)
-              ? React.cloneElement(row, {}, withTableCellLabels(row.props.children, headers))
-              : row)
+            React.Children.map(children, (row) =>
+              React.isValidElement(row)
+                ? React.cloneElement(row, {}, withTableCellLabels(row.props.children, headers))
+                : row,
+            )
           ) : (
             <tr>
               <td className="admin-table-empty" colSpan={headers.length}>
@@ -78,14 +94,22 @@ export function Table({ headers, children, className = '', loading = false, skel
                   <Inbox size={20} />
                 </span>
                 <b>Chưa có dữ liệu</b>
-                <small>{emptyCopy?.description || 'Dữ liệu sẽ hiển thị tại đây khi có bản ghi.'}</small>
-                {emptyCopy?.action && <span className="manager-empty__action">{emptyCopy.action}</span>}
+                <small>
+                  {emptyCopy?.description || 'Dữ liệu sẽ hiển thị tại đây khi có bản ghi.'}
+                </small>
+                {emptyCopy?.action && (
+                  <span className="manager-empty__action">{emptyCopy.action}</span>
+                )}
               </td>
             </tr>
           )}
         </tbody>
       </table>
-      {loading && <span className="manager-sr-only" role="status">Đang tải dữ liệu...</span>}
+      {loading && (
+        <span className="manager-sr-only" role="status">
+          Đang tải dữ liệu...
+        </span>
+      )}
     </div>
   );
 }
@@ -124,16 +148,10 @@ export function PageControls({
           : `Tổng ${totalElements ?? 0} bản ghi · Trang ${page + 1}/${totalPages}`}
       </span>
       <div>
-        <button
-          disabled={disabled || page <= 0}
-          onClick={() => onPage(page - 1)}
-        >
+        <button disabled={disabled || page <= 0} onClick={() => onPage(page - 1)}>
           Trước
         </button>
-        <button
-          disabled={disabled || page + 1 >= totalPages}
-          onClick={() => onPage(page + 1)}
-        >
+        <button disabled={disabled || page + 1 >= totalPages} onClick={() => onPage(page + 1)}>
           Sau
         </button>
       </div>
@@ -168,7 +186,7 @@ export function ToolbarButton({ active = false, count = 0, children, ...props })
   return (
     <button
       type="button"
-      className={`manager-filter-toggle${active ? " is-active" : ""}`}
+      className={`manager-filter-toggle${active ? ' is-active' : ''}`}
       aria-expanded={active}
       {...props}
     >

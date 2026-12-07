@@ -21,8 +21,11 @@ public class ManagerPaymentController {
     private final OrderRepository orders;
     private final PaymentReconciliationService reconciliation;
 
-    public ManagerPaymentController(PaymentCollectionService collections, ManagerOrderQuery query,
-                                    OrderRepository orders, PaymentReconciliationService reconciliation) {
+    public ManagerPaymentController(
+            PaymentCollectionService collections,
+            ManagerOrderQuery query,
+            OrderRepository orders,
+            PaymentReconciliationService reconciliation) {
         this.collections = collections;
         this.query = query;
         this.orders = orders;
@@ -40,8 +43,14 @@ public class ManagerPaymentController {
     @PostMapping("/orders/{id}/payment/reconcile")
     @Transactional
     public ManagerOrderQuery.View reconcile(@PathVariable Long id) {
-        var order = orders.findForStatusUpdate(id).orElseThrow(() ->
-                new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND", "Không tìm thấy đơn hàng."));
+        var order =
+                orders.findForStatusUpdate(id)
+                        .orElseThrow(
+                                () ->
+                                        new ApiException(
+                                                HttpStatus.NOT_FOUND,
+                                                "ORDER_NOT_FOUND",
+                                                "Không tìm thấy đơn hàng."));
         if (!"PAYOS".equals(order.getPaymentMethod()))
             throw new ApiException(HttpStatus.CONFLICT, "PAYOS_REQUIRED", "Đơn không dùng PayOS.");
         reconciliation.reconcile(order, false);

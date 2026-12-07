@@ -46,9 +46,7 @@ public class PromotionCampaignController {
 
     @PutMapping("/{id}")
     public PromotionCampaignService.CampaignDetail update(
-            @PathVariable Long id,
-            @RequestBody PromotionCampaignService.CampaignWriteInput input) {
+            @PathVariable Long id, @RequestBody PromotionCampaignService.CampaignWriteInput input) {
         return service.replace(id, input);
     }
-
 }

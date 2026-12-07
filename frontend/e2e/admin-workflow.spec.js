@@ -9,7 +9,9 @@ import {
 
 const uniqueId = () => `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
 
-test('Admin creates an employee account and finds it in the employee account group', async ({ page }) => {
+test('Admin creates an employee account and finds it in the employee account group', async ({
+  page,
+}) => {
   const id = uniqueId();
   const email = `employee-admin-${id}@crm.test`;
   const fullName = `Nhân viên Admin E2E ${id}`;
@@ -17,8 +19,10 @@ test('Admin creates an employee account and finds it in the employee account gro
   await page.goto('http://localhost:5174/admin/login');
   await page.getByLabel(/email/i).fill(ADMIN_EMAIL);
   await page.getByLabel(/mật khẩu/i).fill(E2E_PASSWORD);
-  const loginResponse = page.waitForResponse(response =>
-    new URL(response.url()).pathname === '/api/admin/auth/login' && response.request().method() === 'POST',
+  const loginResponse = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/admin/auth/login' &&
+      response.request().method() === 'POST',
   );
   await page.getByRole('button', { name: /Đăng nhập Admin/i }).click();
   expect((await loginResponse).status()).toBe(200);
@@ -31,8 +35,10 @@ test('Admin creates an employee account and finds it in the employee account gro
   await page.getByLabel('Vai trò').selectOption('EMPLOYEE');
   await page.getByLabel('Loại nhân viên').selectOption('WAREHOUSE');
 
-  const createResponse = page.waitForResponse(response =>
-    new URL(response.url()).pathname === '/api/admin/accounts' && response.request().method() === 'POST',
+  const createResponse = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/admin/accounts' &&
+      response.request().method() === 'POST',
   );
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   const created = await createResponse;
@@ -43,14 +49,24 @@ test('Admin creates an employee account and finds it in the employee account gro
   const accountTable = page.getByRole('table');
   await page.getByRole('tab', { name: 'Tài khoản quản lý' }).click();
   await expect(accountTable.getByRole('row').filter({ hasText: ADMIN_EMAIL })).toBeVisible();
-  await expect(accountTable.getByRole('row').filter({ hasText: MANAGER_SALES_EMAIL })).toBeVisible();
-  await expect(accountTable.getByRole('row').filter({ hasText: EMPLOYEE_SALES_EMAIL })).toHaveCount(0);
+  await expect(
+    accountTable.getByRole('row').filter({ hasText: MANAGER_SALES_EMAIL }),
+  ).toBeVisible();
+  await expect(accountTable.getByRole('row').filter({ hasText: EMPLOYEE_SALES_EMAIL })).toHaveCount(
+    0,
+  );
 
   await page.getByRole('tab', { name: 'Tài khoản nhân viên' }).click();
-  await expect(accountTable.getByRole('row').filter({ hasText: EMPLOYEE_SALES_EMAIL })).toBeVisible();
-  await expect(accountTable.getByRole('row').filter({ hasText: MANAGER_SALES_EMAIL })).toHaveCount(0);
+  await expect(
+    accountTable.getByRole('row').filter({ hasText: EMPLOYEE_SALES_EMAIL }),
+  ).toBeVisible();
+  await expect(accountTable.getByRole('row').filter({ hasText: MANAGER_SALES_EMAIL })).toHaveCount(
+    0,
+  );
 
   await page.getByRole('tab', { name: 'Tài khoản khách hàng' }).click();
   await expect(accountTable.getByRole('row').filter({ hasText: CUSTOMER_EMAIL })).toBeVisible();
-  await expect(accountTable.getByRole('row').filter({ hasText: EMPLOYEE_SALES_EMAIL })).toHaveCount(0);
+  await expect(accountTable.getByRole('row').filter({ hasText: EMPLOYEE_SALES_EMAIL })).toHaveCount(
+    0,
+  );
 });

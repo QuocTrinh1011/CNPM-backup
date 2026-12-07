@@ -265,7 +265,8 @@
   font-weight: 600;
   line-height: 1.35;
   text-align: left;
-  transition: border-color var(--dur-fast) var(--ease-out),
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out);
 }
 

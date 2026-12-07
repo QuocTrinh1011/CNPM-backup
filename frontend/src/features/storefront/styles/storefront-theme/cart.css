@@ -30,8 +30,12 @@
 }
 
 @keyframes cartDrawerIn {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 .site-shell .drawer-head {
@@ -100,7 +104,8 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--white);
-  transition: border-color var(--dur-fast) var(--ease-out),
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out);
 }
 

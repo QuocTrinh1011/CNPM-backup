@@ -23,7 +23,7 @@
   color: #27856a;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   margin: 0 0 12px;
 }
 
@@ -94,9 +94,11 @@
 
 .desktop-config button:disabled {
   cursor: wait;
-  opacity: .7;
+  opacity: 0.7;
 }
 
 @media (max-width: 520px) {
-  .desktop-config__card { padding: 26px 22px; }
+  .desktop-config__card {
+    padding: 26px 22px;
+  }
 }

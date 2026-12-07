@@ -60,7 +60,9 @@ final class RateLimitStore {
     synchronized long authRetryAfterSeconds(String keyHash) {
         Failures failures = auth.get(keyHash);
         if (failures == null) return 60;
-        long remaining = Duration.between(clock.instant(), failures.windowStart.plus(authWindow)).getSeconds();
+        long remaining =
+                Duration.between(clock.instant(), failures.windowStart.plus(authWindow))
+                        .getSeconds();
         return Math.max(1, remaining);
     }
 
@@ -69,7 +71,10 @@ final class RateLimitStore {
         evictIdle(auth, now, authWindow.plus(IDLE_TIMEOUT), f -> f.lastAccess);
         if (auth.size() >= capacity && !auth.containsKey(keyHash)) {
             var eldest = auth.entrySet().iterator();
-            if (eldest.hasNext()) { eldest.next(); eldest.remove(); }
+            if (eldest.hasNext()) {
+                eldest.next();
+                eldest.remove();
+            }
         }
         Failures failures = auth.computeIfAbsent(keyHash, k -> new Failures());
         if (failures.windowStart == null || now.isAfter(failures.windowStart.plus(authWindow))) {
@@ -80,7 +85,8 @@ final class RateLimitStore {
         failures.lastAccess = now;
     }
 
-    private static <T> void evictIdle(Map<String, T> map, Instant now, Duration timeout, Function<T, Instant> lastAccessOf) {
+    private static <T> void evictIdle(
+            Map<String, T> map, Instant now, Duration timeout, Function<T, Instant> lastAccessOf) {
         var entries = map.entrySet().iterator();
         while (entries.hasNext()) {
             if (!lastAccessOf.apply(entries.next().getValue()).isBefore(now.minus(timeout))) break;
@@ -92,7 +98,12 @@ final class RateLimitStore {
         double tokens;
         Instant lastRefill;
         Instant lastAccess;
-        Bucket(double tokens, Instant now) { this.tokens = tokens; this.lastRefill = now; this.lastAccess = now; }
+
+        Bucket(double tokens, Instant now) {
+            this.tokens = tokens;
+            this.lastRefill = now;
+            this.lastAccess = now;
+        }
     }
 
     private static final class Failures {

@@ -32,11 +32,15 @@
   line-height: 1.5;
 }
 
-.admin-shell .admin-table-wrap tr:last-child td { border-bottom: 0; }
+.admin-shell .admin-table-wrap tr:last-child td {
+  border-bottom: 0;
+}
 .admin-shell .admin-table-wrap tbody tr {
   transition: background-color 0.15s ease;
 }
-.admin-shell .admin-table-wrap tbody tr:hover { background: var(--admin-primary-soft); }
+.admin-shell .admin-table-wrap tbody tr:hover {
+  background: var(--admin-primary-soft);
+}
 
 .admin-table-row-clickable {
   cursor: pointer;
@@ -123,8 +127,12 @@
   border-color: #ef444433;
 }
 
-.admin-shell[data-theme="dark"] .admin-badge.success { color: #34d399; }
-.admin-shell[data-theme="dark"] .admin-badge.danger { color: #fca5a5; }
+.admin-shell[data-theme='dark'] .admin-badge.success {
+  color: #34d399;
+}
+.admin-shell[data-theme='dark'] .admin-badge.danger {
+  color: #fca5a5;
+}
 
 /* Status Badges & Pills */
 .admin-status {
@@ -238,12 +246,30 @@
   border-radius: 50%;
   display: inline-block;
 }
-.admin-stock-badge.in-stock { background: #10b98114; color: #10b981; border-color: #10b98133; }
-.admin-stock-badge.in-stock .admin-stock-dot { background: #10b981; }
-.admin-stock-badge.low-stock { background: #f59e0b14; color: #f59e0b; border-color: #f59e0b33; }
-.admin-stock-badge.low-stock .admin-stock-dot { background: #f59e0b; }
-.admin-stock-badge.out-of-stock { background: #ef444414; color: #ef4444; border-color: #ef444433; }
-.admin-stock-badge.out-of-stock .admin-stock-dot { background: #ef4444; }
+.admin-stock-badge.in-stock {
+  background: #10b98114;
+  color: #10b981;
+  border-color: #10b98133;
+}
+.admin-stock-badge.in-stock .admin-stock-dot {
+  background: #10b981;
+}
+.admin-stock-badge.low-stock {
+  background: #f59e0b14;
+  color: #f59e0b;
+  border-color: #f59e0b33;
+}
+.admin-stock-badge.low-stock .admin-stock-dot {
+  background: #f59e0b;
+}
+.admin-stock-badge.out-of-stock {
+  background: #ef444414;
+  color: #ef4444;
+  border-color: #ef444433;
+}
+.admin-stock-badge.out-of-stock .admin-stock-dot {
+  background: #ef4444;
+}
 
 .admin-product-cell {
   display: flex;

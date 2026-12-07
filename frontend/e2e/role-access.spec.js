@@ -10,8 +10,10 @@ async function signInManager(page, fixture) {
   await page.goto(`${MANAGER_ORIGIN}/manager/login`);
   await page.getByLabel('EMAIL').fill(fixture.email);
   await page.getByLabel('MẬT KHẨU').fill(E2E_PASSWORD);
-  const responsePromise = page.waitForResponse((response) =>
-    new URL(response.url()).pathname === '/api/manager/auth/login' && response.request().method() === 'POST',
+  const responsePromise = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/manager/auth/login' &&
+      response.request().method() === 'POST',
   );
   await page.getByRole('button', { name: /ĐĂNG NHẬP QUẢN LÝ/i }).click();
   const response = await responsePromise;
@@ -79,7 +81,9 @@ const managerRoleChecks = [
 ];
 
 for (const check of managerRoleChecks) {
-  test(`${check.name} sees allowed areas and is blocked from restricted routes and APIs`, async ({ page }) => {
+  test(`${check.name} sees allowed areas and is blocked from restricted routes and APIs`, async ({
+    page,
+  }) => {
     const fixture = byName(check.name);
     const session = await signInManager(page, fixture);
 
@@ -147,8 +151,10 @@ test('Admin portal session cannot authenticate against the Manager API', async (
   await page.goto(`${ADMIN_ORIGIN}/admin/login`);
   await page.getByLabel(/email/i).fill(fixture.email);
   await page.getByLabel(/mật khẩu/i).fill(E2E_PASSWORD);
-  const loginPromise = page.waitForResponse((response) =>
-    new URL(response.url()).pathname === '/api/admin/auth/login' && response.request().method() === 'POST',
+  const loginPromise = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/admin/auth/login' &&
+      response.request().method() === 'POST',
   );
   await page.getByRole('button', { name: /Đăng nhập Admin/i }).click();
   const login = await loginPromise;

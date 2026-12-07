@@ -21,5 +21,4 @@ public record AttendanceUpsertRequest(
         @DecimalMin("0.00") BigDecimal overtimeNightNormalHours,
         @DecimalMin("0.00") BigDecimal overtimeNightRestDayHours,
         @DecimalMin("0.00") BigDecimal overtimeNightHolidayHours,
-        @Size(max = 2000) String note
-) {}
+        @Size(max = 2000) String note) {}

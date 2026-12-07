@@ -28,11 +28,12 @@ describe('desktop package scanner', () => {
     const result = await scanDesktopPackage(out);
 
     expect(result.ok).toBe(false);
-    expect(result.violations.some(item => item.includes('.env'))).toBe(true);
+    expect(result.violations.some((item) => item.includes('.env'))).toBe(true);
   });
 
   it.each(['backend/application.yml', 'database/schema.sql'])(
-    'rejects a packaged %s payload', async relativePath => {
+    'rejects a packaged %s payload',
+    async (relativePath) => {
       const out = await makeOutput();
       const filePath = path.join(out, 'resources', 'app', relativePath);
       await mkdir(path.dirname(filePath), { recursive: true });
@@ -62,7 +63,10 @@ describe('desktop package scanner', () => {
     const out = await makeOutput();
     const appDir = path.join(out, 'resources', 'app');
     await mkdir(appDir, { recursive: true });
-    await writeFile(path.join(appDir, 'bundle.js'), "Enter your password to continue. Keep the secret safe. const form = { password: 'Mật khẩu bắt buộc nhập' }; const routes = { password: '/tai-khoan/doi-mat-khau' };");
+    await writeFile(
+      path.join(appDir, 'bundle.js'),
+      "Enter your password to continue. Keep the secret safe. const form = { password: 'Mật khẩu bắt buộc nhập' }; const routes = { password: '/tai-khoan/doi-mat-khau' };",
+    );
     await writeFile(path.join(appDir, '.env.example'), 'VITE_API_BASE_URL=http://localhost:8080');
 
     const result = await scanDesktopPackage(out);
@@ -86,9 +90,9 @@ describe('desktop package scanner', () => {
     const result = await scanDesktopPackage(out);
 
     expect(result.ok).toBe(false);
-    expect(result.violations.some(item => item.includes('.env'))).toBe(true);
-    expect(result.violations.some(item => item.includes('backend'))).toBe(true);
-    expect(result.violations.some(item => item.includes('database'))).toBe(true);
+    expect(result.violations.some((item) => item.includes('.env'))).toBe(true);
+    expect(result.violations.some((item) => item.includes('backend'))).toBe(true);
+    expect(result.violations.some((item) => item.includes('database'))).toBe(true);
     expect(JSON.stringify(result.violations)).not.toContain('archive-secret-value');
   });
 });

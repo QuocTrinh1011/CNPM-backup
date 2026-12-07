@@ -9,12 +9,18 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Only recorded events; updated_at is never treated as historical status transitions. */
 @Service
-@Transactional(readOnly=true)
+@Transactional(readOnly = true)
 public class CustomerActivityService {
     private final JdbcTemplate db;
-    public CustomerActivityService(JdbcTemplate db) { this.db=db; }
-    public record Event(String id,String type,long targetId,String action,Instant createdAt) {}
-    private static final String EVENTS="""
+
+    public CustomerActivityService(JdbcTemplate db) {
+        this.db = db;
+    }
+
+    public record Event(String id, String type, long targetId, String action, Instant createdAt) {}
+
+    private static final String EVENTS =
+            """
         with events as (
           select 'ORDER' type,o.order_id target_id,'CREATED' action,o.created_at, o.order_id event_id,o.customer_id
           from orders o
@@ -32,13 +38,42 @@ public class CustomerActivityService {
           from audit_logs a join feedback f on a.entity_type='FEEDBACK' and f.feedback_id=a.target_id where a.action<>'CREATE' and f.deleted_at is null
         )
         """;
-    public CustomerProfileService.Page<Event> list(long customerId,int page,int size) {
-        if(page<0 || size<1 || size>100) throw new ApiException(HttpStatus.BAD_REQUEST,"INVALID_PAGE","Phân trang không hợp lệ.");
-        if(db.queryForObject("select count(*) from customers where customer_id=? and role='CUSTOMER' and deleted_at is null",Long.class,customerId)==0)
-            throw new ApiException(HttpStatus.NOT_FOUND,"CUSTOMER_NOT_FOUND","Không tìm thấy khách hàng.");
-        long count=db.queryForObject(EVENTS+"select count(*) from events where customer_id=?",Long.class,customerId);
-        var rows=db.query(EVENTS+"select * from events where customer_id=? order by created_at desc,type,target_id desc,action,event_id desc limit ? offset ?",(r,n)->
-            new Event(r.getString("type")+":"+r.getLong("event_id")+":"+r.getString("action"),r.getString("type"),r.getLong("target_id"),r.getString("action"),r.getTimestamp("created_at").toInstant()),customerId,size,(long)page*size);
-        return new CustomerProfileService.Page<>(rows,count,(count+size-1)/size,page,size);
+
+    public CustomerProfileService.Page<Event> list(long customerId, int page, int size) {
+        if (page < 0 || size < 1 || size > 100)
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST, "INVALID_PAGE", "Phân trang không hợp lệ.");
+        if (db.queryForObject(
+                        "select count(*) from customers where customer_id=? and role='CUSTOMER' and deleted_at is null",
+                        Long.class,
+                        customerId)
+                == 0)
+            throw new ApiException(
+                    HttpStatus.NOT_FOUND, "CUSTOMER_NOT_FOUND", "Không tìm thấy khách hàng.");
+        long count =
+                db.queryForObject(
+                        EVENTS + "select count(*) from events where customer_id=?",
+                        Long.class,
+                        customerId);
+        var rows =
+                db.query(
+                        EVENTS
+                                + "select * from events where customer_id=? order by created_at desc,type,target_id desc,action,event_id desc limit ? offset ?",
+                        (r, n) ->
+                                new Event(
+                                        r.getString("type")
+                                                + ":"
+                                                + r.getLong("event_id")
+                                                + ":"
+                                                + r.getString("action"),
+                                        r.getString("type"),
+                                        r.getLong("target_id"),
+                                        r.getString("action"),
+                                        r.getTimestamp("created_at").toInstant()),
+                        customerId,
+                        size,
+                        (long) page * size);
+        return new CustomerProfileService.Page<>(
+                rows, count, (count + size - 1) / size, page, size);
     }
 }

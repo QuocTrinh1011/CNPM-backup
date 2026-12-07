@@ -11,8 +11,12 @@ export default function DesktopConnectionScreen({ onRetry, onChangeServer }) {
           Máy chủ CRM hiện không phản hồi. Kiểm tra backend và kết nối mạng, sau đó thử lại.
         </p>
         <div className="desktop-connection__actions">
-          <button className="desktop-connection__primary" onClick={onRetry} type="button">Thử lại</button>
-          <button className="desktop-connection__secondary" onClick={onChangeServer} type="button">Đổi địa chỉ máy chủ</button>
+          <button className="desktop-connection__primary" onClick={onRetry} type="button">
+            Thử lại
+          </button>
+          <button className="desktop-connection__secondary" onClick={onChangeServer} type="button">
+            Đổi địa chỉ máy chủ
+          </button>
         </div>
       </section>
     </main>

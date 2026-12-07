@@ -21,10 +21,18 @@ class ManagerRoleAccessPolicyTest {
     @ParameterizedTest
     @MethodSource("supportedRoutes")
     void grantsKnownManagerRoutesOnlyToTheirAssignedRoles(RouteCase route) {
-        assertEquals(route.allowedRoles(), policy.rolesFor(route.method(), route.path()), route.toString());
-        assertEquals(route.allowedRoles().contains(HR), policy.allows(HR, route.method(), route.path()));
-        assertEquals(route.allowedRoles().contains(WAREHOUSE), policy.allows(WAREHOUSE, route.method(), route.path()));
-        assertEquals(route.allowedRoles().contains(SALES), policy.allows(SALES, route.method(), route.path()));
+        assertEquals(
+                route.allowedRoles(),
+                policy.rolesFor(route.method(), route.path()),
+                route.toString());
+        assertEquals(
+                route.allowedRoles().contains(HR), policy.allows(HR, route.method(), route.path()));
+        assertEquals(
+                route.allowedRoles().contains(WAREHOUSE),
+                policy.allows(WAREHOUSE, route.method(), route.path()));
+        assertEquals(
+                route.allowedRoles().contains(SALES),
+                policy.allows(SALES, route.method(), route.path()));
         assertFalse(policy.allows("ADMIN", route.method(), route.path()));
         assertFalse(policy.allows("EMPLOYEE", route.method(), route.path()));
     }
@@ -32,17 +40,22 @@ class ManagerRoleAccessPolicyTest {
     @Test
     void deniesUnknownPathsAndUnsupportedMethodsByDefault() {
         for (String role : Set.of(HR, WAREHOUSE, SALES)) {
-            for (RouteCase route : Stream.of(
-                    new RouteCase("GET", "/api/manager/unknown", Set.of()),
-                    new RouteCase("POST", "/api/manager/employees/12", Set.of()),
-                    new RouteCase("POST", "/api/manager/products/categories", Set.of()),
-                    new RouteCase("GET", "/api/manager/products/not-a-number", Set.of()),
-                    new RouteCase("GET", "/api/manager/products/12/unknown", Set.of()),
-                    new RouteCase("GET", "/api/manager/suppliers/12", Set.of()),
-                    new RouteCase("GET", "/api/manager/audit-logs", Set.of()),
-                    new RouteCase("DELETE", "/api/manager/promotions/12", Set.of())
-            ).toList()) {
-                assertTrue(policy.rolesFor(route.method(), route.path()).isEmpty(), route.toString());
+            for (RouteCase route :
+                    Stream.of(
+                                    new RouteCase("GET", "/api/manager/unknown", Set.of()),
+                                    new RouteCase("POST", "/api/manager/employees/12", Set.of()),
+                                    new RouteCase(
+                                            "POST", "/api/manager/products/categories", Set.of()),
+                                    new RouteCase(
+                                            "GET", "/api/manager/products/not-a-number", Set.of()),
+                                    new RouteCase(
+                                            "GET", "/api/manager/products/12/unknown", Set.of()),
+                                    new RouteCase("GET", "/api/manager/suppliers/12", Set.of()),
+                                    new RouteCase("GET", "/api/manager/audit-logs", Set.of()),
+                                    new RouteCase("DELETE", "/api/manager/promotions/12", Set.of()))
+                            .toList()) {
+                assertTrue(
+                        policy.rolesFor(route.method(), route.path()).isEmpty(), route.toString());
                 assertFalse(policy.allows(role, route.method(), route.path()), role + " " + route);
             }
         }
@@ -50,23 +63,32 @@ class ManagerRoleAccessPolicyTest {
 
     @Test
     void employeeCanOnlyUseSelfServiceAndTeamReadRoutes() {
-        for (RouteCase route : Stream.of(
-                route("GET", "/api/manager/me/profile", Set.of(EMPLOYEE)),
-                route("PUT", "/api/manager/me/profile", Set.of(EMPLOYEE)),
-                route("GET", "/api/manager/me/leave-requests", Set.of(EMPLOYEE)),
-                route("POST", "/api/manager/me/leave-requests", Set.of(EMPLOYEE)),
-                route("PATCH", "/api/manager/me/leave-requests/12/withdraw", Set.of(EMPLOYEE)),
-                route("GET", "/api/manager/me/attendance", Set.of(EMPLOYEE)),
-                route("GET", "/api/manager/me/payslips", Set.of(EMPLOYEE)),
-                route("GET", "/api/manager/me/payslips/2026/11", Set.of(EMPLOYEE)),
-                route("GET", "/api/manager/me/team", Set.of(EMPLOYEE)),
-                route("GET", "/api/manager/me/team/attendance", Set.of(EMPLOYEE))
-        ).toList()) {
-            assertEquals(route.allowedRoles(), policy.rolesFor(route.method(), route.path()), route.toString());
+        for (RouteCase route :
+                Stream.of(
+                                route("GET", "/api/manager/me/profile", Set.of(EMPLOYEE)),
+                                route("PUT", "/api/manager/me/profile", Set.of(EMPLOYEE)),
+                                route("GET", "/api/manager/me/leave-requests", Set.of(EMPLOYEE)),
+                                route("POST", "/api/manager/me/leave-requests", Set.of(EMPLOYEE)),
+                                route(
+                                        "PATCH",
+                                        "/api/manager/me/leave-requests/12/withdraw",
+                                        Set.of(EMPLOYEE)),
+                                route("GET", "/api/manager/me/attendance", Set.of(EMPLOYEE)),
+                                route("GET", "/api/manager/me/payslips", Set.of(EMPLOYEE)),
+                                route("GET", "/api/manager/me/payslips/2026/11", Set.of(EMPLOYEE)),
+                                route("GET", "/api/manager/me/team", Set.of(EMPLOYEE)),
+                                route("GET", "/api/manager/me/team/attendance", Set.of(EMPLOYEE)))
+                        .toList()) {
+            assertEquals(
+                    route.allowedRoles(),
+                    policy.rolesFor(route.method(), route.path()),
+                    route.toString());
             assertTrue(policy.allows(EMPLOYEE, route.method(), route.path()), route.toString());
             assertFalse(policy.allows(HR, route.method(), route.path()), HR + " " + route);
             assertFalse(policy.allows(SALES, route.method(), route.path()), SALES + " " + route);
-            assertFalse(policy.allows(WAREHOUSE, route.method(), route.path()), WAREHOUSE + " " + route);
+            assertFalse(
+                    policy.allows(WAREHOUSE, route.method(), route.path()),
+                    WAREHOUSE + " " + route);
         }
         assertTrue(ManagerRoleAccessPolicy.isManagerPortalRole(EMPLOYEE));
         assertFalse(ManagerRoleAccessPolicy.isManagerRole(EMPLOYEE));
@@ -74,21 +96,48 @@ class ManagerRoleAccessPolicyTest {
 
     @Test
     void warehouseEmployeeRoutesAreAdmittedOnlyAsEmployeeForServiceLevelWorkAreaChecks() {
-        for (RouteCase route : Stream.of(
-                route("GET", "/api/manager/warehouse/me/plans", Set.of(EMPLOYEE)),
-                route("GET", "/api/manager/warehouse/me/material-requests", Set.of(EMPLOYEE)),
-                route("POST", "/api/manager/warehouse/me/material-requests", Set.of(EMPLOYEE)),
-                route("POST", "/api/manager/warehouse/me/plans/12/production-runs", Set.of(EMPLOYEE)),
-                route("POST", "/api/manager/warehouse/me/plans/12/material-returns", Set.of(EMPLOYEE)),
-                route("GET", "/api/manager/warehouse/me/material-returns", Set.of(EMPLOYEE)),
-                route("GET", "/api/manager/warehouse/me/finished-goods-requests", Set.of(EMPLOYEE)),
-                route("POST", "/api/manager/warehouse/me/finished-goods-requests", Set.of(EMPLOYEE))
-        ).toList()) {
-            assertEquals(route.allowedRoles(), policy.rolesFor(route.method(), route.path()), route.toString());
+        for (RouteCase route :
+                Stream.of(
+                                route("GET", "/api/manager/warehouse/me/plans", Set.of(EMPLOYEE)),
+                                route(
+                                        "GET",
+                                        "/api/manager/warehouse/me/material-requests",
+                                        Set.of(EMPLOYEE)),
+                                route(
+                                        "POST",
+                                        "/api/manager/warehouse/me/material-requests",
+                                        Set.of(EMPLOYEE)),
+                                route(
+                                        "POST",
+                                        "/api/manager/warehouse/me/plans/12/production-runs",
+                                        Set.of(EMPLOYEE)),
+                                route(
+                                        "POST",
+                                        "/api/manager/warehouse/me/plans/12/material-returns",
+                                        Set.of(EMPLOYEE)),
+                                route(
+                                        "GET",
+                                        "/api/manager/warehouse/me/material-returns",
+                                        Set.of(EMPLOYEE)),
+                                route(
+                                        "GET",
+                                        "/api/manager/warehouse/me/finished-goods-requests",
+                                        Set.of(EMPLOYEE)),
+                                route(
+                                        "POST",
+                                        "/api/manager/warehouse/me/finished-goods-requests",
+                                        Set.of(EMPLOYEE)))
+                        .toList()) {
+            assertEquals(
+                    route.allowedRoles(),
+                    policy.rolesFor(route.method(), route.path()),
+                    route.toString());
             assertTrue(policy.allows(EMPLOYEE, route.method(), route.path()), route.toString());
             assertFalse(policy.allows(HR, route.method(), route.path()), HR + " " + route);
             assertFalse(policy.allows(SALES, route.method(), route.path()), SALES + " " + route);
-            assertFalse(policy.allows(WAREHOUSE, route.method(), route.path()), WAREHOUSE + " " + route);
+            assertFalse(
+                    policy.allows(WAREHOUSE, route.method(), route.path()),
+                    WAREHOUSE + " " + route);
         }
 
         assertFalse(policy.allows(EMPLOYEE, "GET", "/api/manager/warehouse/me/unknown"));
@@ -97,30 +146,52 @@ class ManagerRoleAccessPolicyTest {
 
     @Test
     void hrOwnsEmployeeAdministrationLeaveDecisionsAttendancePayrollAndReports() {
-        for (RouteCase route : Stream.of(
-                route("POST", "/api/manager/employees", Set.of(HR)),
-                route("PUT", "/api/manager/employees/12", Set.of(HR)),
-                route("DELETE", "/api/manager/employees/12", Set.of(HR)),
-                route("GET", "/api/manager/hr/leave-requests", Set.of(HR)),
-                route("PATCH", "/api/manager/hr/leave-requests/12/decision", Set.of(HR)),
-                route("GET", "/api/manager/hr/attendance", Set.of(HR)),
-                route("PUT", "/api/manager/hr/attendance", Set.of(HR)),
-                route("GET", "/api/manager/hr/payroll-periods", Set.of(HR)),
-                route("POST", "/api/manager/hr/payroll-periods", Set.of(HR)),
-                route("GET", "/api/manager/hr/payroll-periods/2026/11", Set.of(HR)),
-                route("POST", "/api/manager/hr/payroll-periods/2026/11/review", Set.of(HR)),
-                route("POST", "/api/manager/hr/payroll-periods/2026/11/publish", Set.of(HR)),
-                route("POST", "/api/manager/hr/payroll-periods/2026/11/adjustments", Set.of(HR)),
-                route("POST", "/api/manager/hr/payroll-periods/2026/11/revisions/12", Set.of(HR)),
-                route("GET", "/api/manager/hr/payroll-settings", Set.of(HR)),
-                route("PUT", "/api/manager/hr/payroll-settings", Set.of(HR)),
-                route("GET", "/api/manager/hr/reports", Set.of(HR))
-        ).toList()) {
-            assertEquals(route.allowedRoles(), policy.rolesFor(route.method(), route.path()), route.toString());
+        for (RouteCase route :
+                Stream.of(
+                                route("POST", "/api/manager/employees", Set.of(HR)),
+                                route("PUT", "/api/manager/employees/12", Set.of(HR)),
+                                route("DELETE", "/api/manager/employees/12", Set.of(HR)),
+                                route("GET", "/api/manager/hr/leave-requests", Set.of(HR)),
+                                route(
+                                        "PATCH",
+                                        "/api/manager/hr/leave-requests/12/decision",
+                                        Set.of(HR)),
+                                route("GET", "/api/manager/hr/attendance", Set.of(HR)),
+                                route("PUT", "/api/manager/hr/attendance", Set.of(HR)),
+                                route("GET", "/api/manager/hr/payroll-periods", Set.of(HR)),
+                                route("POST", "/api/manager/hr/payroll-periods", Set.of(HR)),
+                                route("GET", "/api/manager/hr/payroll-periods/2026/11", Set.of(HR)),
+                                route(
+                                        "POST",
+                                        "/api/manager/hr/payroll-periods/2026/11/review",
+                                        Set.of(HR)),
+                                route(
+                                        "POST",
+                                        "/api/manager/hr/payroll-periods/2026/11/publish",
+                                        Set.of(HR)),
+                                route(
+                                        "POST",
+                                        "/api/manager/hr/payroll-periods/2026/11/adjustments",
+                                        Set.of(HR)),
+                                route(
+                                        "POST",
+                                        "/api/manager/hr/payroll-periods/2026/11/revisions/12",
+                                        Set.of(HR)),
+                                route("GET", "/api/manager/hr/payroll-settings", Set.of(HR)),
+                                route("PUT", "/api/manager/hr/payroll-settings", Set.of(HR)),
+                                route("GET", "/api/manager/hr/reports", Set.of(HR)))
+                        .toList()) {
+            assertEquals(
+                    route.allowedRoles(),
+                    policy.rolesFor(route.method(), route.path()),
+                    route.toString());
             assertTrue(policy.allows(HR, route.method(), route.path()), route.toString());
-            assertFalse(policy.allows(EMPLOYEE, route.method(), route.path()), EMPLOYEE + " " + route);
+            assertFalse(
+                    policy.allows(EMPLOYEE, route.method(), route.path()), EMPLOYEE + " " + route);
             assertFalse(policy.allows(SALES, route.method(), route.path()), SALES + " " + route);
-            assertFalse(policy.allows(WAREHOUSE, route.method(), route.path()), WAREHOUSE + " " + route);
+            assertFalse(
+                    policy.allows(WAREHOUSE, route.method(), route.path()),
+                    WAREHOUSE + " " + route);
         }
     }
 
@@ -163,7 +234,10 @@ class ManagerRoleAccessPolicyTest {
                 route("GET", "/api/manager/warehouse/material-returns", warehouse),
                 route("PATCH", "/api/manager/warehouse/material-returns/12/decision", warehouse),
                 route("GET", "/api/manager/warehouse/finished-goods-requests", warehouse),
-                route("PATCH", "/api/manager/warehouse/finished-goods-requests/12/decision", warehouse),
+                route(
+                        "PATCH",
+                        "/api/manager/warehouse/finished-goods-requests/12/decision",
+                        warehouse),
                 route("GET", "/api/manager/warehouse/reports", warehouse),
                 route("GET", "/api/manager/users", sales),
                 route("POST", "/api/manager/users", sales),
@@ -205,8 +279,7 @@ class ManagerRoleAccessPolicyTest {
                 route("GET", "/api/manager/promotions/12", sales),
                 route("PUT", "/api/manager/promotions/12", sales),
                 route("PATCH", "/api/manager/promotion-library/campaigns/12/products/3", sales),
-                route("PATCH", "/api/manager/promotion-library/campaigns/12/invoices/5", sales)
-        );
+                route("PATCH", "/api/manager/promotion-library/campaigns/12/invoices/5", sales));
     }
 
     private static RouteCase route(String method, String path, Set<String> allowedRoles) {

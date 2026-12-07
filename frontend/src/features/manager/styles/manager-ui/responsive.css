@@ -23,11 +23,13 @@
     width: min(288px, calc(100vw - 48px));
     height: 100dvh;
     transform: translateX(-105%);
-    transition: transform 220ms cubic-bezier(.2, .7, .3, 1);
+    transition: transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
     box-shadow: var(--admin-shadow-lg);
   }
 
-  .manager-shell.admin-shell .admin-sidebar.is-open { transform: translateX(0); }
+  .manager-shell.admin-shell .admin-sidebar.is-open {
+    transform: translateX(0);
+  }
 
   .manager-shell.admin-shell .admin-sidebar-backdrop {
     display: block;
@@ -39,7 +41,8 @@
     backdrop-filter: blur(3px);
   }
 
-  .manager-shell.admin-shell .admin-mobile-toggle { display: grid;
+  .manager-shell.admin-shell .admin-mobile-toggle {
+    display: grid;
     place-items: center;
     position: fixed;
     z-index: 41;
@@ -55,7 +58,7 @@
     cursor: pointer;
   }
 
-  .manager-shell.admin-shell .admin-mobile-toggle[aria-expanded="true"] {
+  .manager-shell.admin-shell .admin-mobile-toggle[aria-expanded='true'] {
     left: min(240px, calc(100vw - 100px));
   }
 
@@ -173,7 +176,9 @@
     overflow: visible;
   }
 
-  .manager-shell.admin-shell .manager-product-table table { min-width: 0; }
+  .manager-shell.admin-shell .manager-product-table table {
+    min-width: 0;
+  }
 
   .manager-shell.admin-shell .manager-product-table thead {
     display: none;
@@ -345,7 +350,7 @@
     padding: 11px 12px;
   }
 
-  .manager-shell :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+  .manager-shell :is(input:not([type='checkbox']):not([type='radio']), select, textarea),
   .manager-login input {
     font-size: 18px;
   }

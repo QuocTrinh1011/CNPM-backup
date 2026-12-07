@@ -1,6 +1,6 @@
-import React, { useEffect, useId, useRef, useState } from "react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
-import { FilterChip } from "./ManagerComponents";
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { FilterChip } from './ManagerComponents';
 
 export function ManagerPageToolbar({ children, meta }) {
   return (
@@ -12,10 +12,10 @@ export function ManagerPageToolbar({ children, meta }) {
 }
 
 export function FilterBar({
-  search = "",
+  search = '',
   onSearch,
   onSubmit,
-  placeholder = "Tìm kiếm…",
+  placeholder = 'Tìm kiếm…',
   searchLabel,
   filters,
   advanced,
@@ -23,7 +23,7 @@ export function FilterBar({
   actions,
 }) {
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const advancedNode = typeof advanced === "function" ? advanced({ open: showAdvanced }) : advanced;
+  const advancedNode = typeof advanced === 'function' ? advanced({ open: showAdvanced }) : advanced;
   return (
     <div className="manager-filter-bar">
       <form
@@ -48,7 +48,7 @@ export function FilterBar({
               type="button"
               className="admin-search-clear"
               aria-label="Xóa nội dung tìm kiếm"
-              onClick={() => onSearch?.("")}
+              onClick={() => onSearch?.('')}
             >
               <X size={13} aria-hidden="true" />
             </button>
@@ -59,7 +59,7 @@ export function FilterBar({
           {advanced && (
             <button
               type="button"
-              className={`manager-filter-toggle${showAdvanced ? " is-active" : ""}`}
+              className={`manager-filter-toggle${showAdvanced ? ' is-active' : ''}`}
               aria-expanded={showAdvanced}
               onClick={() => setShowAdvanced((value) => !value)}
             >
@@ -76,7 +76,11 @@ export function FilterBar({
       {chips.length > 0 && (
         <div className="manager-filter-bar__chips">
           {chips.map((chip, index) => (
-            <FilterChip key={chip.key ?? `${chip.label}-${index}`} label={chip.label} onRemove={chip.onRemove} />
+            <FilterChip
+              key={chip.key ?? `${chip.label}-${index}`}
+              label={chip.label}
+              onRemove={chip.onRemove}
+            />
           ))}
         </div>
       )}
@@ -92,7 +96,7 @@ export function DataTableSkeleton({ rows = 5, cols = 4 }) {
           {Array.from({ length: cols }).map((__, col) => (
             <span
               key={col}
-              className={`manager-skeleton__row${col === 0 ? "" : " is-narrow"}`}
+              className={`manager-skeleton__row${col === 0 ? '' : ' is-narrow'}`}
               aria-hidden="true"
             />
           ))}
@@ -103,7 +107,7 @@ export function DataTableSkeleton({ rows = 5, cols = 4 }) {
   );
 }
 
-export function EmptyState({ icon, title = "Chưa có dữ liệu", description, action }) {
+export function EmptyState({ icon, title = 'Chưa có dữ liệu', description, action }) {
   return (
     <div className="manager-empty">
       {icon && <span className="manager-empty__icon">{icon}</span>}
@@ -114,11 +118,11 @@ export function EmptyState({ icon, title = "Chưa có dữ liệu", description,
   );
 }
 
-export function InlineNotice({ tone = "neutral", title, children, onDismiss }) {
+export function InlineNotice({ tone = 'neutral', title, children, onDismiss }) {
   return (
     <div
       className={`manager-notice manager-notice--${tone}`}
-      role={tone === "danger" ? "alert" : "status"}
+      role={tone === 'danger' ? 'alert' : 'status'}
     >
       <div className="manager-notice__body">
         {title && <b className="manager-notice__title">{title}</b>}
@@ -139,17 +143,17 @@ export function InlineNotice({ tone = "neutral", title, children, onDismiss }) {
 }
 
 const pillTones = {
-  neutral: "",
-  success: " manager-status-pill--success",
-  warning: " manager-status-pill--warning",
-  danger: " manager-status-pill--danger",
-  info: " manager-status-pill--info",
-  primary: " manager-status-pill--primary",
+  neutral: '',
+  success: ' manager-status-pill--success',
+  warning: ' manager-status-pill--warning',
+  danger: ' manager-status-pill--danger',
+  info: ' manager-status-pill--info',
+  primary: ' manager-status-pill--primary',
 };
 
-export function StatusPill({ tone = "neutral", dot = true, children }) {
+export function StatusPill({ tone = 'neutral', dot = true, children }) {
   return (
-    <span className={`admin-badge manager-status-pill${pillTones[tone] ?? ""}`}>
+    <span className={`admin-badge manager-status-pill${pillTones[tone] ?? ''}`}>
       {dot && <span className="manager-status-pill__dot" aria-hidden="true" />}
       {children}
     </span>
@@ -159,21 +163,28 @@ export function StatusPill({ tone = "neutral", dot = true, children }) {
 export function Tabs({ tabs = [], value, onChange, ariaLabel }) {
   const ref = useRef(null);
   const handleKeyDown = (event) => {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     const index = tabs.findIndex((tab) => tab.key === value);
-    const next = event.key === "Home"
-      ? 0
-      : event.key === "End"
-        ? tabs.length - 1
-        : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? tabs.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
     const target = tabs[next];
     if (!target) return;
     onChange?.(target.key);
     ref.current?.querySelector(`[data-tab-key="${target.key}"]`)?.focus();
   };
   return (
-    <div className="manager-tabs" role="tablist" aria-label={ariaLabel} ref={ref} onKeyDown={handleKeyDown}>
+    <div
+      className="manager-tabs"
+      role="tablist"
+      aria-label={ariaLabel}
+      ref={ref}
+      onKeyDown={handleKeyDown}
+    >
       {tabs.map((tab) => (
         <button
           key={tab.key}
@@ -194,7 +205,7 @@ export function Tabs({ tabs = [], value, onChange, ariaLabel }) {
   );
 }
 
-export function MetricCard({ label, value, hint, icon, tone = "neutral" }) {
+export function MetricCard({ label, value, hint, icon, tone = 'neutral' }) {
   return (
     <div className={`manager-metric manager-metric--${tone}`}>
       {icon && <span className="manager-metric__icon">{icon}</span>}
@@ -215,9 +226,9 @@ export function ManagerDialog({
   description,
   children,
   actions,
-  size = "md",
+  size = 'md',
   sheetOnMobile = true,
-  closeLabel = "Đóng hộp thoại",
+  closeLabel = 'Đóng hộp thoại',
 }) {
   const titleId = useId();
   const descriptionId = useId();
@@ -230,7 +241,7 @@ export function ManagerDialog({
     const target = node?.querySelector(focusableSelector) || node;
     target?.focus();
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previousOverflow;
       if (previous?.isConnected) previous.focus();
@@ -241,12 +252,12 @@ export function ManagerDialog({
 
   const close = () => onClose?.();
   const keyboard = (event) => {
-    if (event.key === "Escape") {
+    if (event.key === 'Escape') {
       event.stopPropagation();
       close();
       return;
     }
-    if (event.key !== "Tab") return;
+    if (event.key !== 'Tab') return;
     const nodes = [...dialog.current.querySelectorAll(focusableSelector)];
     const first = nodes[0];
     const last = nodes.at(-1);
@@ -270,7 +281,7 @@ export function ManagerDialog({
         ref={dialog}
         tabIndex={-1}
         onKeyDown={keyboard}
-        className={`admin-dialog manager-dialog manager-dialog--${size}${sheetOnMobile ? " manager-dialog--sheet" : ""}`}
+        className={`admin-dialog manager-dialog manager-dialog--${size}${sheetOnMobile ? ' manager-dialog--sheet' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -278,10 +289,21 @@ export function ManagerDialog({
       >
         <div className="manager-dialog__header">
           <div className="manager-dialog__heading">
-            <h2 className="manager-dialog__title" id={titleId}>{title}</h2>
-            {description && <p className="manager-dialog__description" id={descriptionId}>{description}</p>}
+            <h2 className="manager-dialog__title" id={titleId}>
+              {title}
+            </h2>
+            {description && (
+              <p className="manager-dialog__description" id={descriptionId}>
+                {description}
+              </p>
+            )}
           </div>
-          <button type="button" className="admin-action manager-dialog__close" aria-label={closeLabel} onClick={close}>
+          <button
+            type="button"
+            className="admin-action manager-dialog__close"
+            aria-label={closeLabel}
+            onClick={close}
+          >
             <X size={18} aria-hidden="true" />
           </button>
         </div>

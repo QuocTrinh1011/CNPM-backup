@@ -16,7 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProductRecipeController {
     private final ProductRecipeService recipes;
 
-    public ProductRecipeController(ProductRecipeService recipes) { this.recipes = recipes; }
+    public ProductRecipeController(ProductRecipeService recipes) {
+        this.recipes = recipes;
+    }
 
     @GetMapping
     public ProductRecipeService.RecipeView get(@PathVariable Long productId) {
@@ -24,8 +26,9 @@ public class ProductRecipeController {
     }
 
     @PutMapping
-    public ProductRecipeService.RecipeView createVersion(@PathVariable Long productId,
-                                                          @Valid @RequestBody ProductRecipeService.RecipeRequest request) {
+    public ProductRecipeService.RecipeView createVersion(
+            @PathVariable Long productId,
+            @Valid @RequestBody ProductRecipeService.RecipeRequest request) {
         return recipes.createVersion(productId, request);
     }
 }

@@ -14,6 +14,7 @@ import java.time.LocalDate;
 
 public interface PromotionProductRuleRepository extends JpaRepository<PromotionProductRule, Long> {
     List<PromotionProductRule> findByCampaignIdOrderByIdAsc(Long campaignId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from PromotionProductRule r where r.campaignId = :campaignId order by r.id")
     List<PromotionProductRule> lockCampaignRules(@Param("campaignId") Long campaignId);
@@ -21,7 +22,9 @@ public interface PromotionProductRuleRepository extends JpaRepository<PromotionP
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<PromotionProductRule> findByIdAndCampaignId(Long id, Long campaignId);
 
-    @Query(value = """
+    @Query(
+            value =
+                    """
             WITH candidates AS (
                 SELECT r.id AS rule_id,
                        r.product_id AS product_id,
@@ -60,25 +63,40 @@ public interface PromotionProductRuleRepository extends JpaRepository<PromotionP
             FROM candidates
             WHERE offer_rank = 1
             ORDER BY product_name
-            """, nativeQuery = true)
+            """,
+            nativeQuery = true)
     List<CurrentCampaignProductOffer> findCurrentOffers(@Param("today") LocalDate today);
 
-    @Query("select r.campaignId as campaignId, count(r.id) as ruleCount from PromotionProductRule r where r.campaignId in :campaignIds group by r.campaignId")
-    List<CampaignRuleCount> countGroupedByCampaignIds(@Param("campaignIds") Collection<Long> campaignIds);
+    @Query(
+            "select r.campaignId as campaignId, count(r.id) as ruleCount from PromotionProductRule r where r.campaignId in :campaignIds group by r.campaignId")
+    List<CampaignRuleCount> countGroupedByCampaignIds(
+            @Param("campaignIds") Collection<Long> campaignIds);
+
     long countByCampaignId(Long campaignId);
+
     void deleteByCampaignId(Long campaignId);
 
     interface CurrentCampaignProductOffer {
         Long getRuleId();
+
         Long getProductId();
+
         String getProductName();
+
         java.math.BigDecimal getRegularPrice();
+
         java.math.BigDecimal getDiscountPercent();
+
         Integer getQuantityLimit();
+
         Integer getUsedQuantity();
+
         String getCampaignCode();
+
         String getCampaignName();
+
         LocalDate getCampaignStartDate();
+
         LocalDate getCampaignEndDate();
     }
 }

@@ -31,13 +31,39 @@ public class FinishedGoodsIssueRequestItem {
     @Column(nullable = false)
     private int quantity;
 
-    public Long getId() { return id; }
-    public FinishedGoodsIssueRequest getRequest() { return request; }
-    public void setRequest(FinishedGoodsIssueRequest request) { this.request = request; }
-    public Product getProduct() { return product; }
-    public void setProduct(Product product) { this.product = product; }
-    public String getProductName() { return productName; }
-    public void setProductName(String productName) { this.productName = productName; }
-    public int getQuantity() { return quantity; }
-    public void setQuantity(int quantity) { this.quantity = quantity; }
+    public Long getId() {
+        return id;
+    }
+
+    public FinishedGoodsIssueRequest getRequest() {
+        return request;
+    }
+
+    public void setRequest(FinishedGoodsIssueRequest request) {
+        this.request = request;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public void setProduct(Product product) {
+        this.product = product;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
 }

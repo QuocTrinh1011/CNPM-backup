@@ -6,7 +6,14 @@
   gap: 18px;
 }
 
-.manager-shell :is(.hr-directory-toolbar, .hr-filter-row, .hr-inline-actions, .hr-period-actions, .hr-payslip-head) {
+.manager-shell
+  :is(
+    .hr-directory-toolbar,
+    .hr-filter-row,
+    .hr-inline-actions,
+    .hr-period-actions,
+    .hr-payslip-head
+  ) {
   display: flex;
   align-items: end;
   gap: 12px;
@@ -141,7 +148,16 @@
   line-height: 1.5;
 }
 
-.manager-shell :is(.hr-inline-actions, .hr-period-actions, .hr-payslip-head, .hr-settings-form, .hr-annual-print, .hr-rule-preset) button:not(.admin-primary, .admin-danger-button) {
+.manager-shell
+  :is(
+    .hr-inline-actions,
+    .hr-period-actions,
+    .hr-payslip-head,
+    .hr-settings-form,
+    .hr-annual-print,
+    .hr-rule-preset
+  )
+  button:not(.admin-primary, .admin-danger-button) {
   min-height: 38px;
   padding: 8px 14px;
   border: 1px solid var(--admin-border);
@@ -150,10 +166,21 @@
   color: var(--admin-text);
   font: inherit;
   cursor: pointer;
-  transition: border-color var(--manager-transition), background-color var(--manager-transition);
+  transition:
+    border-color var(--manager-transition),
+    background-color var(--manager-transition);
 }
 
-.manager-shell :is(.hr-inline-actions, .hr-period-actions, .hr-payslip-head, .hr-settings-form, .hr-annual-print, .hr-rule-preset) button:not(.admin-primary, .admin-danger-button):hover:not(:disabled) {
+.manager-shell
+  :is(
+    .hr-inline-actions,
+    .hr-period-actions,
+    .hr-payslip-head,
+    .hr-settings-form,
+    .hr-annual-print,
+    .hr-rule-preset
+  )
+  button:not(.admin-primary, .admin-danger-button):hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--admin-text) 30%, var(--admin-border));
 }
 
@@ -232,7 +259,14 @@
   gap: 12px;
 }
 
-.manager-shell :is(.hr-request-card, .hr-team-roster, .hr-payslip, .hr-period-actions, .hr-report-summaries > article) {
+.manager-shell
+  :is(
+    .hr-request-card,
+    .hr-team-roster,
+    .hr-payslip,
+    .hr-period-actions,
+    .hr-report-summaries > article
+  ) {
   padding: 16px;
   border: 1px solid var(--admin-border);
   border-radius: var(--manager-radius-control);
@@ -253,7 +287,14 @@
   gap: 5px;
 }
 
-.manager-shell :is(.hr-request-card small, .hr-request-card span, .hr-team-roster span, .hr-payslip p, .hr-payslip small) {
+.manager-shell
+  :is(
+    .hr-request-card small,
+    .hr-request-card span,
+    .hr-team-roster span,
+    .hr-payslip p,
+    .hr-payslip small
+  ) {
   color: var(--admin-muted);
 }
 
@@ -751,7 +792,18 @@
 }
 
 @media (max-width: 720px) {
-  .manager-shell :is(.hr-form-grid, .hr-settings-form, .hr-report-summaries, .hr-role-guidance, .hr-rules-summary, .hr-payroll-fields, .hr-rule-grid-2, .hr-rule-grid-3, .hr-dependents-picker) {
+  .manager-shell
+    :is(
+      .hr-form-grid,
+      .hr-settings-form,
+      .hr-report-summaries,
+      .hr-role-guidance,
+      .hr-rules-summary,
+      .hr-payroll-fields,
+      .hr-rule-grid-2,
+      .hr-rule-grid-3,
+      .hr-dependents-picker
+    ) {
     grid-template-columns: 1fr;
   }
 

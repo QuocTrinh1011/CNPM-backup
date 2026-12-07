@@ -1,7 +1,9 @@
 /* Card & Surface Enhancements */
 .product-card {
   position: relative;
-  transition: transform var(--transition-base), box-shadow var(--transition-base);
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
   border-radius: var(--radius-md);
   padding: 8px;
   background: var(--paper);
@@ -32,7 +34,9 @@
 .category-card {
   border-radius: var(--radius-md);
   overflow: hidden;
-  transition: transform var(--transition-base), box-shadow var(--transition-base);
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
   box-shadow: var(--shadow-sm);
 }
 

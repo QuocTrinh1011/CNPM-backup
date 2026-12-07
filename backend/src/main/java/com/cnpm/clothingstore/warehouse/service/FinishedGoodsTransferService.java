@@ -53,13 +53,14 @@ public class FinishedGoodsTransferService {
     private final InventoryMovementService movements;
     private final AuditTrail audit;
 
-    public FinishedGoodsTransferService(FinishedGoodsIssueRequestRepository requests,
-                                        FinishedGoodsIssueRequestItemRepository items,
-                                        ProductRepository products,
-                                        WarehouseFinishedStockRepository finishedStock,
-                                        StockService stock,
-                                        InventoryMovementService movements,
-                                        AuditTrail audit) {
+    public FinishedGoodsTransferService(
+            FinishedGoodsIssueRequestRepository requests,
+            FinishedGoodsIssueRequestItemRepository items,
+            ProductRepository products,
+            WarehouseFinishedStockRepository finishedStock,
+            StockService stock,
+            InventoryMovementService movements,
+            AuditTrail audit) {
         this.requests = requests;
         this.items = items;
         this.products = products;
@@ -71,8 +72,9 @@ public class FinishedGoodsTransferService {
 
     @Transactional(readOnly = true)
     public RequestPage myRequests(long employeeId, int page, int size) {
-        return page(requests.findAllByEmployee_EmployeeIdOrderByRequestedAtDescIdDesc(
-                employeeId, pageRequest(page, size)));
+        return page(
+                requests.findAllByEmployee_EmployeeIdOrderByRequestedAtDescIdDesc(
+                        employeeId, pageRequest(page, size)));
     }
 
     @Transactional(readOnly = true)
@@ -88,11 +90,14 @@ public class FinishedGoodsTransferService {
         }
 
         List<Long> productIds = lines.stream().map(LineInput::productId).toList();
-        Map<Long, Product> productsById = products.findAllById(productIds).stream()
-                .collect(Collectors.toMap(Product::getId, product -> product));
+        Map<Long, Product> productsById =
+                products.findAllById(productIds).stream()
+                        .collect(Collectors.toMap(Product::getId, product -> product));
         if (productsById.size() != productIds.size()
                 || productsById.values().stream().anyMatch(product -> !product.isActive())) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "PRODUCT_NOT_FOUND",
+            throw new ApiException(
+                    HttpStatus.NOT_FOUND,
+                    "PRODUCT_NOT_FOUND",
                     "Một hoặc nhiều sản phẩm không còn hoạt động.");
         }
 
@@ -110,9 +115,15 @@ public class FinishedGoodsTransferService {
             request.addItem(item);
         }
         FinishedGoodsIssueRequest saved = requests.saveAndFlush(request);
-        AuditTrail.Actor actor = new AuditTrail.Actor(employee.getEmployeeId(),
-                employee.getAccount().getFullName(), "EMPLOYEE");
-        audit.recordAs(actor, "REQUEST", "FINISHED_GOODS_ISSUE_REQUEST", saved.getId(), Map.of(),
+        AuditTrail.Actor actor =
+                new AuditTrail.Actor(
+                        employee.getEmployeeId(), employee.getAccount().getFullName(), "EMPLOYEE");
+        audit.recordAs(
+                actor,
+                "REQUEST",
+                "FINISHED_GOODS_ISSUE_REQUEST",
+                saved.getId(),
+                Map.of(),
                 Map.of("status", "PENDING", "itemCount", lines.size()));
         return view(saved, items.findByRequest_IdOrderByIdAsc(saved.getId()));
     }
@@ -120,11 +131,17 @@ public class FinishedGoodsTransferService {
     @Transactional
     public RequestView decide(Long requestId, DecisionInput input) {
         Decision decision = validateDecision(input);
-        FinishedGoodsIssueRequest request = requests.findByIdForUpdate(requestId)
-                .orElseThrow(() -> notFound("FINISHED_GOODS_REQUEST_NOT_FOUND", "Không tìm thấy đề nghị xuất thành phẩm."));
+        FinishedGoodsIssueRequest request =
+                requests.findByIdForUpdate(requestId)
+                        .orElseThrow(
+                                () ->
+                                        notFound(
+                                                "FINISHED_GOODS_REQUEST_NOT_FOUND",
+                                                "Không tìm thấy đề nghị xuất thành phẩm."));
         if (!"PENDING".equals(request.getStatus())) throw invalid("Đề nghị đã được xử lý.");
         AuditTrail.Actor actor = requireWarehouseManager();
-        List<FinishedGoodsIssueRequestItem> requestItems = items.findByRequest_IdOrderByIdAsc(requestId);
+        List<FinishedGoodsIssueRequestItem> requestItems =
+                items.findByRequest_IdOrderByIdAsc(requestId);
 
         request.setDecidedBy(actor.id());
         request.setDecidedAt(Instant.now());
@@ -132,22 +149,37 @@ public class FinishedGoodsTransferService {
         if (!decision.approved()) {
             request.setStatus("REJECTED");
             FinishedGoodsIssueRequest saved = requests.saveAndFlush(request);
-            audit.recordAs(actor, "REJECT", "FINISHED_GOODS_ISSUE_REQUEST", saved.getId(),
-                    Map.of("status", "PENDING"), Map.of("status", "REJECTED"));
+            audit.recordAs(
+                    actor,
+                    "REJECT",
+                    "FINISHED_GOODS_ISSUE_REQUEST",
+                    saved.getId(),
+                    Map.of("status", "PENDING"),
+                    Map.of("status", "REJECTED"));
             return view(saved, requestItems);
         }
 
-        List<Long> productIds = requestItems.stream().map(item -> item.getProduct().getId()).distinct().sorted().toList();
+        List<Long> productIds =
+                requestItems.stream()
+                        .map(item -> item.getProduct().getId())
+                        .distinct()
+                        .sorted()
+                        .toList();
         Map<Long, Product> lockedProducts = new LinkedHashMap<>();
         Map<Long, WarehouseFinishedStock> lockedBalances = new LinkedHashMap<>();
         for (Long productId : productIds) {
-            Product product = stock.lockProduct(productId).filter(Product::isActive)
-                    .orElseThrow(() -> invalid("Một hoặc nhiều sản phẩm không còn hoạt động."));
+            Product product =
+                    stock.lockProduct(productId)
+                            .filter(Product::isActive)
+                            .orElseThrow(
+                                    () -> invalid("Một hoặc nhiều sản phẩm không còn hoạt động."));
             lockedProducts.put(productId, product);
         }
         for (Long productId : productIds) {
-            WarehouseFinishedStock balance = finishedStock.findByProductIdForUpdate(productId)
-                    .orElseThrow(() -> invalid("Chưa ghi nhận tồn thành phẩm trong kho."));
+            WarehouseFinishedStock balance =
+                    finishedStock
+                            .findByProductIdForUpdate(productId)
+                            .orElseThrow(() -> invalid("Chưa ghi nhận tồn thành phẩm trong kho."));
             lockedBalances.put(productId, balance);
         }
 
@@ -163,7 +195,9 @@ public class FinishedGoodsTransferService {
             try {
                 sellableAfter = Math.addExact(product.getStock(), item.getQuantity());
             } catch (ArithmeticException exception) {
-                throw new ApiException(HttpStatus.CONFLICT, "STOCK_LIMIT_EXCEEDED",
+                throw new ApiException(
+                        HttpStatus.CONFLICT,
+                        "STOCK_LIMIT_EXCEEDED",
                         "Tồn bán vượt giới hạn cho phép.");
             }
             transfers.add(new Transfer(item, product, balance, sellableAfter));
@@ -180,42 +214,91 @@ public class FinishedGoodsTransferService {
             product.setStock(transfer.sellableAfter());
             product.setUpdatedAt(Instant.now());
             products.save(product);
-            movements.recordTransfer(InventoryItemType.PRODUCT, product.getId(),
-                    InventoryLocation.FINISHED_WAREHOUSE, null, stockQuantity(balance.getQuantity()),
-                    InventoryLocation.SELLABLE, null, stockQuantity(product.getStock()),
-                    stockQuantity(quantity), InventoryMovementType.FINISHED_GOODS_TRANSFER,
-                    "FINISHED_GOODS_REQUEST", saved.getId());
+            movements.recordTransfer(
+                    InventoryItemType.PRODUCT,
+                    product.getId(),
+                    InventoryLocation.FINISHED_WAREHOUSE,
+                    null,
+                    stockQuantity(balance.getQuantity()),
+                    InventoryLocation.SELLABLE,
+                    null,
+                    stockQuantity(product.getStock()),
+                    stockQuantity(quantity),
+                    InventoryMovementType.FINISHED_GOODS_TRANSFER,
+                    "FINISHED_GOODS_REQUEST",
+                    saved.getId());
         }
-        audit.recordAs(actor, "APPROVE", "FINISHED_GOODS_ISSUE_REQUEST", saved.getId(),
-                Map.of("status", "PENDING"), Map.of("status", "APPROVED", "itemCount", transfers.size()));
+        audit.recordAs(
+                actor,
+                "APPROVE",
+                "FINISHED_GOODS_ISSUE_REQUEST",
+                saved.getId(),
+                Map.of("status", "PENDING"),
+                Map.of("status", "APPROVED", "itemCount", transfers.size()));
         return view(saved, items.findByRequest_IdOrderByIdAsc(saved.getId()));
     }
 
     private RequestPage page(Page<FinishedGoodsIssueRequest> result) {
-        List<Long> ids = result.getContent().stream().map(FinishedGoodsIssueRequest::getId).toList();
-        Map<Long, List<FinishedGoodsIssueRequestItem>> itemsByRequest = ids.isEmpty() ? Map.of()
-                : items.findByRequest_IdInOrderByRequest_IdAscIdAsc(ids).stream()
-                .collect(Collectors.groupingBy(item -> item.getRequest().getId(), LinkedHashMap::new,
-                        Collectors.toList()));
-        List<RequestView> content = result.getContent().stream()
-                .map(request -> view(request, itemsByRequest.getOrDefault(request.getId(), List.of()))).toList();
-        return new RequestPage(content, result.getTotalElements(), result.getTotalPages(),
-                result.getNumber(), result.getSize());
+        List<Long> ids =
+                result.getContent().stream().map(FinishedGoodsIssueRequest::getId).toList();
+        Map<Long, List<FinishedGoodsIssueRequestItem>> itemsByRequest =
+                ids.isEmpty()
+                        ? Map.of()
+                        : items.findByRequest_IdInOrderByRequest_IdAscIdAsc(ids).stream()
+                                .collect(
+                                        Collectors.groupingBy(
+                                                item -> item.getRequest().getId(),
+                                                LinkedHashMap::new,
+                                                Collectors.toList()));
+        List<RequestView> content =
+                result.getContent().stream()
+                        .map(
+                                request ->
+                                        view(
+                                                request,
+                                                itemsByRequest.getOrDefault(
+                                                        request.getId(), List.of())))
+                        .toList();
+        return new RequestPage(
+                content,
+                result.getTotalElements(),
+                result.getTotalPages(),
+                result.getNumber(),
+                result.getSize());
     }
 
-    private static RequestView view(FinishedGoodsIssueRequest request, List<FinishedGoodsIssueRequestItem> items) {
-        List<ItemView> itemViews = items.stream().map(item -> new ItemView(item.getProduct().getId(),
-                item.getProductName(), item.getQuantity())).toList();
-        return new RequestView(request.getId(), request.getRequestCode(), request.getEmployee().getEmployeeId(),
-                request.getEmployee().getAccount().getFullName(), request.getEmployee().getAccount().getEmail(),
-                request.getStatus(), request.getEmployeeNote(), request.getRequestedAt(), request.getDecidedBy(),
-                request.getDecidedAt(), request.getDecisionNote(), itemViews);
+    private static RequestView view(
+            FinishedGoodsIssueRequest request, List<FinishedGoodsIssueRequestItem> items) {
+        List<ItemView> itemViews =
+                items.stream()
+                        .map(
+                                item ->
+                                        new ItemView(
+                                                item.getProduct().getId(),
+                                                item.getProductName(),
+                                                item.getQuantity()))
+                        .toList();
+        return new RequestView(
+                request.getId(),
+                request.getRequestCode(),
+                request.getEmployee().getEmployeeId(),
+                request.getEmployee().getAccount().getFullName(),
+                request.getEmployee().getAccount().getEmail(),
+                request.getStatus(),
+                request.getEmployeeNote(),
+                request.getRequestedAt(),
+                request.getDecidedBy(),
+                request.getDecidedAt(),
+                request.getDecisionNote(),
+                itemViews);
     }
 
     private AuditTrail.Actor requireWarehouseManager() {
         AuditTrail.Actor actor = AuditTrail.actor();
         if (actor == null || actor.id() == null || !"MANAGER_WAREHOUSE".equals(actor.role())) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "WAREHOUSE_MANAGER_REQUIRED",
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "WAREHOUSE_MANAGER_REQUIRED",
                     "Chỉ quản lý kho được duyệt đề nghị xuất thành phẩm.");
         }
         return actor;
@@ -227,17 +310,23 @@ public class FinishedGoodsTransferService {
         }
         Set<Long> productIds = new HashSet<>();
         for (LineInput line : lines) {
-            if (line == null || line.productId() == null || line.productId() < 1
-                    || line.quantity() == null || line.quantity() < 1 || line.quantity() > MAX_LINE_QUANTITY
+            if (line == null
+                    || line.productId() == null
+                    || line.productId() < 1
+                    || line.quantity() == null
+                    || line.quantity() < 1
+                    || line.quantity() > MAX_LINE_QUANTITY
                     || !productIds.add(line.productId())) {
-                throw invalid("Mỗi sản phẩm chỉ được khai báo một lần; số lượng phải từ 1 đến 1.000.000.");
+                throw invalid(
+                        "Mỗi sản phẩm chỉ được khai báo một lần; số lượng phải từ 1 đến 1.000.000.");
             }
         }
         return lines.stream().sorted(Comparator.comparing(LineInput::productId)).toList();
     }
 
     private static Decision validateDecision(DecisionInput input) {
-        if (input == null || !("APPROVE".equals(input.decision()) || "REJECT".equals(input.decision()))
+        if (input == null
+                || !("APPROVE".equals(input.decision()) || "REJECT".equals(input.decision()))
                 || input.note() != null && input.note().length() > 2000) {
             throw invalid("Quyết định phải là APPROVE hoặc REJECT; ghi chú tối đa 2000 ký tự.");
         }
@@ -267,18 +356,40 @@ public class FinishedGoodsTransferService {
         return new ApiException(HttpStatus.NOT_FOUND, code, message);
     }
 
-    public record LineInput(@NotNull @Positive Long productId,
-                            @NotNull @Min(1) @Max(MAX_LINE_QUANTITY) Integer quantity) {}
-    public record RequestInput(@NotEmpty @Size(max = MAX_LINES) List<@NotNull @Valid LineInput> items,
-                               @Size(max = 2000) String note) {}
+    public record LineInput(
+            @NotNull @Positive Long productId,
+            @NotNull @Min(1) @Max(MAX_LINE_QUANTITY) Integer quantity) {}
+
+    public record RequestInput(
+            @NotEmpty @Size(max = MAX_LINES) List<@NotNull @Valid LineInput> items,
+            @Size(max = 2000) String note) {}
+
     public record DecisionInput(@NotNull String decision, @Size(max = 2000) String note) {}
+
     public record ItemView(Long productId, String productName, int quantity) {}
-    public record RequestView(Long id, String requestCode, Long employeeId, String employeeName, String employeeEmail,
-                              String status, String employeeNote, Instant requestedAt, Long decidedBy,
-                              Instant decidedAt, String decisionNote, List<ItemView> items) {}
-    public record RequestPage(List<RequestView> content, long totalElements, int totalPages, int number, int size) {}
+
+    public record RequestView(
+            Long id,
+            String requestCode,
+            Long employeeId,
+            String employeeName,
+            String employeeEmail,
+            String status,
+            String employeeNote,
+            Instant requestedAt,
+            Long decidedBy,
+            Instant decidedAt,
+            String decisionNote,
+            List<ItemView> items) {}
+
+    public record RequestPage(
+            List<RequestView> content, long totalElements, int totalPages, int number, int size) {}
 
     private record Decision(boolean approved, String note) {}
-    private record Transfer(FinishedGoodsIssueRequestItem item, Product product,
-                            WarehouseFinishedStock balance, int sellableAfter) {}
+
+    private record Transfer(
+            FinishedGoodsIssueRequestItem item,
+            Product product,
+            WarehouseFinishedStock balance,
+            int sellableAfter) {}
 }

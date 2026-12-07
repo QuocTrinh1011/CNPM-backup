@@ -9,11 +9,16 @@ import java.util.*;
 
 public final class PayrollJsonNumbers {
     private static final BigDecimal ZERO = BigDecimal.ZERO;
+
     public static BigDecimal decimal(JsonNode node, String field) {
         JsonNode value = node == null ? null : node.get(field);
-        if (value == null || !(value.isNumber() || value.isTextual())) throw new IllegalArgumentException(field + " must be numeric");
-        try { return value.isNumber() ? value.decimalValue() : new BigDecimal(value.asText()); }
-        catch (NumberFormatException invalid) { throw new IllegalArgumentException(field + " must be numeric"); }
+        if (value == null || !(value.isNumber() || value.isTextual()))
+            throw new IllegalArgumentException(field + " must be numeric");
+        try {
+            return value.isNumber() ? value.decimalValue() : new BigDecimal(value.asText());
+        } catch (NumberFormatException invalid) {
+            throw new IllegalArgumentException(field + " must be numeric");
+        }
     }
 
     public static BigDecimal decimalOrZero(JsonNode node, String field) {

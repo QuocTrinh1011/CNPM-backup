@@ -6,7 +6,9 @@
   padding: 5px 10px;
   border: 1px solid var(--admin-border);
   background: var(--admin-input);
-  font: 500 12.5px 'Be Vietnam Pro', sans-serif;
+  font:
+    500 12.5px 'Be Vietnam Pro',
+    sans-serif;
   color: var(--admin-text);
   border-radius: var(--admin-radius-sm);
   cursor: pointer;
@@ -18,13 +20,16 @@
   color: var(--admin-primary);
 }
 
-.admin-shell .danger-text { color: #ef4444 !important; }
+.admin-shell .danger-text {
+  color: #ef4444 !important;
+}
 .admin-shell .admin-action.danger-text:hover {
   background: #ef444415;
   border-color: #ef444444;
 }
 
-.admin-shell .admin-primary, .admin-login .admin-primary {
+.admin-shell .admin-primary,
+.admin-login .admin-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -42,12 +47,17 @@
   transition: all 0.15s ease;
 }
 
-.admin-shell .admin-primary:hover, .admin-login .admin-primary:hover {
+.admin-shell .admin-primary:hover,
+.admin-login .admin-primary:hover {
   filter: brightness(1.08);
   transform: translateY(-1px);
 }
 
-.admin-shell .admin-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.admin-shell .admin-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
 
 /* Toolbar & Search Bar */
 .admin-table-toolbar {
@@ -69,7 +79,9 @@
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-md);
   min-width: 280px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .admin-search-wrap:focus-within {
@@ -77,7 +89,10 @@
   box-shadow: 0 0 0 3px var(--admin-primary-soft);
 }
 
-.admin-search-icon { color: var(--admin-muted); flex-shrink: 0; }
+.admin-search-icon {
+  color: var(--admin-muted);
+  flex-shrink: 0;
+}
 .admin-search-input {
   border: 0 !important;
   background: transparent !important;

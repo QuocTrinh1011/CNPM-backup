@@ -1,5 +1,5 @@
-import React from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import React from 'react';
+import { SlidersHorizontal, X } from 'lucide-react';
 
 export default function CatalogToolbar({ filters, setFilters, filtersOpen, setFiltersOpen }) {
   return (
@@ -8,7 +8,9 @@ export default function CatalogToolbar({ filters, setFilters, filtersOpen, setFi
         <select
           aria-label="Sắp xếp sản phẩm"
           value={filters.sort}
-          onChange={event => setFilters(current => ({ ...current, sort: event.target.value, page: 0 }))}
+          onChange={(event) =>
+            setFilters((current) => ({ ...current, sort: event.target.value, page: 0 }))
+          }
         >
           <option value="newest">MỚI NHẤT</option>
           <option value="price_asc">GIÁ TĂNG DẦN</option>
@@ -19,11 +21,13 @@ export default function CatalogToolbar({ filters, setFilters, filtersOpen, setFi
           type="button"
           aria-expanded={filtersOpen}
           aria-controls="shop-price-filters"
-          aria-label={`${filtersOpen ? "Đóng" : "Mở"} bộ lọc giá`}
-          onClick={() => setFiltersOpen(value => !value)}
+          aria-label={`${filtersOpen ? 'Đóng' : 'Mở'} bộ lọc giá`}
+          onClick={() => setFiltersOpen((value) => !value)}
         >
-          <SlidersHorizontal size={16} /> BỘ LỌC{" "}
-          {(filters.minPrice || filters.maxPrice) && <span className="shop-filter-dot" aria-label="Có bộ lọc giá đang áp dụng" />}
+          <SlidersHorizontal size={16} /> BỘ LỌC{' '}
+          {(filters.minPrice || filters.maxPrice) && (
+            <span className="shop-filter-dot" aria-label="Có bộ lọc giá đang áp dụng" />
+          )}
           {filtersOpen ? <X size={15} /> : null}
         </button>
       </div>

@@ -8,9 +8,19 @@ export function useInternalDirectory({ kind, manager = false }) {
   const api = manager ? managerApi : adminApi;
   const base = `/api/${manager ? 'manager' : 'admin'}/${kind}`;
   const defaultFilters = () => ({
-    q: '', category: '', supplierId: '', minPrice: '', maxPrice: '', stock: '',
-    code: '', email: '', phone: '', address: '', active: '',
-    sort: kind === 'products' ? 'createdAt' : 'name', desc: 'false',
+    q: '',
+    category: '',
+    supplierId: '',
+    minPrice: '',
+    maxPrice: '',
+    stock: '',
+    code: '',
+    email: '',
+    phone: '',
+    address: '',
+    active: '',
+    sort: kind === 'products' ? 'createdAt' : 'name',
+    desc: 'false',
   });
   const [filters, setFilters] = useState(defaultFilters);
   const [page, setPage] = useState(0);
@@ -89,13 +99,27 @@ export function useInternalDirectory({ kind, manager = false }) {
     try {
       const customerAccount = kind === 'accounts' && accountGroup === 'customers';
       const body = customerAccount
-        ? { fullName: form.fullName, email: form.email, phone: form.phone || null, preferences: form.preferences || null }
+        ? {
+            fullName: form.fullName,
+            email: form.email,
+            phone: form.phone || null,
+            preferences: form.preferences || null,
+          }
         : { ...form };
       if (kind === 'accounts' && body.role === 'EMPLOYEE') delete body.password;
-      await api(customerAccount ? `/api/admin/customers/${form.id}` : form.id ? `${base}/${form.id}` : base, {
-        method: customerAccount ? 'PUT' : form.id ? (kind === 'accounts' ? 'PATCH' : 'PUT') : 'POST',
-        body,
-      });
+      await api(
+        customerAccount ? `/api/admin/customers/${form.id}` : form.id ? `${base}/${form.id}` : base,
+        {
+          method: customerAccount
+            ? 'PUT'
+            : form.id
+              ? kind === 'accounts'
+                ? 'PATCH'
+                : 'PUT'
+              : 'POST',
+          body,
+        },
+      );
       setForm(null);
       setReload((n) => n + 1);
     } catch (e) {
@@ -142,10 +166,9 @@ export function useInternalDirectory({ kind, manager = false }) {
   const customerAccount = kind === 'accounts' && accountGroup === 'customers';
   const canCreateCurrentGroup = editable && !customerAccount;
   const canEditCurrentGroup = (editable && !customerAccount) || (customerAccount && !manager);
-  const labels =
-    customerAccount
-      ? { fullName: 'Họ tên', email: 'Email', phone: 'Số điện thoại', preferences: 'Sở thích' }
-      : kind === 'accounts'
+  const labels = customerAccount
+    ? { fullName: 'Họ tên', email: 'Email', phone: 'Số điện thoại', preferences: 'Sở thích' }
+    : kind === 'accounts'
       ? { fullName: 'Họ tên', email: 'Email', password: 'Mật khẩu mới' }
       : {
           code: 'Mã nhà cung cấp',
@@ -156,17 +179,45 @@ export function useInternalDirectory({ kind, manager = false }) {
           notes: 'Ghi chú',
         };
   const currentMeta = DIRECTORY_TITLES[kind] || { title: kind, desc: '', icon: Package };
-  const accountMeta = ACCOUNT_GROUPS.find((group) => group.id === accountGroup) || ACCOUNT_GROUPS[0];
+  const accountMeta =
+    ACCOUNT_GROUPS.find((group) => group.id === accountGroup) || ACCOUNT_GROUPS[0];
   const heading = kind === 'accounts' ? accountMeta.title : currentMeta.title;
   const description = kind === 'accounts' ? accountMeta.description : currentMeta.desc;
   const KindIcon = currentMeta.icon;
 
   return {
-    api, base, filters, change, page, setPage, accountGroup, setAccountGroup,
-    data, error, setError, reload, setReload, busy, setBusy, form, setForm,
-    promotingEmployee, setPromotingEmployee, save, remove, toggleCustomerLock,
-    editable, customerAccount, canCreateCurrentGroup, canEditCurrentGroup, labels, supplierOptions,
+    api,
+    base,
+    filters,
+    change,
+    page,
+    setPage,
+    accountGroup,
+    setAccountGroup,
+    data,
+    error,
+    setError,
+    reload,
+    setReload,
+    busy,
+    setBusy,
+    form,
+    setForm,
+    promotingEmployee,
+    setPromotingEmployee,
+    save,
+    remove,
+    toggleCustomerLock,
+    editable,
+    customerAccount,
+    canCreateCurrentGroup,
+    canEditCurrentGroup,
+    labels,
+    supplierOptions,
     clearFilters,
-    currentMeta, heading, description, KindIcon,
+    currentMeta,
+    heading,
+    description,
+    KindIcon,
   };
 }

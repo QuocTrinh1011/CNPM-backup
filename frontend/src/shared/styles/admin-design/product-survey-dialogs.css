@@ -58,7 +58,9 @@
   flex-direction: column;
   gap: 14px;
   position: relative;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .admin-survey-card:focus-within {
@@ -118,7 +120,7 @@
   margin-top: 2px;
 }
 
-.admin-survey-required-label input[type="checkbox"] {
+.admin-survey-required-label input[type='checkbox'] {
   width: 16px;
   height: 16px;
   accent-color: var(--admin-primary);
@@ -311,7 +313,9 @@
   background: var(--admin-input);
   color: var(--admin-text);
   font-size: 15px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .admin-form-group input:focus,
@@ -395,6 +399,10 @@
   animation: admin-spin 1s linear infinite;
 }
 @keyframes admin-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }

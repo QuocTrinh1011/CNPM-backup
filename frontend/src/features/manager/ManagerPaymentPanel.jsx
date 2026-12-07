@@ -2,8 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { adminApi } from '../../api/manager-api';
 import { InlineNotice } from './ManagerKit';
 
-const money = value => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(Number(value || 0));
-const date = value => value ? new Date(value).toLocaleString('vi-VN') : '—';
+const money = (value) =>
+  new Intl.NumberFormat('vi-VN', {
+    style: 'currency',
+    currency: 'VND',
+    maximumFractionDigits: 0,
+  }).format(Number(value || 0));
+const date = (value) => (value ? new Date(value).toLocaleString('vi-VN') : '—');
 const reviewLabels = {
   PROVIDER_UNAVAILABLE: 'Không thể kết nối PayOS',
   PROVIDER_MISMATCH: 'Thông tin giao dịch không khớp',
@@ -41,7 +46,7 @@ export default function ManagerPaymentPanel({ order, onUpdated, onEditingChange 
     }
   };
 
-  const submitCod = async event => {
+  const submitCod = async (event) => {
     event.preventDefault();
     if (sending.current) return;
     sending.current = true;
@@ -69,7 +74,9 @@ export default function ManagerPaymentPanel({ order, onUpdated, onEditingChange 
     setBusy(true);
     setFailure('');
     try {
-      onUpdated(await adminApi(`/api/manager/orders/${order.id}/payment/reconcile`, { method: 'POST' }));
+      onUpdated(
+        await adminApi(`/api/manager/orders/${order.id}/payment/reconcile`, { method: 'POST' }),
+      );
     } catch (error) {
       setFailure(error.message);
     } finally {
@@ -78,32 +85,86 @@ export default function ManagerPaymentPanel({ order, onUpdated, onEditingChange 
     }
   };
 
-  const hasFinanceContent = finance.reviewRequired
-    || order.paymentMethod === 'PAYOS'
-    || finance.codCollectedAt
-    || (order.paymentMethod === 'COD' && ['DELIVERED', 'COMPLETED'].includes(order.status) && !finance.codCollectedAt)
-    || (order.status === 'CANCELLED' && order.paymentStatus === 'PAID');
+  const hasFinanceContent =
+    finance.reviewRequired ||
+    order.paymentMethod === 'PAYOS' ||
+    finance.codCollectedAt ||
+    (order.paymentMethod === 'COD' &&
+      ['DELIVERED', 'COMPLETED'].includes(order.status) &&
+      !finance.codCollectedAt) ||
+    (order.status === 'CANCELLED' && order.paymentStatus === 'PAID');
   if (!hasFinanceContent && !mode && !failure) return null;
 
-  return <section className="manager-payment-panel" aria-label="Thanh toán và đối soát">
-    <h3>Thanh toán và đối soát</h3>
-    {finance.reviewRequired && (
-      <InlineNotice tone="warning" title="Cần kiểm tra thanh toán">
-        {reviewLabels[finance.reviewReason] || 'Cần đối chiếu thông tin giao dịch.'} · {date(finance.reviewAt)}
-      </InlineNotice>
-    )}
-    {order.paymentMethod === 'PAYOS' && <button type="button" className="admin-action" disabled={busy || mode} onClick={reconcile}>Đối chiếu lại PayOS</button>}
-    {finance.codCollectedAt && <p>Đã xác nhận thu toàn bộ COD: {date(finance.codCollectedAt)}</p>}
-    {order.paymentMethod === 'COD' && ['DELIVERED', 'COMPLETED'].includes(order.status) && !finance.codCollectedAt && !mode &&
-      <button type="button" className="admin-action" disabled={busy} onClick={() => { setFailure(''); setMode(true); }}>Xác nhận đã thu COD</button>}
-    {order.status === 'CANCELLED' && order.paymentStatus === 'PAID' &&
-      <p className="manager-payment-note">Đơn đã thanh toán trước khi hủy. Hệ thống không tự xử lý khoản tiền đã thu; cần cửa hàng đối soát thủ công.</p>}
-    {mode && <form className="manager-payment-form" aria-label="Xác nhận thu COD" onSubmit={submitCod}>
-      <h4>Xác nhận đã thu {money(order.totalAmount)}</h4>
-      <p>Chỉ xác nhận sau khi đã kiểm tra thực tế tiền thu.</p>
-      <label>Ghi chú<textarea autoFocus required maxLength={1000} value={note} disabled={busy} onChange={event => setNote(event.target.value)} /></label>
-      <div><button type="button" disabled={busy} onClick={() => { setMode(false); setFailure(''); }}>Bỏ qua</button><button className="admin-primary" disabled={busy || !note.trim()}>{busy ? 'Đang lưu…' : 'Xác nhận'}</button></div>
-    </form>}
-    {failure && <p role="alert">{failure}</p>}
-  </section>;
+  return (
+    <section className="manager-payment-panel" aria-label="Thanh toán và đối soát">
+      <h3>Thanh toán và đối soát</h3>
+      {finance.reviewRequired && (
+        <InlineNotice tone="warning" title="Cần kiểm tra thanh toán">
+          {reviewLabels[finance.reviewReason] || 'Cần đối chiếu thông tin giao dịch.'} ·{' '}
+          {date(finance.reviewAt)}
+        </InlineNotice>
+      )}
+      {order.paymentMethod === 'PAYOS' && (
+        <button type="button" className="admin-action" disabled={busy || mode} onClick={reconcile}>
+          Đối chiếu lại PayOS
+        </button>
+      )}
+      {finance.codCollectedAt && <p>Đã xác nhận thu toàn bộ COD: {date(finance.codCollectedAt)}</p>}
+      {order.paymentMethod === 'COD' &&
+        ['DELIVERED', 'COMPLETED'].includes(order.status) &&
+        !finance.codCollectedAt &&
+        !mode && (
+          <button
+            type="button"
+            className="admin-action"
+            disabled={busy}
+            onClick={() => {
+              setFailure('');
+              setMode(true);
+            }}
+          >
+            Xác nhận đã thu COD
+          </button>
+        )}
+      {order.status === 'CANCELLED' && order.paymentStatus === 'PAID' && (
+        <p className="manager-payment-note">
+          Đơn đã thanh toán trước khi hủy. Hệ thống không tự xử lý khoản tiền đã thu; cần cửa hàng
+          đối soát thủ công.
+        </p>
+      )}
+      {mode && (
+        <form className="manager-payment-form" aria-label="Xác nhận thu COD" onSubmit={submitCod}>
+          <h4>Xác nhận đã thu {money(order.totalAmount)}</h4>
+          <p>Chỉ xác nhận sau khi đã kiểm tra thực tế tiền thu.</p>
+          <label>
+            Ghi chú
+            <textarea
+              autoFocus
+              required
+              maxLength={1000}
+              value={note}
+              disabled={busy}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </label>
+          <div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setMode(false);
+                setFailure('');
+              }}
+            >
+              Bỏ qua
+            </button>
+            <button className="admin-primary" disabled={busy || !note.trim()}>
+              {busy ? 'Đang lưu…' : 'Xác nhận'}
+            </button>
+          </div>
+        </form>
+      )}
+      {failure && <p role="alert">{failure}</p>}
+    </section>
+  );
 }

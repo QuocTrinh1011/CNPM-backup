@@ -16,7 +16,8 @@ public class EmployeeAccessService {
     private final EmployeeProfileRepository profiles;
     private final JwtTokenService jwt;
 
-    public EmployeeAccessService(UserRepository users, EmployeeProfileRepository profiles, JwtTokenService jwt) {
+    public EmployeeAccessService(
+            UserRepository users, EmployeeProfileRepository profiles, JwtTokenService jwt) {
         this.users = users;
         this.profiles = profiles;
         this.jwt = jwt;
@@ -25,16 +26,36 @@ public class EmployeeAccessService {
     @Transactional(readOnly = true)
     public EmployeeProfile requireEmployee(String authorization) {
         JwtTokenService.Claims claims = jwt.parse(authorization);
-        User account = users.findById(claims.userId())
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EMPLOYEE_NOT_FOUND", "Không tìm thấy nhân viên."));
-        if (!"EMPLOYEE".equals(claims.role()) || !"EMPLOYEE".equals(account.getRole())
-                || account.isLocked() || account.getDeletedAt() != null) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "EMPLOYEE_SELF_SCOPE_REQUIRED", "Không có quyền truy cập hồ sơ này.");
+        User account =
+                users.findById(claims.userId())
+                        .orElseThrow(
+                                () ->
+                                        new ApiException(
+                                                HttpStatus.NOT_FOUND,
+                                                "EMPLOYEE_NOT_FOUND",
+                                                "Không tìm thấy nhân viên."));
+        if (!"EMPLOYEE".equals(claims.role())
+                || !"EMPLOYEE".equals(account.getRole())
+                || account.isLocked()
+                || account.getDeletedAt() != null) {
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "EMPLOYEE_SELF_SCOPE_REQUIRED",
+                    "Không có quyền truy cập hồ sơ này.");
         }
-        EmployeeProfile profile = profiles.findById(account.getId())
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "EMPLOYEE_NOT_FOUND", "Chưa có hồ sơ nhân viên."));
+        EmployeeProfile profile =
+                profiles.findById(account.getId())
+                        .orElseThrow(
+                                () ->
+                                        new ApiException(
+                                                HttpStatus.NOT_FOUND,
+                                                "EMPLOYEE_NOT_FOUND",
+                                                "Chưa có hồ sơ nhân viên."));
         if (!"ACTIVE".equals(profile.getEmploymentStatus())) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "EMPLOYEE_NOT_ACTIVE", "Nhân viên đã nghỉ việc không thể truy cập chức năng cá nhân.");
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "EMPLOYEE_NOT_ACTIVE",
+                    "Nhân viên đã nghỉ việc không thể truy cập chức năng cá nhân.");
         }
         return profile;
     }

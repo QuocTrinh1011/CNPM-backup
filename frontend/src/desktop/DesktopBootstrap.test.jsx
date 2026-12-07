@@ -20,10 +20,21 @@ afterEach(() => {
 describe('DesktopBootstrap', () => {
   it('waits for validated configuration before mounting portal code', async () => {
     let resolveConfig;
-    desktopConfig.load.mockReturnValue(new Promise(resolve => { resolveConfig = resolve; }));
+    desktopConfig.load.mockReturnValue(
+      new Promise((resolve) => {
+        resolveConfig = resolve;
+      }),
+    );
     const onPortalMounted = vi.fn();
-    function Portal() { onPortalMounted(); return <p>Portal loaded</p>; }
-    render(<DesktopBootstrap><Portal /></DesktopBootstrap>);
+    function Portal() {
+      onPortalMounted();
+      return <p>Portal loaded</p>;
+    }
+    render(
+      <DesktopBootstrap>
+        <Portal />
+      </DesktopBootstrap>,
+    );
 
     expect(screen.getByRole('status').textContent).toContain('Đang kiểm tra');
     expect(onPortalMounted).not.toHaveBeenCalled();
@@ -32,21 +43,37 @@ describe('DesktopBootstrap', () => {
     expect(onPortalMounted).toHaveBeenCalled();
   });
 
-  it.each([null, { apiBaseUrl: '' }])('shows configuration first for missing or invalid config: %s', async config => {
-    desktopConfig.load.mockResolvedValue(config);
-    const onPortalMounted = vi.fn();
-    function Portal() { onPortalMounted(); return <p>Portal loaded</p>; }
-    render(<DesktopBootstrap><Portal /></DesktopBootstrap>);
+  it.each([null, { apiBaseUrl: '' }])(
+    'shows configuration first for missing or invalid config: %s',
+    async (config) => {
+      desktopConfig.load.mockResolvedValue(config);
+      const onPortalMounted = vi.fn();
+      function Portal() {
+        onPortalMounted();
+        return <p>Portal loaded</p>;
+      }
+      render(
+        <DesktopBootstrap>
+          <Portal />
+        </DesktopBootstrap>,
+      );
 
-    expect(await screen.findByRole('heading', { name: 'Kết nối máy chủ CRM' })).toBeTruthy();
-    expect(onPortalMounted).not.toHaveBeenCalled();
-  });
+      expect(await screen.findByRole('heading', { name: 'Kết nối máy chủ CRM' })).toBeTruthy();
+      expect(onPortalMounted).not.toHaveBeenCalled();
+    },
+  );
 
   it('mounts the portal after the configuration screen saves a valid address', async () => {
     desktopConfig.load.mockResolvedValue(null);
-    render(<DesktopBootstrap><p>Portal loaded</p></DesktopBootstrap>);
+    render(
+      <DesktopBootstrap>
+        <p>Portal loaded</p>
+      </DesktopBootstrap>,
+    );
     await screen.findByRole('button', { name: 'Lưu và kết nối' });
-    fireEvent.change(screen.getByLabelText('Địa chỉ API'), { target: { value: 'https://api.example.com' } });
+    fireEvent.change(screen.getByLabelText('Địa chỉ API'), {
+      target: { value: 'https://api.example.com' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Lưu và kết nối' }));
     expect(await screen.findByText('Portal loaded')).toBeTruthy();
   });
@@ -54,7 +81,11 @@ describe('DesktopBootstrap', () => {
   it('shows the connection screen on a backend error and opens configuration on demand', async () => {
     desktopConfig.load.mockResolvedValue({ apiBaseUrl: 'https://api.example.com' });
     const reloadPage = vi.fn();
-    render(<DesktopBootstrap reloadPage={reloadPage}><p>Portal loaded</p></DesktopBootstrap>);
+    render(
+      <DesktopBootstrap reloadPage={reloadPage}>
+        <p>Portal loaded</p>
+      </DesktopBootstrap>,
+    );
     await screen.findByText('Portal loaded');
     act(() => window.dispatchEvent(new Event('shop-backend-unreachable')));
 
@@ -62,6 +93,9 @@ describe('DesktopBootstrap', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
     expect(reloadPage).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Đổi địa chỉ máy chủ' }));
-    expect(await screen.findByLabelText('Địa chỉ API')).toHaveProperty('value', 'https://api.example.com');
+    expect(await screen.findByLabelText('Địa chỉ API')).toHaveProperty(
+      'value',
+      'https://api.example.com',
+    );
   });
 });

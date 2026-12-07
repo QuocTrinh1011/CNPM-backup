@@ -43,17 +43,56 @@ public class ProductRecipe {
     @OrderBy("id ASC")
     private List<ProductRecipeItem> items = new ArrayList<>();
 
-    public Long getId() { return id; }
-    public Product getProduct() { return product; }
-    public void setProduct(Product product) { this.product = product; }
-    public int getVersion() { return version; }
-    public void setVersion(int version) { this.version = version; }
-    public boolean isActive() { return active; }
-    public void setActive(boolean active) { this.active = active; }
-    public Long getCreatedBy() { return createdBy; }
-    public void setCreatedBy(Long createdBy) { this.createdBy = createdBy; }
-    public Instant getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
-    public List<ProductRecipeItem> getItems() { return items; }
-    public void addItem(ProductRecipeItem item) { items.add(item); item.setRecipe(this); }
+    public Long getId() {
+        return id;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public void setProduct(Product product) {
+        this.product = product;
+    }
+
+    public int getVersion() {
+        return version;
+    }
+
+    public void setVersion(int version) {
+        this.version = version;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public Long getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(Long createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public List<ProductRecipeItem> getItems() {
+        return items;
+    }
+
+    public void addItem(ProductRecipeItem item) {
+        items.add(item);
+        item.setRecipe(this);
+    }
 }

@@ -29,11 +29,31 @@ public class MaterialIssueRequestItem {
     @Column(nullable = false, precision = 15, scale = 3)
     private BigDecimal quantity;
 
-    public Long getId() { return id; }
-    public MaterialIssueRequest getRequest() { return request; }
-    public void setRequest(MaterialIssueRequest request) { this.request = request; }
-    public ProductionPlanMaterial getPlanMaterial() { return planMaterial; }
-    public void setPlanMaterial(ProductionPlanMaterial planMaterial) { this.planMaterial = planMaterial; }
-    public BigDecimal getQuantity() { return quantity; }
-    public void setQuantity(BigDecimal quantity) { this.quantity = quantity; }
+    public Long getId() {
+        return id;
+    }
+
+    public MaterialIssueRequest getRequest() {
+        return request;
+    }
+
+    public void setRequest(MaterialIssueRequest request) {
+        this.request = request;
+    }
+
+    public ProductionPlanMaterial getPlanMaterial() {
+        return planMaterial;
+    }
+
+    public void setPlanMaterial(ProductionPlanMaterial planMaterial) {
+        this.planMaterial = planMaterial;
+    }
+
+    public BigDecimal getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(BigDecimal quantity) {
+        this.quantity = quantity;
+    }
 }

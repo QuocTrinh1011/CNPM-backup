@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { api, endpoints } from "../../../api/api";
+import { useState } from 'react';
+import { api, endpoints } from '../../../api/api';
 export default function useCustomerNotifications(user) {
   const [notificationCount, setNotificationCount] = useState(0);
   const reloadNotifications = async () => {
@@ -7,11 +7,13 @@ export default function useCustomerNotifications(user) {
     try {
       const data = await api(endpoints.notifications);
       setNotificationCount(data.unreadCount || 0);
-    } catch {/* thông báo không làm gián đoạn việc mua hàng */}
+    } catch {
+      /* thông báo không làm gián đoạn việc mua hàng */
+    }
   };
   return {
     notificationCount,
     setNotificationCount,
-    reloadNotifications
+    reloadNotifications,
   };
 }

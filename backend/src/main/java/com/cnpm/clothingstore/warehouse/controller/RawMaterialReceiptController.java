@@ -19,16 +19,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class RawMaterialReceiptController {
     private final RawMaterialReceiptService receipts;
 
-    public RawMaterialReceiptController(RawMaterialReceiptService receipts) { this.receipts = receipts; }
+    public RawMaterialReceiptController(RawMaterialReceiptService receipts) {
+        this.receipts = receipts;
+    }
 
     @GetMapping
-    public RawMaterialReceiptService.PageView list(@RequestParam(defaultValue = "0") int page,
-                                                   @RequestParam(defaultValue = "20") int size) {
+    public RawMaterialReceiptService.PageView list(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
         return receipts.list(page, size);
     }
 
     @GetMapping("/{id}")
-    public RawMaterialReceiptService.View detail(@PathVariable Long id) { return receipts.detail(id); }
+    public RawMaterialReceiptService.View detail(@PathVariable Long id) {
+        return receipts.detail(id);
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

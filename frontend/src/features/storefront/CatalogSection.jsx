@@ -1,10 +1,10 @@
-import React from "react";
-import { ArrowUpRight, ChevronRight, X } from "lucide-react";
-import { money } from "../../shared/utils/storefront-display";
-import CatalogFilterPanel from "./catalog/CatalogFilterPanel";
-import CatalogToolbar from "./catalog/CatalogToolbar";
-import ProductGrid from "./catalog/ProductGrid";
-import { pantsSubcategoryLabel } from "./catalog/pants-subcategories";
+import React from 'react';
+import { ArrowUpRight, ChevronRight, X } from 'lucide-react';
+import { money } from '../../shared/utils/storefront-display';
+import CatalogFilterPanel from './catalog/CatalogFilterPanel';
+import CatalogToolbar from './catalog/CatalogToolbar';
+import ProductGrid from './catalog/ProductGrid';
+import { pantsSubcategoryLabel } from './catalog/pants-subcategories';
 
 export default function CatalogSection({
   catalogPage,
@@ -27,29 +27,38 @@ export default function CatalogSection({
   onBuyNow,
 }) {
   const subCategoryLabel = pantsSubcategoryLabel(filters.subCategory);
-  const catalogTitle = subCategoryLabel || filters.category || (filters.onSale ? "Sản phẩm ưu đãi" : "Tất cả sản phẩm");
+  const catalogTitle =
+    subCategoryLabel ||
+    filters.category ||
+    (filters.onSale ? 'Sản phẩm ưu đãi' : 'Tất cả sản phẩm');
   const activeFilters = [
-    filters.keyword ? "“" + filters.keyword + "”" : null,
-    filters.onSale ? "Sản phẩm đang ưu đãi" : null,
+    filters.keyword ? '“' + filters.keyword + '”' : null,
+    filters.onSale ? 'Sản phẩm đang ưu đãi' : null,
     subCategoryLabel || filters.category,
-    filters.minPrice ? "từ " + money(filters.minPrice) : null,
-    filters.maxPrice ? "đến " + money(filters.maxPrice) : null,
-  ].filter(Boolean).join(" · ");
+    filters.minPrice ? 'từ ' + money(filters.minPrice) : null,
+    filters.maxPrice ? 'đến ' + money(filters.maxPrice) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <section
-      className={"catalog-section " + (catalogPage ? "is-catalog-page" : "is-catalog-preview")}
+      className={'catalog-section ' + (catalogPage ? 'is-catalog-page' : 'is-catalog-preview')}
       id="catalog"
     >
       <div className="catalog-head">
         <div>
           {catalogPage && (
             <nav className="catalog-breadcrumb" aria-label="Đường dẫn">
-              <button type="button" onClick={goHome}>Trang chủ</button>
+              <button type="button" onClick={goHome}>
+                Trang chủ
+              </button>
               <ChevronRight size={14} aria-hidden="true" />
               {filters.category ? (
                 <>
-                  <button type="button" onClick={() => openCatalog("")}>Sản phẩm</button>
+                  <button type="button" onClick={() => openCatalog('')}>
+                    Sản phẩm
+                  </button>
                   <ChevronRight size={14} aria-hidden="true" />
                   <span aria-current="page">{subCategoryLabel || filters.category}</span>
                 </>
@@ -58,8 +67,16 @@ export default function CatalogSection({
               )}
             </nav>
           )}
-          <p className="kicker">{catalogPage ? "TỦ ĐỒ NAM" : "ĐƯỢC CHỌN CHO BẠN"}</p>
-          <h2>{catalogPage ? catalogTitle : <>Những món đồ <i>đáng có.</i></>}</h2>
+          <p className="kicker">{catalogPage ? 'TỦ ĐỒ NAM' : 'ĐƯỢC CHỌN CHO BẠN'}</p>
+          <h2>
+            {catalogPage ? (
+              catalogTitle
+            ) : (
+              <>
+                Những món đồ <i>đáng có.</i>
+              </>
+            )}
+          </h2>
           {catalogPage && filters.keyword && (
             <p className="catalog-query">Kết quả tìm kiếm cho “{filters.keyword}”</p>
           )}
@@ -68,7 +85,7 @@ export default function CatalogSection({
           </p>
         </div>
         {!catalogPage && (
-          <button className="button button-light" onClick={() => openCatalog("")}>
+          <button className="button button-light" onClick={() => openCatalog('')}>
             Xem tất cả <ArrowUpRight size={16} />
           </button>
         )}
@@ -93,14 +110,14 @@ export default function CatalogSection({
           <button
             type="button"
             onClick={() => {
-              setSearchInput("");
-              setFilters(current => ({
+              setSearchInput('');
+              setFilters((current) => ({
                 ...current,
-                keyword: "",
-                category: "",
-                subCategory: "",
-                minPrice: "",
-                maxPrice: "",
+                keyword: '',
+                category: '',
+                subCategory: '',
+                minPrice: '',
+                maxPrice: '',
                 onSale: false,
                 page: 0,
               }));

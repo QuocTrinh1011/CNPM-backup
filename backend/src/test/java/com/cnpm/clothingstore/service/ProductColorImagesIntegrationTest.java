@@ -1,4 +1,5 @@
 package com.cnpm.clothingstore.service;
+
 import com.cnpm.clothingstore.auth.manager.service.ManagerAuthService;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -24,15 +25,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:productColorImages;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
-        "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "app.rate-limit.enabled=false"
-})
+@SpringBootTest(
+        properties = {
+            "spring.datasource.url=jdbc:h2:mem:productColorImages;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+            "spring.datasource.driver-class-name=org.h2.Driver",
+            "spring.datasource.username=sa",
+            "spring.datasource.password=",
+            "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
+            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "app.rate-limit.enabled=false"
+        })
 @AutoConfigureMockMvc
 @Transactional
 class ProductColorImagesIntegrationTest {
@@ -50,12 +52,20 @@ class ProductColorImagesIntegrationTest {
 
     @Test
     void createPersistsOrderedImagesAndPublicProductApiReturnsThem() throws Exception {
-        MvcResult created = mvc.perform(post("/api/manager/products")
-                        .header("Authorization", warehouseToken())
-                        .contentType(APPLICATION_JSON)
-                        .content(productJson("Đen,Trắng", gallery(BLACK_FRONT, BLACK_BACK, WHITE_FRONT))))
-                .andExpect(status().isOk())
-                .andReturn();
+        MvcResult created =
+                mvc.perform(
+                                post("/api/manager/products")
+                                        .header("Authorization", warehouseToken())
+                                        .contentType(APPLICATION_JSON)
+                                        .content(
+                                                productJson(
+                                                        "Đen,Trắng",
+                                                        gallery(
+                                                                BLACK_FRONT,
+                                                                BLACK_BACK,
+                                                                WHITE_FRONT))))
+                        .andExpect(status().isOk())
+                        .andReturn();
         JsonNode product = objectMapper.readTree(created.getResponse().getContentAsString());
         long productId = product.get("id").asLong();
 
@@ -71,65 +81,85 @@ class ProductColorImagesIntegrationTest {
 
     @Test
     void createRejectsGalleryKeyThatIsNotAProductColor() throws Exception {
-        mvc.perform(post("/api/manager/products")
-                        .header("Authorization", warehouseToken())
-                        .contentType(APPLICATION_JSON)
-                        .content(productJson("Đen,Trắng", "{\"Den\":[\"" + BLACK_FRONT + "\"]}")))
+        mvc.perform(
+                        post("/api/manager/products")
+                                .header("Authorization", warehouseToken())
+                                .contentType(APPLICATION_JSON)
+                                .content(
+                                        productJson(
+                                                "Đen,Trắng",
+                                                "{\"Den\":[\"" + BLACK_FRONT + "\"]}")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_PRODUCT_COLOR_IMAGES"));
     }
 
     @Test
     void createRejectsImageUrlsThatAreNotHttpsOrSameOriginPaths() throws Exception {
-        mvc.perform(post("/api/manager/products")
-                        .header("Authorization", warehouseToken())
-                        .contentType(APPLICATION_JSON)
-                        .content(productJson("Đen", "{\"Đen\":[\"javascript:alert(1)\"]}")))
+        mvc.perform(
+                        post("/api/manager/products")
+                                .header("Authorization", warehouseToken())
+                                .contentType(APPLICATION_JSON)
+                                .content(productJson("Đen", "{\"Đen\":[\"javascript:alert(1)\"]}")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_PRODUCT_COLOR_IMAGES"));
     }
 
     @Test
     void createRejectsBlankImageUrl() throws Exception {
-        mvc.perform(post("/api/manager/products")
-                        .header("Authorization", warehouseToken())
-                        .contentType(APPLICATION_JSON)
-                        .content(productJson("Đen", "{\"Đen\":[\" \"]}")))
+        mvc.perform(
+                        post("/api/manager/products")
+                                .header("Authorization", warehouseToken())
+                                .contentType(APPLICATION_JSON)
+                                .content(productJson("Đen", "{\"Đen\":[\" \"]}")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_PRODUCT_COLOR_IMAGES"));
     }
 
     @Test
     void createRejectsMoreThanSixImagesForOneColor() throws Exception {
-        String sevenImages = "{\"Đen\":[\"https://cdn.example/1.jpg\",\"https://cdn.example/2.jpg\","
-                + "\"https://cdn.example/3.jpg\",\"https://cdn.example/4.jpg\",\"https://cdn.example/5.jpg\","
-                + "\"https://cdn.example/6.jpg\",\"https://cdn.example/7.jpg\"]}";
+        String sevenImages =
+                "{\"Đen\":[\"https://cdn.example/1.jpg\",\"https://cdn.example/2.jpg\","
+                        + "\"https://cdn.example/3.jpg\",\"https://cdn.example/4.jpg\",\"https://cdn.example/5.jpg\","
+                        + "\"https://cdn.example/6.jpg\",\"https://cdn.example/7.jpg\"]}";
 
-        mvc.perform(post("/api/manager/products")
-                        .header("Authorization", warehouseToken())
-                        .contentType(APPLICATION_JSON)
-                        .content(productJson("Đen", sevenImages)))
+        mvc.perform(
+                        post("/api/manager/products")
+                                .header("Authorization", warehouseToken())
+                                .contentType(APPLICATION_JSON)
+                                .content(productJson("Đen", sevenImages)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_PRODUCT_COLOR_IMAGES"));
     }
 
     @Test
     void updateWithoutColorImagesRetainsExistingGallery() throws Exception {
-        MvcResult created = mvc.perform(post("/api/manager/products")
-                        .header("Authorization", warehouseToken())
-                        .contentType(APPLICATION_JSON)
-                        .content(productJson("Đen", "{\"Đen\":[\"" + BLACK_FRONT + "\"]}")))
-                .andExpect(status().isOk())
-                .andReturn();
-        long productId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+        MvcResult created =
+                mvc.perform(
+                                post("/api/manager/products")
+                                        .header("Authorization", warehouseToken())
+                                        .contentType(APPLICATION_JSON)
+                                        .content(
+                                                productJson(
+                                                        "Đen",
+                                                        "{\"Đen\":[\"" + BLACK_FRONT + "\"]}")))
+                        .andExpect(status().isOk())
+                        .andReturn();
+        long productId =
+                objectMapper
+                        .readTree(created.getResponse().getContentAsString())
+                        .get("id")
+                        .asLong();
 
-        mvc.perform(put("/api/manager/products/" + productId)
-                        .header("Authorization", warehouseToken())
-                        .contentType(APPLICATION_JSON)
-                        .content("""
+        mvc.perform(
+                        put("/api/manager/products/" + productId)
+                                .header("Authorization", warehouseToken())
+                                .contentType(APPLICATION_JSON)
+                                .content(
+                                        """
                                 {"name":"Color gallery product","category":"Color gallery","description":"Test product",
                                  "price":100000,"stock":5,"imageUrl":"%s"}
-                                """.formatted(BLACK_FRONT)))
+                                """
+                                                .formatted(BLACK_FRONT)))
                 .andExpect(status().isOk());
 
         entityManager.clear();
@@ -152,10 +182,17 @@ class ProductColorImagesIntegrationTest {
         return """
                 {"name":"Color gallery product","category":"Color gallery","description":"Test product",
                  "price":100000,"stock":5,"imageUrl":"%s","colors":"%s","colorImages":%s}
-                """.formatted(BLACK_FRONT, colors, colorImages);
+                """
+                .formatted(BLACK_FRONT, colors, colorImages);
     }
 
     private static String gallery(String blackFront, String blackBack, String whiteFront) {
-        return "{\"Đen\":[\"" + blackFront + "\",\"" + blackBack + "\"],\"Trắng\":[\"" + whiteFront + "\"]}";
+        return "{\"Đen\":[\""
+                + blackFront
+                + "\",\""
+                + blackBack
+                + "\"],\"Trắng\":[\""
+                + whiteFront
+                + "\"]}";
     }
 }

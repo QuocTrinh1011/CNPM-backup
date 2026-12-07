@@ -32,15 +32,27 @@ const responseHeadersToStrip = new Set([
 ]);
 
 function isAuthPath(pathname) {
-  return ['/api/auth/', '/api/admin/auth/', '/api/manager/auth/'].some(prefix => pathname.startsWith(prefix));
+  return ['/api/auth/', '/api/admin/auth/', '/api/manager/auth/'].some((prefix) =>
+    pathname.startsWith(prefix),
+  );
 }
 
 function safeResponseHeaders(source) {
   const headers = new Headers();
-  const connectionHeaders = new Set((source.get('connection') || '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean));
+  const connectionHeaders = new Set(
+    (source.get('connection') || '')
+      .split(',')
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean),
+  );
   for (const [name, value] of source.entries()) {
     const normalizedName = name.toLowerCase();
-    if (!responseHeadersToStrip.has(normalizedName) && !connectionHeaders.has(normalizedName) && normalizedName !== 'set-cookie' && normalizedName !== 'set-cookie2') {
+    if (
+      !responseHeadersToStrip.has(normalizedName) &&
+      !connectionHeaders.has(normalizedName) &&
+      normalizedName !== 'set-cookie' &&
+      normalizedName !== 'set-cookie2'
+    ) {
       headers.append(name, value);
     }
   }
@@ -64,8 +76,9 @@ function safeApiPath(pathname) {
   } catch {
     return false;
   }
-  if (!decoded.startsWith('/api/') || decoded.includes('\\') || /%(?:2e|2f|5c)/i.test(decoded)) return false;
-  return !decoded.split('/').some(segment => segment === '.' || segment === '..');
+  if (!decoded.startsWith('/api/') || decoded.includes('\\') || /%(?:2e|2f|5c)/i.test(decoded))
+    return false;
+  return !decoded.split('/').some((segment) => segment === '.' || segment === '..');
 }
 
 export async function proxyApiRequest(request, { apiBaseUrl, cookieStore, fetchImpl }) {
@@ -77,19 +90,29 @@ export async function proxyApiRequest(request, { apiBaseUrl, cookieStore, fetchI
   } catch {
     return rejectedRequest();
   }
-  if (requestUrl.protocol !== 'app:' || requestUrl.hostname !== 'desktop' || !safeApiPath(requestUrl.pathname)) {
+  if (
+    requestUrl.protocol !== 'app:' ||
+    requestUrl.hostname !== 'desktop' ||
+    !safeApiPath(requestUrl.pathname)
+  ) {
     return rejectedRequest();
   }
   const target = new URL(`${requestUrl.pathname}${requestUrl.search}`, apiOrigin);
   if (target.origin !== apiOrigin.origin || !safeApiPath(target.pathname)) return rejectedRequest();
   const headers = new Headers(request.headers);
   for (const name of requestHeadersToStrip) headers.delete(name);
-  for (const name of (request.headers.get('connection') || '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean)) {
+  for (const name of (request.headers.get('connection') || '')
+    .split(',')
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean)) {
     headers.delete(name);
   }
 
   if (isAuthPath(requestUrl.pathname)) {
-    const cookie = cookieStore?.cookieForPath(requestUrl.pathname, request.headers.get('cookie') || '');
+    const cookie = cookieStore?.cookieForPath(
+      requestUrl.pathname,
+      request.headers.get('cookie') || '',
+    );
     if (cookie) headers.set('Cookie', cookie);
     else headers.delete('cookie');
   } else {

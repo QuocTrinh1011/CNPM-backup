@@ -22,10 +22,34 @@ export const MANAGER_PASSWORD = E2E_PASSWORD;
 
 export const ROLE_FIXTURES = [
   { name: 'Admin', email: ADMIN_EMAIL, fullName: 'E2E Admin', role: 'ADMIN', portal: 'admin' },
-  { name: 'Customer', email: CUSTOMER_EMAIL, fullName: 'E2E Customer', role: 'CUSTOMER', portal: 'user' },
-  { name: 'Manager Sales', email: MANAGER_SALES_EMAIL, fullName: 'E2E Manager Sales', role: 'MANAGER_SALES', portal: 'manager' },
-  { name: 'Manager Warehouse', email: MANAGER_WAREHOUSE_EMAIL, fullName: 'E2E Manager Warehouse', role: 'MANAGER_WAREHOUSE', portal: 'manager' },
-  { name: 'Manager HR', email: MANAGER_HR_EMAIL, fullName: 'E2E Manager HR', role: 'MANAGER_HR', portal: 'manager' },
+  {
+    name: 'Customer',
+    email: CUSTOMER_EMAIL,
+    fullName: 'E2E Customer',
+    role: 'CUSTOMER',
+    portal: 'user',
+  },
+  {
+    name: 'Manager Sales',
+    email: MANAGER_SALES_EMAIL,
+    fullName: 'E2E Manager Sales',
+    role: 'MANAGER_SALES',
+    portal: 'manager',
+  },
+  {
+    name: 'Manager Warehouse',
+    email: MANAGER_WAREHOUSE_EMAIL,
+    fullName: 'E2E Manager Warehouse',
+    role: 'MANAGER_WAREHOUSE',
+    portal: 'manager',
+  },
+  {
+    name: 'Manager HR',
+    email: MANAGER_HR_EMAIL,
+    fullName: 'E2E Manager HR',
+    role: 'MANAGER_HR',
+    portal: 'manager',
+  },
   {
     name: 'Employee Sales',
     email: EMPLOYEE_SALES_EMAIL,

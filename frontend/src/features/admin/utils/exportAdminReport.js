@@ -26,8 +26,15 @@ function worksheet(name, rows) {
   return `<Worksheet ss:Name="${safeName}"><Table>${rows.join('')}</Table></Worksheet>`;
 }
 
-export function exportAdminReportToExcel({ year, periodMode, detailPeriodLabel, reportData, matrixData }) {
-  const modeLabel = periodMode === 'month' ? 'Theo tháng' : periodMode === 'year' ? 'Theo 4 năm' : 'Theo quý';
+export function exportAdminReportToExcel({
+  year,
+  periodMode,
+  detailPeriodLabel,
+  reportData,
+  matrixData,
+}) {
+  const modeLabel =
+    periodMode === 'month' ? 'Theo tháng' : periodMode === 'year' ? 'Theo 4 năm' : 'Theo quý';
   const periodText = detailPeriodLabel || `Năm ${year}`;
   const columns = matrixData?.columns?.length
     ? matrixData.columns
@@ -39,7 +46,13 @@ export function exportAdminReportToExcel({ year, periodMode, detailPeriodLabel, 
 
   const summary = reportData?.summary || {};
   const overviewRows = [
-    row([cell(`BÁO CÁO THỐNG KÊ ADMIN - ${periodText.toUpperCase()} (${modeLabel.toUpperCase()})`, 'String', 'Title')]),
+    row([
+      cell(
+        `BÁO CÁO THỐNG KÊ ADMIN - ${periodText.toUpperCase()} (${modeLabel.toUpperCase()})`,
+        'String',
+        'Title',
+      ),
+    ]),
     row([]),
     row([cell('Chỉ tiêu', 'String', 'Header'), cell('Giá trị', 'String', 'Header')]),
     row([cell('Tổng thu (VND)'), cell(summary.totalIncome || 0, 'Number', 'Money')]),
@@ -89,16 +102,18 @@ export function exportAdminReportToExcel({ year, periodMode, detailPeriodLabel, 
       cell('Tổng doanh thu', 'String', 'Header'),
       cell('Tổng SL', 'String', 'Header'),
     ]),
-    ...(matrixData?.products || []).map((item) => row([
-      cell(item.name || ''),
-      cell(item.subLabel || ''),
-      ...columns.flatMap((_, idx) => [
-        cell(item.amounts?.[idx] || 0, 'Number', 'Money'),
-        cell(item.counts?.[idx] || 0, 'Number'),
+    ...(matrixData?.products || []).map((item) =>
+      row([
+        cell(item.name || ''),
+        cell(item.subLabel || ''),
+        ...columns.flatMap((_, idx) => [
+          cell(item.amounts?.[idx] || 0, 'Number', 'Money'),
+          cell(item.counts?.[idx] || 0, 'Number'),
+        ]),
+        cell(item.totalAmount || 0, 'Number', 'Money'),
+        cell(item.totalCount || 0, 'Number'),
       ]),
-      cell(item.totalAmount || 0, 'Number', 'Money'),
-      cell(item.totalCount || 0, 'Number'),
-    ])),
+    ),
   ];
 
   const customerRows = [
@@ -110,12 +125,14 @@ export function exportAdminReportToExcel({ year, periodMode, detailPeriodLabel, 
       cell('Số đơn', 'String', 'Header'),
       cell('Tổng chi tiêu (VND)', 'String', 'Header'),
     ]),
-    ...(reportData?.topCustomers || []).map((c) => row([
-      cell(c.fullName || ''),
-      cell(c.email || ''),
-      cell(c.orderCount || 0, 'Number'),
-      cell(c.totalSpent || 0, 'Number', 'Money'),
-    ])),
+    ...(reportData?.topCustomers || []).map((c) =>
+      row([
+        cell(c.fullName || ''),
+        cell(c.email || ''),
+        cell(c.orderCount || 0, 'Number'),
+        cell(c.totalSpent || 0, 'Number', 'Money'),
+      ]),
+    ),
   ];
 
   const employeeRows = [
@@ -131,16 +148,18 @@ export function exportAdminReportToExcel({ year, periodMode, detailPeriodLabel, 
       cell('Tổng chi phí', 'String', 'Header'),
       cell('Tổng số phiếu', 'String', 'Header'),
     ]),
-    ...(matrixData?.employees || []).map((emp) => row([
-      cell(emp.name || ''),
-      cell(emp.subLabel || ''),
-      ...columns.flatMap((_, idx) => [
-        cell(emp.amounts?.[idx] || 0, 'Number', 'Money'),
-        cell(emp.counts?.[idx] || 0, 'Number'),
+    ...(matrixData?.employees || []).map((emp) =>
+      row([
+        cell(emp.name || ''),
+        cell(emp.subLabel || ''),
+        ...columns.flatMap((_, idx) => [
+          cell(emp.amounts?.[idx] || 0, 'Number', 'Money'),
+          cell(emp.counts?.[idx] || 0, 'Number'),
+        ]),
+        cell(emp.totalAmount || 0, 'Number', 'Money'),
+        cell(emp.totalCount || 0, 'Number'),
       ]),
-      cell(emp.totalAmount || 0, 'Number', 'Money'),
-      cell(emp.totalCount || 0, 'Number'),
-    ])),
+    ),
   ];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

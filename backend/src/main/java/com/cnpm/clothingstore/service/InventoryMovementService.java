@@ -22,30 +22,62 @@ public class InventoryMovementService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public InventoryMovement recordChange(InventoryItemType itemType, long itemId,
-                                          InventoryLocation location, Long scopeId,
-                                          BigDecimal delta, BigDecimal balanceAfter,
-                                          InventoryMovementType movementType,
-                                          String referenceType, long referenceId) {
-        return recordChangeAs(AuditTrail.actor(), itemType, itemId, location, scopeId, delta, balanceAfter,
-                movementType, referenceType, referenceId);
+    public InventoryMovement recordChange(
+            InventoryItemType itemType,
+            long itemId,
+            InventoryLocation location,
+            Long scopeId,
+            BigDecimal delta,
+            BigDecimal balanceAfter,
+            InventoryMovementType movementType,
+            String referenceType,
+            long referenceId) {
+        return recordChangeAs(
+                AuditTrail.actor(),
+                itemType,
+                itemId,
+                location,
+                scopeId,
+                delta,
+                balanceAfter,
+                movementType,
+                referenceType,
+                referenceId);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public InventoryMovement recordChangeAs(AuditTrail.Actor actor, InventoryItemType itemType, long itemId,
-                                            InventoryLocation location, Long scopeId,
-                                            BigDecimal delta, BigDecimal balanceAfter,
-                                            InventoryMovementType movementType,
-                                            String referenceType, long referenceId) {
+    public InventoryMovement recordChangeAs(
+            AuditTrail.Actor actor,
+            InventoryItemType itemType,
+            long itemId,
+            InventoryLocation location,
+            Long scopeId,
+            BigDecimal delta,
+            BigDecimal balanceAfter,
+            InventoryMovementType movementType,
+            String referenceType,
+            long referenceId) {
         requireTransaction();
-        validate(itemType, itemId, location, scopeId, delta, balanceAfter, movementType, referenceType, referenceId);
+        validate(
+                itemType,
+                itemId,
+                location,
+                scopeId,
+                delta,
+                balanceAfter,
+                movementType,
+                referenceType,
+                referenceId);
         BigDecimal normalizedDelta = delta.setScale(3, java.math.RoundingMode.UNNECESSARY);
         BigDecimal normalizedBalance = balanceAfter.setScale(3, java.math.RoundingMode.UNNECESSARY);
         if (normalizedDelta.precision() > 15 || normalizedBalance.precision() > 15) {
             throw new IllegalArgumentException("Inventory movement quantity exceeds NUMERIC(15,3)");
         }
-        if (actor == null || actor.name() == null || actor.name().isBlank()
-                || actor.role() == null || actor.role().isBlank()) {
+        if (actor == null
+                || actor.name() == null
+                || actor.name().isBlank()
+                || actor.role() == null
+                || actor.role().isBlank()) {
             throw new IllegalStateException("Verified actor required for inventory movement");
         }
 
@@ -67,38 +99,86 @@ public class InventoryMovementService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void recordTransfer(InventoryItemType itemType, long itemId,
-                               InventoryLocation from, Long fromScope, BigDecimal fromAfter,
-                               InventoryLocation to, Long toScope, BigDecimal toAfter,
-                               BigDecimal quantity, InventoryMovementType movementType,
-                               String referenceType, long referenceId) {
+    public void recordTransfer(
+            InventoryItemType itemType,
+            long itemId,
+            InventoryLocation from,
+            Long fromScope,
+            BigDecimal fromAfter,
+            InventoryLocation to,
+            Long toScope,
+            BigDecimal toAfter,
+            BigDecimal quantity,
+            InventoryMovementType movementType,
+            String referenceType,
+            long referenceId) {
         requireTransaction();
-        requireQuantity(quantity, "Transfer quantity must be positive with at most three fractional digits");
+        requireQuantity(
+                quantity,
+                "Transfer quantity must be positive with at most three fractional digits");
         if (quantity.signum() <= 0 || from == to && java.util.Objects.equals(fromScope, toScope)) {
-            throw new IllegalArgumentException("Inventory transfer must move a positive quantity between distinct locations");
+            throw new IllegalArgumentException(
+                    "Inventory transfer must move a positive quantity between distinct locations");
         }
-        recordChange(itemType, itemId, from, fromScope, quantity.negate(), fromAfter,
-                movementType, referenceType, referenceId);
-        recordChange(itemType, itemId, to, toScope, quantity, toAfter,
-                movementType, referenceType, referenceId);
+        recordChange(
+                itemType,
+                itemId,
+                from,
+                fromScope,
+                quantity.negate(),
+                fromAfter,
+                movementType,
+                referenceType,
+                referenceId);
+        recordChange(
+                itemType,
+                itemId,
+                to,
+                toScope,
+                quantity,
+                toAfter,
+                movementType,
+                referenceType,
+                referenceId);
     }
 
-    private static void validate(InventoryItemType itemType, long itemId, InventoryLocation location,
-                                 Long scopeId, BigDecimal delta, BigDecimal balanceAfter,
-                                 InventoryMovementType movementType, String referenceType, long referenceId) {
-        if (itemType == null || itemId < 1 || location == null || movementType == null
-                || referenceId < 1 || referenceType == null || referenceType.isBlank()
-                || referenceType.length() > 40 || !referenceType.matches("[A-Z0-9_]+")) {
+    private static void validate(
+            InventoryItemType itemType,
+            long itemId,
+            InventoryLocation location,
+            Long scopeId,
+            BigDecimal delta,
+            BigDecimal balanceAfter,
+            InventoryMovementType movementType,
+            String referenceType,
+            long referenceId) {
+        if (itemType == null
+                || itemId < 1
+                || location == null
+                || movementType == null
+                || referenceId < 1
+                || referenceType == null
+                || referenceType.isBlank()
+                || referenceType.length() > 40
+                || !referenceType.matches("[A-Z0-9_]+")) {
             throw new IllegalArgumentException("Invalid inventory movement identity or reference");
         }
-        if (delta == null || delta.scale() > 3 || delta.precision() > 15 || delta.abs().compareTo(MAX_QUANTITY) > 0
-                || balanceAfter == null || balanceAfter.scale() > 3 || balanceAfter.precision() > 15
+        if (delta == null
+                || delta.scale() > 3
+                || delta.precision() > 15
+                || delta.abs().compareTo(MAX_QUANTITY) > 0
+                || balanceAfter == null
+                || balanceAfter.scale() > 3
+                || balanceAfter.precision() > 15
                 || balanceAfter.compareTo(MAX_QUANTITY) > 0
-                || balanceAfter.signum() < 0 || delta.signum() == 0 && movementType != InventoryMovementType.OPENING) {
-            throw new IllegalArgumentException("Invalid inventory movement quantity or resulting balance");
+                || balanceAfter.signum() < 0
+                || delta.signum() == 0 && movementType != InventoryMovementType.OPENING) {
+            throw new IllegalArgumentException(
+                    "Invalid inventory movement quantity or resulting balance");
         }
-        boolean materialLocation = location == InventoryLocation.RAW_MATERIAL_AVAILABLE
-                || location == InventoryLocation.PRODUCTION_ALLOCATED;
+        boolean materialLocation =
+                location == InventoryLocation.RAW_MATERIAL_AVAILABLE
+                        || location == InventoryLocation.PRODUCTION_ALLOCATED;
         if (materialLocation != (itemType == InventoryItemType.MATERIAL)
                 || (location == InventoryLocation.PRODUCTION_ALLOCATED) != (scopeId != null)
                 || scopeId != null && scopeId < 1) {
@@ -106,7 +186,8 @@ public class InventoryMovementService {
         }
         if (movementType == InventoryMovementType.RAW_MATERIAL_RECEIPT
                 && location != InventoryLocation.RAW_MATERIAL_AVAILABLE) {
-            throw new IllegalArgumentException("Raw material receipts must increase available stock");
+            throw new IllegalArgumentException(
+                    "Raw material receipts must increase available stock");
         }
     }
 
@@ -118,7 +199,8 @@ public class InventoryMovementService {
 
     private static void requireTransaction() {
         if (!TransactionSynchronizationManager.isActualTransactionActive()) {
-            throw new IllegalStateException("Inventory movements must be recorded inside the stock transaction");
+            throw new IllegalStateException(
+                    "Inventory movements must be recorded inside the stock transaction");
         }
     }
 }

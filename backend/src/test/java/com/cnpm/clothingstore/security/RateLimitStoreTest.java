@@ -18,7 +18,8 @@ class RateLimitStoreTest {
         return clock;
     }
 
-    @Test void globalBucketRefillsAfterOneMinute() {
+    @Test
+    void globalBucketRefillsAfterOneMinute() {
         var clock = clockAt(START);
         var store = new RateLimitStore(clock, 10, 3, 5, 15);
         assertTrue(store.tryConsumeGlobal("ip1"));
@@ -31,7 +32,8 @@ class RateLimitStoreTest {
         assertTrue(store.tryConsumeGlobal("ip1"));
     }
 
-    @Test void globalBucketsAreIndependentPerIp() {
+    @Test
+    void globalBucketsAreIndependentPerIp() {
         var clock = clockAt(START);
         var store = new RateLimitStore(clock, 10, 2, 5, 15);
         assertTrue(store.tryConsumeGlobal("ip1"));
@@ -40,7 +42,8 @@ class RateLimitStoreTest {
         assertTrue(store.tryConsumeGlobal("ip2"));
     }
 
-    @Test void authBlocksAfterMaxAttemptsAndResetsAfterWindow() {
+    @Test
+    void authBlocksAfterMaxAttemptsAndResetsAfterWindow() {
         var clock = clockAt(START);
         var store = new RateLimitStore(clock, 10, 120, 2, 15);
         store.recordAuthFailure("key1");
@@ -54,7 +57,8 @@ class RateLimitStoreTest {
         assertFalse(store.isAuthBlocked("key1"));
     }
 
-    @Test void authKeysAreIndependent() {
+    @Test
+    void authKeysAreIndependent() {
         var clock = clockAt(START);
         var store = new RateLimitStore(clock, 10, 120, 2, 15);
         store.recordAuthFailure("ip:a");
@@ -63,7 +67,8 @@ class RateLimitStoreTest {
         assertFalse(store.isAuthBlocked("ip:b"));
     }
 
-    @Test void authCapacityEvictsEldestKey() {
+    @Test
+    void authCapacityEvictsEldestKey() {
         var clock = clockAt(START);
         var store = new RateLimitStore(clock, 2, 120, 1, 15);
         store.recordAuthFailure("key1");
@@ -73,10 +78,15 @@ class RateLimitStoreTest {
         assertTrue(store.isAuthBlocked("key2"));
     }
 
-    @Test void concurrentFailuresForOneKeyAreAllRecorded() throws Exception {
+    @Test
+    void concurrentFailuresForOneKeyAreAllRecorded() throws Exception {
         var store = new RateLimitStore(Clock.systemUTC(), 10, 120, 5, 15);
         try (var executor = Executors.newFixedThreadPool(8)) {
-            Callable<Void> failure = () -> { store.recordAuthFailure("key1"); return null; };
+            Callable<Void> failure =
+                    () -> {
+                        store.recordAuthFailure("key1");
+                        return null;
+                    };
             var results = executor.invokeAll(Collections.nCopies(32, failure));
             for (var result : results) result.get();
         }

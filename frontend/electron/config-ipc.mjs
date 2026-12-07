@@ -3,11 +3,13 @@ export function isTrustedDesktopSender(event) {
   if (!frame || frame.parent !== null || typeof frame.url !== 'string') return false;
   try {
     const url = new URL(frame.url);
-    return url.protocol === 'app:'
-      && url.hostname === 'desktop'
-      && !url.port
-      && !url.username
-      && !url.password;
+    return (
+      url.protocol === 'app:' &&
+      url.hostname === 'desktop' &&
+      !url.port &&
+      !url.username &&
+      !url.password
+    );
   } catch {
     return false;
   }

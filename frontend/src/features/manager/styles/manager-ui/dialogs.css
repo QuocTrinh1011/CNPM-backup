@@ -24,15 +24,21 @@
   box-shadow: var(--admin-shadow-lg);
 }
 
-.manager-shell .manager-dialog--sm { width: min(420px, 100%); }
-.manager-shell .manager-dialog--lg { width: min(720px, 100%); }
-.manager-shell .manager-dialog--xl { width: min(920px, 100%); }
+.manager-shell .manager-dialog--sm {
+  width: min(420px, 100%);
+}
+.manager-shell .manager-dialog--lg {
+  width: min(720px, 100%);
+}
+.manager-shell .manager-dialog--xl {
+  width: min(920px, 100%);
+}
 
 .manager-shell .admin-dialog h2 {
   margin: 0 0 6px;
   font-size: 21.5px;
   font-weight: 750;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
 }
 
 .manager-shell .admin-dialog > p {
@@ -72,7 +78,7 @@
   margin: 0;
   font-size: 21.5px;
   font-weight: 750;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
 }
 
 .manager-shell .manager-dialog__heading {
@@ -127,7 +133,7 @@
   color: var(--admin-muted);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: .06em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 

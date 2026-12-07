@@ -56,25 +56,88 @@ public class MaterialReturn {
     @OrderBy("id ASC")
     private List<MaterialReturnItem> items = new ArrayList<>();
 
-    public Long getId() { return id; }
-    public String getReturnCode() { return returnCode; }
-    public void setReturnCode(String returnCode) { this.returnCode = returnCode; }
-    public ProductionPlan getPlan() { return plan; }
-    public void setPlan(ProductionPlan plan) { this.plan = plan; }
-    public EmployeeProfile getEmployee() { return employee; }
-    public void setEmployee(EmployeeProfile employee) { this.employee = employee; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-    public String getEmployeeNote() { return employeeNote; }
-    public void setEmployeeNote(String employeeNote) { this.employeeNote = employeeNote; }
-    public Instant getRequestedAt() { return requestedAt; }
-    public void setRequestedAt(Instant requestedAt) { this.requestedAt = requestedAt; }
-    public Long getDecidedBy() { return decidedBy; }
-    public void setDecidedBy(Long decidedBy) { this.decidedBy = decidedBy; }
-    public Instant getDecidedAt() { return decidedAt; }
-    public void setDecidedAt(Instant decidedAt) { this.decidedAt = decidedAt; }
-    public String getDecisionNote() { return decisionNote; }
-    public void setDecisionNote(String decisionNote) { this.decisionNote = decisionNote; }
-    public List<MaterialReturnItem> getItems() { return items; }
-    public void addItem(MaterialReturnItem item) { items.add(item); item.setMaterialReturn(this); }
+    public Long getId() {
+        return id;
+    }
+
+    public String getReturnCode() {
+        return returnCode;
+    }
+
+    public void setReturnCode(String returnCode) {
+        this.returnCode = returnCode;
+    }
+
+    public ProductionPlan getPlan() {
+        return plan;
+    }
+
+    public void setPlan(ProductionPlan plan) {
+        this.plan = plan;
+    }
+
+    public EmployeeProfile getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(EmployeeProfile employee) {
+        this.employee = employee;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getEmployeeNote() {
+        return employeeNote;
+    }
+
+    public void setEmployeeNote(String employeeNote) {
+        this.employeeNote = employeeNote;
+    }
+
+    public Instant getRequestedAt() {
+        return requestedAt;
+    }
+
+    public void setRequestedAt(Instant requestedAt) {
+        this.requestedAt = requestedAt;
+    }
+
+    public Long getDecidedBy() {
+        return decidedBy;
+    }
+
+    public void setDecidedBy(Long decidedBy) {
+        this.decidedBy = decidedBy;
+    }
+
+    public Instant getDecidedAt() {
+        return decidedAt;
+    }
+
+    public void setDecidedAt(Instant decidedAt) {
+        this.decidedAt = decidedAt;
+    }
+
+    public String getDecisionNote() {
+        return decisionNote;
+    }
+
+    public void setDecisionNote(String decisionNote) {
+        this.decisionNote = decisionNote;
+    }
+
+    public List<MaterialReturnItem> getItems() {
+        return items;
+    }
+
+    public void addItem(MaterialReturnItem item) {
+        items.add(item);
+        item.setMaterialReturn(this);
+    }
 }

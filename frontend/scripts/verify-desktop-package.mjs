@@ -5,9 +5,21 @@ import { pathToFileURL } from 'node:url';
 import { extractAll } from '@electron/asar';
 
 const TEXT_EXTENSIONS = new Set([
-  '.cjs', '.css', '.html', '.js', '.json', '.md', '.mjs', '.sql', '.txt', '.xml', '.yaml', '.yml',
+  '.cjs',
+  '.css',
+  '.html',
+  '.js',
+  '.json',
+  '.md',
+  '.mjs',
+  '.sql',
+  '.txt',
+  '.xml',
+  '.yaml',
+  '.yml',
 ]);
-const CREDENTIAL_ASSIGNMENT = /\b(?:password|passwd|secret|token|api[_-]?key|apiSecret|clientSecret|accessToken|refreshToken|jwtSecret|[a-z0-9]+[_-](?:password|passwd|secret|token|api[_-]?key|checksum[_-]?key|access[_-]?token|refresh[_-]?token))\b\s*[:=]\s*(['"`])([^'"`\r\n]{4,})\1/gi;
+const CREDENTIAL_ASSIGNMENT =
+  /\b(?:password|passwd|secret|token|api[_-]?key|apiSecret|clientSecret|accessToken|refreshToken|jwtSecret|[a-z0-9]+[_-](?:password|passwd|secret|token|api[_-]?key|checksum[_-]?key|access[_-]?token|refresh[_-]?token))\b\s*[:=]\s*(['"`])([^'"`\r\n]{4,})\1/gi;
 
 function normalizedRelativePath(relativePath) {
   return relativePath.split(path.sep).join('/').replace(/^\/+/, '');
@@ -19,7 +31,9 @@ function isEnvironmentFile(relativePath) {
 }
 
 function hasForbiddenPayloadPath(relativePath) {
-  return normalizedRelativePath(relativePath).split('/').some(segment => /^(backend|database)$/i.test(segment));
+  return normalizedRelativePath(relativePath)
+    .split('/')
+    .some((segment) => /^(backend|database)$/i.test(segment));
 }
 
 function hasCredentialAssignment(contents) {
@@ -37,8 +51,10 @@ async function scanDirectory(directory, displayPrefix, violations) {
     const diskPath = path.join(directory, entry.name);
     const relativePath = normalizedRelativePath(path.posix.join(displayPrefix, entry.name));
 
-    if (isEnvironmentFile(relativePath)) violations.add(`environment file included: ${relativePath}`);
-    if (hasForbiddenPayloadPath(relativePath)) violations.add(`backend/database payload included: ${relativePath}`);
+    if (isEnvironmentFile(relativePath))
+      violations.add(`environment file included: ${relativePath}`);
+    if (hasForbiddenPayloadPath(relativePath))
+      violations.add(`backend/database payload included: ${relativePath}`);
 
     if (entry.isSymbolicLink()) {
       violations.add(`symbolic link cannot be inspected safely: ${relativePath}`);
@@ -65,7 +81,8 @@ async function scanDirectory(directory, displayPrefix, violations) {
 
     if (!TEXT_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) continue;
     const contents = await readFile(diskPath, 'utf8');
-    if (hasCredentialAssignment(contents)) violations.add(`credential-like assignment included: ${relativePath}`);
+    if (hasCredentialAssignment(contents))
+      violations.add(`credential-like assignment included: ${relativePath}`);
   }
 }
 

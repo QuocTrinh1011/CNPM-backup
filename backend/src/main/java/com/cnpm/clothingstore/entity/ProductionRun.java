@@ -47,19 +47,64 @@ public class ProductionRun {
     @OrderBy("id ASC")
     private List<ProductionRunConsumption> consumptions = new ArrayList<>();
 
-    public Long getId() { return id; }
-    public String getRunCode() { return runCode; }
-    public void setRunCode(String runCode) { this.runCode = runCode; }
-    public ProductionPlan getPlan() { return plan; }
-    public void setPlan(ProductionPlan plan) { this.plan = plan; }
-    public EmployeeProfile getEmployee() { return employee; }
-    public void setEmployee(EmployeeProfile employee) { this.employee = employee; }
-    public int getProducedQuantity() { return producedQuantity; }
-    public void setProducedQuantity(int producedQuantity) { this.producedQuantity = producedQuantity; }
-    public String getNote() { return note; }
-    public void setNote(String note) { this.note = note; }
-    public Instant getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
-    public List<ProductionRunConsumption> getConsumptions() { return consumptions; }
-    public void addConsumption(ProductionRunConsumption item) { consumptions.add(item); item.setRun(this); }
+    public Long getId() {
+        return id;
+    }
+
+    public String getRunCode() {
+        return runCode;
+    }
+
+    public void setRunCode(String runCode) {
+        this.runCode = runCode;
+    }
+
+    public ProductionPlan getPlan() {
+        return plan;
+    }
+
+    public void setPlan(ProductionPlan plan) {
+        this.plan = plan;
+    }
+
+    public EmployeeProfile getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(EmployeeProfile employee) {
+        this.employee = employee;
+    }
+
+    public int getProducedQuantity() {
+        return producedQuantity;
+    }
+
+    public void setProducedQuantity(int producedQuantity) {
+        this.producedQuantity = producedQuantity;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public List<ProductionRunConsumption> getConsumptions() {
+        return consumptions;
+    }
+
+    public void addConsumption(ProductionRunConsumption item) {
+        consumptions.add(item);
+        item.setRun(this);
+    }
 }

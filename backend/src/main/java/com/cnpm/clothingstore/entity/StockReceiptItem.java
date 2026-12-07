@@ -32,17 +32,55 @@ public class StockReceiptItem {
 
     public StockReceiptItem() {}
 
-    public Long getId() { return id; }
-    public StockReceipt getReceipt() { return receipt; }
-    public void setReceipt(StockReceipt value) { receipt = value; }
-    public Product getProduct() { return product; }
-    public void setProduct(Product value) { product = value; }
-    public String getProductName() { return productName; }
-    public void setProductName(String value) { productName = value; }
-    public int getQuantity() { return quantity; }
-    public void setQuantity(int value) { quantity = value; }
-    public BigDecimal getUnitCost() { return unitCost; }
-    public void setUnitCost(BigDecimal value) { unitCost = value; }
-    public BigDecimal getLineTotal() { return lineTotal; }
-    public void setLineTotal(BigDecimal value) { lineTotal = value; }
+    public Long getId() {
+        return id;
+    }
+
+    public StockReceipt getReceipt() {
+        return receipt;
+    }
+
+    public void setReceipt(StockReceipt value) {
+        receipt = value;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public void setProduct(Product value) {
+        product = value;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String value) {
+        productName = value;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int value) {
+        quantity = value;
+    }
+
+    public BigDecimal getUnitCost() {
+        return unitCost;
+    }
+
+    public void setUnitCost(BigDecimal value) {
+        unitCost = value;
+    }
+
+    public BigDecimal getLineTotal() {
+        return lineTotal;
+    }
+
+    public void setLineTotal(BigDecimal value) {
+        lineTotal = value;
+    }
 }

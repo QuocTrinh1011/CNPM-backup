@@ -17,7 +17,7 @@ it('applies responsive labels to cells nested inside a Fragment', () => {
     </Table>,
   );
 
-  expect(Array.from(container.querySelectorAll('tbody td'), cell => cell.getAttribute('data-label'))).toEqual([
-    'Ngày', 'Giờ thường', 'Trạng thái',
-  ]);
+  expect(
+    Array.from(container.querySelectorAll('tbody td'), (cell) => cell.getAttribute('data-label')),
+  ).toEqual(['Ngày', 'Giờ thường', 'Trạng thái']);
 });

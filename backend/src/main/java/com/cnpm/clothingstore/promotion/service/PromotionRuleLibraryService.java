@@ -43,24 +43,44 @@ public class PromotionRuleLibraryService {
     @Transactional(readOnly = true)
     public LibraryView list() {
         return new LibraryView(
-                invoicePresets.findAllByOrderByMinimumInvoiceAmountAscIdAsc().stream().map(this::toView).toList(),
+                invoicePresets.findAllByOrderByMinimumInvoiceAmountAscIdAsc().stream()
+                        .map(this::toView)
+                        .toList(),
                 productPresets.findAllByOrderByIdDesc().stream().map(this::toView).toList(),
                 products.findCurrentSaleProducts().stream()
-                        .map(product -> new CatalogSaleProductView(product.getProductId(), product.getProductName(),
-                                product.getRegularPrice(), product.getSalePrice(), product.getQuantityLimit(), product.getUsedQuantity()))
+                        .map(
+                                product ->
+                                        new CatalogSaleProductView(
+                                                product.getProductId(),
+                                                product.getProductName(),
+                                                product.getRegularPrice(),
+                                                product.getSalePrice(),
+                                                product.getQuantityLimit(),
+                                                product.getUsedQuantity()))
                         .toList(),
                 productRules.findCurrentOffers(LocalDate.now(STORE_ZONE)).stream()
                         .map(this::toCampaignOfferView)
                         .toList());
     }
 
-    private CampaignProductOfferView toCampaignOfferView(PromotionProductRuleRepository.CurrentCampaignProductOffer offer) {
+    private CampaignProductOfferView toCampaignOfferView(
+            PromotionProductRuleRepository.CurrentCampaignProductOffer offer) {
         BigDecimal price = offer.getRegularPrice();
         BigDecimal percent = offer.getDiscountPercent();
         BigDecimal salePrice = price.subtract(CampaignProductPricing.discount(price, 1, percent));
-        return new CampaignProductOfferView(offer.getRuleId(), offer.getProductId(), offer.getProductName(),
-                price, salePrice, percent, offer.getQuantityLimit(), offer.getUsedQuantity(),
-                offer.getCampaignCode(), offer.getCampaignName(), offer.getCampaignStartDate(), offer.getCampaignEndDate());
+        return new CampaignProductOfferView(
+                offer.getRuleId(),
+                offer.getProductId(),
+                offer.getProductName(),
+                price,
+                salePrice,
+                percent,
+                offer.getQuantityLimit(),
+                offer.getUsedQuantity(),
+                offer.getCampaignCode(),
+                offer.getCampaignName(),
+                offer.getCampaignStartDate(),
+                offer.getCampaignEndDate());
     }
 
     @Transactional
@@ -72,9 +92,20 @@ public class PromotionRuleLibraryService {
 
     @Transactional
     public InvoicePresetView updateInvoicePreset(Long id, InvoicePresetInput input) {
-        PromotionInvoicePreset entity = invoicePresets.findById(id)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PRESET_NOT_FOUND", "Không tìm thấy mức khuyến mãi hóa đơn."));
-        if (input.active() != null && input.tierName() == null && input.minimumInvoiceAmount() == null && input.discountPercent() == null && input.maxDiscountAmount() == null) {
+        PromotionInvoicePreset entity =
+                invoicePresets
+                        .findById(id)
+                        .orElseThrow(
+                                () ->
+                                        new ApiException(
+                                                HttpStatus.NOT_FOUND,
+                                                "PRESET_NOT_FOUND",
+                                                "Không tìm thấy mức khuyến mãi hóa đơn."));
+        if (input.active() != null
+                && input.tierName() == null
+                && input.minimumInvoiceAmount() == null
+                && input.discountPercent() == null
+                && input.maxDiscountAmount() == null) {
             entity.setActive(input.active());
         } else {
             applyInvoice(entity, input);
@@ -85,7 +116,10 @@ public class PromotionRuleLibraryService {
     @Transactional
     public void deleteInvoicePreset(Long id) {
         if (!invoicePresets.existsById(id)) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "PRESET_NOT_FOUND", "Không tìm thấy mức khuyến mãi hóa đơn.");
+            throw new ApiException(
+                    HttpStatus.NOT_FOUND,
+                    "PRESET_NOT_FOUND",
+                    "Không tìm thấy mức khuyến mãi hóa đơn.");
         }
         invoicePresets.deleteById(id);
     }
@@ -96,7 +130,10 @@ public class PromotionRuleLibraryService {
             throw invalid("Vui lòng chọn sản phẩm hợp lệ.");
         }
         if (productPresets.findByProductId(input.productId()).isPresent()) {
-            throw new ApiException(HttpStatus.CONFLICT, "PRODUCT_PRESET_DUPLICATE", "Sản phẩm này đã có gói khuyến mãi.");
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "PRODUCT_PRESET_DUPLICATE",
+                    "Sản phẩm này đã có gói khuyến mãi.");
         }
         PromotionProductPreset entity = new PromotionProductPreset();
         applyProduct(entity, input);
@@ -105,9 +142,19 @@ public class PromotionRuleLibraryService {
 
     @Transactional
     public ProductPresetView updateProductPreset(Long id, ProductPresetInput input) {
-        PromotionProductPreset entity = productPresets.findById(id)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PRESET_NOT_FOUND", "Không tìm thấy gói khuyến mãi sản phẩm."));
-        if (input.active() != null && input.productId() == null && input.discountPercent() == null && input.quantityLimit() == null) {
+        PromotionProductPreset entity =
+                productPresets
+                        .findById(id)
+                        .orElseThrow(
+                                () ->
+                                        new ApiException(
+                                                HttpStatus.NOT_FOUND,
+                                                "PRESET_NOT_FOUND",
+                                                "Không tìm thấy gói khuyến mãi sản phẩm."));
+        if (input.active() != null
+                && input.productId() == null
+                && input.discountPercent() == null
+                && input.quantityLimit() == null) {
             entity.setActive(input.active());
         } else {
             applyProduct(entity, input);
@@ -118,7 +165,10 @@ public class PromotionRuleLibraryService {
     @Transactional
     public void deleteProductPreset(Long id) {
         if (!productPresets.existsById(id)) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "PRESET_NOT_FOUND", "Không tìm thấy gói khuyến mãi sản phẩm.");
+            throw new ApiException(
+                    HttpStatus.NOT_FOUND,
+                    "PRESET_NOT_FOUND",
+                    "Không tìm thấy gói khuyến mãi sản phẩm.");
         }
         productPresets.deleteById(id);
     }
@@ -129,14 +179,17 @@ public class PromotionRuleLibraryService {
         if (tierName.isEmpty() || tierName.length() > 60) {
             throw invalid("Tên mức phải từ 1 đến 60 ký tự.");
         }
-        if (input.minimumInvoiceAmount() == null || input.minimumInvoiceAmount().signum() < 0
+        if (input.minimumInvoiceAmount() == null
+                || input.minimumInvoiceAmount().signum() < 0
                 || input.minimumInvoiceAmount().compareTo(MAX_INVOICE_AMOUNT) > 0) {
             throw invalid("Hóa đơn tối thiểu không hợp lệ.");
         }
         validatePercent(input.discountPercent());
         BigDecimal cap = input.maxDiscountAmount();
-        if (cap != null && (cap.signum() <= 0 || cap.compareTo(MAX_INVOICE_AMOUNT) > 0
-                || cap.stripTrailingZeros().scale() > 2)) {
+        if (cap != null
+                && (cap.signum() <= 0
+                        || cap.compareTo(MAX_INVOICE_AMOUNT) > 0
+                        || cap.stripTrailingZeros().scale() > 2)) {
             throw invalid("Mức giảm tối đa phải lớn hơn 0 và có tối đa 2 chữ số thập phân.");
         }
         entity.setMaxDiscountAmount(cap);
@@ -171,39 +224,101 @@ public class PromotionRuleLibraryService {
     }
 
     private InvoicePresetView toView(PromotionInvoicePreset entity) {
-        return new InvoicePresetView(entity.getId(), entity.getTierName(), entity.getMinimumInvoiceAmount(),
-                entity.getDiscountPercent(), entity.isActive(), entity.getMaxDiscountAmount());
+        return new InvoicePresetView(
+                entity.getId(),
+                entity.getTierName(),
+                entity.getMinimumInvoiceAmount(),
+                entity.getDiscountPercent(),
+                entity.isActive(),
+                entity.getMaxDiscountAmount());
     }
 
     private ProductPresetView toView(PromotionProductPreset entity) {
-        return new ProductPresetView(entity.getId(), entity.getProductId(), entity.getDiscountPercent(),
-                entity.getQuantityLimit(), entity.isActive());
+        return new ProductPresetView(
+                entity.getId(),
+                entity.getProductId(),
+                entity.getDiscountPercent(),
+                entity.getQuantityLimit(),
+                entity.isActive());
     }
 
-    public record InvoicePresetInput(String tierName, BigDecimal minimumInvoiceAmount, BigDecimal discountPercent, Boolean active, BigDecimal maxDiscountAmount) {}
-    public record ProductPresetInput(Long productId, BigDecimal discountPercent, Integer quantityLimit, Boolean active) {}
-    public record InvoicePresetView(Long id, String tierName, BigDecimal minimumInvoiceAmount, BigDecimal discountPercent, boolean active, BigDecimal maxDiscountAmount) {}
-    public record ProductPresetView(Long id, Long productId, BigDecimal discountPercent, Integer quantityLimit, boolean active) {}
+    public record InvoicePresetInput(
+            String tierName,
+            BigDecimal minimumInvoiceAmount,
+            BigDecimal discountPercent,
+            Boolean active,
+            BigDecimal maxDiscountAmount) {}
+
+    public record ProductPresetInput(
+            Long productId, BigDecimal discountPercent, Integer quantityLimit, Boolean active) {}
+
+    public record InvoicePresetView(
+            Long id,
+            String tierName,
+            BigDecimal minimumInvoiceAmount,
+            BigDecimal discountPercent,
+            boolean active,
+            BigDecimal maxDiscountAmount) {}
+
+    public record ProductPresetView(
+            Long id,
+            Long productId,
+            BigDecimal discountPercent,
+            Integer quantityLimit,
+            boolean active) {}
+
     @Transactional
     public void updateCatalogSaleLimit(Long id, CatalogSaleLimitInput input) {
         if (input == null || (input.quantityLimit() != null && input.quantityLimit() < 1)) {
             throw invalid("Giới hạn phải là số nguyên lớn hơn 0.");
         }
-        var product = products.findLockedById(id).filter(p -> p.isActive() && p.getPrice() != null
-                && p.getConfiguredSalePrice() != null && p.getConfiguredSalePrice().signum() > 0
-                && p.getConfiguredSalePrice().compareTo(p.getPrice()) < 0)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "SALE_PRODUCT_NOT_FOUND", "Sản phẩm chưa có giá ưu đãi."));
+        var product =
+                products.findLockedById(id)
+                        .filter(
+                                p ->
+                                        p.isActive()
+                                                && p.getPrice() != null
+                                                && p.getConfiguredSalePrice() != null
+                                                && p.getConfiguredSalePrice().signum() > 0
+                                                && p.getConfiguredSalePrice()
+                                                                .compareTo(p.getPrice())
+                                                        < 0)
+                        .orElseThrow(
+                                () ->
+                                        new ApiException(
+                                                HttpStatus.NOT_FOUND,
+                                                "SALE_PRODUCT_NOT_FOUND",
+                                                "Sản phẩm chưa có giá ưu đãi."));
         product.setCatalogSaleLimit(input.quantityLimit());
     }
 
     public record CatalogSaleLimitInput(Integer quantityLimit) {}
-    public record CatalogSaleProductView(Long productId, String productName, BigDecimal regularPrice,
-                                         BigDecimal salePrice, Integer quantityLimit, int usedQuantity) {}
-    public record CampaignProductOfferView(Long ruleId, Long productId, String productName, BigDecimal regularPrice,
-                                           BigDecimal salePrice, BigDecimal discountPercent,
-                                           Integer quantityLimit, Integer usedQuantity, String campaignCode,
-                                           String campaignName, LocalDate campaignStartDate, LocalDate campaignEndDate) {}
-    public record LibraryView(List<InvoicePresetView> invoicePresets, List<ProductPresetView> productPresets,
-                              List<CatalogSaleProductView> catalogSaleProducts,
-                              List<CampaignProductOfferView> currentCampaignProductOffers) {}
+
+    public record CatalogSaleProductView(
+            Long productId,
+            String productName,
+            BigDecimal regularPrice,
+            BigDecimal salePrice,
+            Integer quantityLimit,
+            int usedQuantity) {}
+
+    public record CampaignProductOfferView(
+            Long ruleId,
+            Long productId,
+            String productName,
+            BigDecimal regularPrice,
+            BigDecimal salePrice,
+            BigDecimal discountPercent,
+            Integer quantityLimit,
+            Integer usedQuantity,
+            String campaignCode,
+            String campaignName,
+            LocalDate campaignStartDate,
+            LocalDate campaignEndDate) {}
+
+    public record LibraryView(
+            List<InvoicePresetView> invoicePresets,
+            List<ProductPresetView> productPresets,
+            List<CatalogSaleProductView> catalogSaleProducts,
+            List<CampaignProductOfferView> currentCampaignProductOffers) {}
 }

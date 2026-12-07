@@ -29,11 +29,31 @@ public class MaterialReturnItem {
     @Column(nullable = false, precision = 15, scale = 3)
     private BigDecimal quantity;
 
-    public Long getId() { return id; }
-    public MaterialReturn getMaterialReturn() { return materialReturn; }
-    public void setMaterialReturn(MaterialReturn materialReturn) { this.materialReturn = materialReturn; }
-    public ProductionPlanMaterial getPlanMaterial() { return planMaterial; }
-    public void setPlanMaterial(ProductionPlanMaterial planMaterial) { this.planMaterial = planMaterial; }
-    public BigDecimal getQuantity() { return quantity; }
-    public void setQuantity(BigDecimal quantity) { this.quantity = quantity; }
+    public Long getId() {
+        return id;
+    }
+
+    public MaterialReturn getMaterialReturn() {
+        return materialReturn;
+    }
+
+    public void setMaterialReturn(MaterialReturn materialReturn) {
+        this.materialReturn = materialReturn;
+    }
+
+    public ProductionPlanMaterial getPlanMaterial() {
+        return planMaterial;
+    }
+
+    public void setPlanMaterial(ProductionPlanMaterial planMaterial) {
+        this.planMaterial = planMaterial;
+    }
+
+    public BigDecimal getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(BigDecimal quantity) {
+        this.quantity = quantity;
+    }
 }

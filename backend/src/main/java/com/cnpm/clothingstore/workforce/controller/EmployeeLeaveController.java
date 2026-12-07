@@ -22,7 +22,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class EmployeeLeaveController {
     private final EmployeeLeaveService leaves;
 
-    public EmployeeLeaveController(EmployeeLeaveService leaves) { this.leaves = leaves; }
+    public EmployeeLeaveController(EmployeeLeaveService leaves) {
+        this.leaves = leaves;
+    }
 
     @GetMapping("/api/manager/me/leave-requests")
     public Page<EmployeeLeaveDto> listMine(
@@ -36,7 +38,8 @@ public class EmployeeLeaveController {
     public ResponseEntity<EmployeeLeaveDto> submit(
             @RequestHeader(value = "Authorization", required = false) String authorization,
             @Valid @RequestBody EmployeeLeaveSubmission request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(leaves.submit(authorization, request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(leaves.submit(authorization, request));
     }
 
     @PatchMapping("/api/manager/me/leave-requests/{id}/withdraw")

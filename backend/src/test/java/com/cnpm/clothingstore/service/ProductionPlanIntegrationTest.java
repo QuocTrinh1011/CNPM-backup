@@ -1,4 +1,5 @@
 package com.cnpm.clothingstore.service;
+
 import com.cnpm.clothingstore.auth.manager.service.ManagerAuthService;
 
 import com.cnpm.clothingstore.entity.Category;
@@ -37,15 +38,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:productionPlans;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
-        "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "app.rate-limit.enabled=false"
-})
+@SpringBootTest(
+        properties = {
+            "spring.datasource.url=jdbc:h2:mem:productionPlans;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+            "spring.datasource.driver-class-name=org.h2.Driver",
+            "spring.datasource.username=sa",
+            "spring.datasource.password=",
+            "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
+            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "app.rate-limit.enabled=false"
+        })
 @AutoConfigureMockMvc
 class ProductionPlanIntegrationTest {
     private static final String PASSWORD = "WarehouseTest123!";
@@ -83,44 +85,78 @@ class ProductionPlanIntegrationTest {
         product.setPrice(new BigDecimal("500000.00"));
         product.setStock(0);
         product = products.saveAndFlush(product);
-        fabric = material("FAB-" + UUID.randomUUID().toString().substring(0, 8), "Cotton fabric", "m");
-        thread = material("THR-" + UUID.randomUUID().toString().substring(0, 8), "Sewing thread", "roll");
+        fabric =
+                material(
+                        "FAB-" + UUID.randomUUID().toString().substring(0, 8),
+                        "Cotton fabric",
+                        "m");
+        thread =
+                material(
+                        "THR-" + UUID.randomUUID().toString().substring(0, 8),
+                        "Sewing thread",
+                        "roll");
         warehouseEmployeeId = employee("WAREHOUSE", "Nhân viên may");
         generalEmployeeId = employee("GENERAL", "Nhân viên kho");
     }
 
     @Test
     void recipeUpdatesCreateImmutableVersionsAndRejectDuplicateOrInvalidLines() throws Exception {
-        mvc.perform(put(recipeUrl())
-                        .header("Authorization", managerToken).contentType(MediaType.APPLICATION_JSON)
-                        .content(recipeJson("0.750", "0.100")))
+        mvc.perform(
+                        put(recipeUrl())
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(recipeJson("0.750", "0.100")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.version").value(1))
                 .andExpect(jsonPath("$.items.length()").value(2));
 
-        Long oldRecipeId = recipes.findFirstByProduct_IdAndActiveTrue(product.getId()).orElseThrow().getId();
-        mvc.perform(put(recipeUrl())
-                        .header("Authorization", managerToken).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"items\":[{\"materialId\":" + fabric.getId() + ",\"quantityPerProduct\":1.250}]}"))
+        Long oldRecipeId =
+                recipes.findFirstByProduct_IdAndActiveTrue(product.getId()).orElseThrow().getId();
+        mvc.perform(
+                        put(recipeUrl())
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"items\":[{\"materialId\":"
+                                                + fabric.getId()
+                                                + ",\"quantityPerProduct\":1.250}]}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.version").value(2))
                 .andExpect(jsonPath("$.items.length()").value(1));
 
         var oldRecipe = recipes.findById(oldRecipeId).orElseThrow();
         assertFalse(oldRecipe.isActive());
-        assertEquals(new BigDecimal("0.750"), recipeItems.findByRecipe_IdOrderByIdAsc(oldRecipeId).stream()
-                .filter(item -> item.getMaterial().getId().equals(fabric.getId())).findFirst().orElseThrow().getQuantityPerProduct());
+        assertEquals(
+                new BigDecimal("0.750"),
+                recipeItems.findByRecipe_IdOrderByIdAsc(oldRecipeId).stream()
+                        .filter(item -> item.getMaterial().getId().equals(fabric.getId()))
+                        .findFirst()
+                        .orElseThrow()
+                        .getQuantityPerProduct());
         assertEquals(2, recipes.findAllByProduct_IdOrderByVersionAsc(product.getId()).size());
 
-        String duplicateLines = "{\"items\":["
-                + "{\"materialId\":" + fabric.getId() + ",\"quantityPerProduct\":1},"
-                + "{\"materialId\":" + fabric.getId() + ",\"quantityPerProduct\":2}]}";
-        mvc.perform(put(recipeUrl()).header("Authorization", managerToken)
-                        .contentType(MediaType.APPLICATION_JSON).content(duplicateLines))
+        String duplicateLines =
+                "{\"items\":["
+                        + "{\"materialId\":"
+                        + fabric.getId()
+                        + ",\"quantityPerProduct\":1},"
+                        + "{\"materialId\":"
+                        + fabric.getId()
+                        + ",\"quantityPerProduct\":2}]}";
+        mvc.perform(
+                        put(recipeUrl())
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(duplicateLines))
                 .andExpect(status().isBadRequest());
-        mvc.perform(put(recipeUrl()).header("Authorization", managerToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"items\":[{\"materialId\":" + fabric.getId() + ",\"quantityPerProduct\":0}]}"))
+        mvc.perform(
+                        put(recipeUrl())
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        "{\"items\":[{\"materialId\":"
+                                                + fabric.getId()
+                                                + ",\"quantityPerProduct\":0}]}"))
                 .andExpect(status().isBadRequest());
         assertEquals(2, recipes.findAllByProduct_IdOrderByVersionAsc(product.getId()).size());
     }
@@ -128,81 +164,120 @@ class ProductionPlanIntegrationTest {
     @Test
     void plansSnapshotRecipeVersionQuantitiesAndEmployeeAssignment() throws Exception {
         putRecipe("0.750", "0.100");
-        String created = mvc.perform(post("/api/manager/production-plans")
-                        .header("Authorization", managerToken).contentType(MediaType.APPLICATION_JSON)
-                        .content(planJson(4, warehouseEmployeeId)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.recipeVersion").value(1))
-                .andExpect(jsonPath("$.targetQuantity").value(4))
-                .andExpect(jsonPath("$.assignedEmployeeId").value(warehouseEmployeeId))
-                .andExpect(jsonPath("$.materials[0].requiredQuantity").value(3.0))
-                .andReturn().getResponse().getContentAsString();
+        String created =
+                mvc.perform(
+                                post("/api/manager/production-plans")
+                                        .header("Authorization", managerToken)
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(planJson(4, warehouseEmployeeId)))
+                        .andExpect(status().isCreated())
+                        .andExpect(jsonPath("$.recipeVersion").value(1))
+                        .andExpect(jsonPath("$.targetQuantity").value(4))
+                        .andExpect(jsonPath("$.assignedEmployeeId").value(warehouseEmployeeId))
+                        .andExpect(jsonPath("$.materials[0].requiredQuantity").value(3.0))
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString();
         long planId = ((Number) com.jayway.jsonpath.JsonPath.read(created, "$.id")).longValue();
         var snapshot = planMaterials.findByPlan_IdOrderByIdAsc(planId);
         assertEquals(2, snapshot.size());
-        assertEquals(new BigDecimal("3.000"), snapshot.stream()
-                .filter(item -> item.getMaterial().getId().equals(fabric.getId())).findFirst().orElseThrow().getRequiredQuantity());
+        assertEquals(
+                new BigDecimal("3.000"),
+                snapshot.stream()
+                        .filter(item -> item.getMaterial().getId().equals(fabric.getId()))
+                        .findFirst()
+                        .orElseThrow()
+                        .getRequiredQuantity());
         mvc.perform(get("/api/manager/production-plans").header("Authorization", managerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].materials.length()").value(2));
 
         putRecipe("2.000", "0.500");
-        mvc.perform(get("/api/manager/production-plans/" + planId).header("Authorization", managerToken))
+        mvc.perform(
+                        get("/api/manager/production-plans/" + planId)
+                                .header("Authorization", managerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.recipeVersion").value(1))
                 .andExpect(jsonPath("$.materials[0].requiredQuantity").value(3.0));
-        assertEquals(new BigDecimal("0.750"), planMaterials.findByPlan_IdOrderByIdAsc(planId).stream()
-                .filter(item -> item.getMaterial().getId().equals(fabric.getId())).findFirst().orElseThrow().getQuantityPerProduct());
+        assertEquals(
+                new BigDecimal("0.750"),
+                planMaterials.findByPlan_IdOrderByIdAsc(planId).stream()
+                        .filter(item -> item.getMaterial().getId().equals(fabric.getId()))
+                        .findFirst()
+                        .orElseThrow()
+                        .getQuantityPerProduct());
     }
 
     @Test
-    void rejectsNonWarehouseEmployeesAndInactiveProductsAndCancelsOnlyWithoutOutstandingAllocation() throws Exception {
+    void rejectsNonWarehouseEmployeesAndInactiveProductsAndCancelsOnlyWithoutOutstandingAllocation()
+            throws Exception {
         putRecipe("0.500", "0.100");
-        mvc.perform(post("/api/manager/production-plans").header("Authorization", managerToken)
-                        .contentType(MediaType.APPLICATION_JSON).content(planJson(2, generalEmployeeId)))
+        mvc.perform(
+                        post("/api/manager/production-plans")
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(planJson(2, generalEmployeeId)))
                 .andExpect(status().isBadRequest());
         Long lockedEmployeeId = employee("WAREHOUSE", "Nhân viên sản xuất");
         User lockedEmployee = users.findById(lockedEmployeeId).orElseThrow();
         lockedEmployee.setLocked(true);
         users.saveAndFlush(lockedEmployee);
-        mvc.perform(post("/api/manager/production-plans").header("Authorization", managerToken)
-                        .contentType(MediaType.APPLICATION_JSON).content(planJson(2, lockedEmployeeId)))
+        mvc.perform(
+                        post("/api/manager/production-plans")
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(planJson(2, lockedEmployeeId)))
                 .andExpect(status().isBadRequest());
 
         Product inactive = products.findById(product.getId()).orElseThrow();
         inactive.setActive(false);
         products.saveAndFlush(inactive);
-        mvc.perform(post("/api/manager/production-plans").header("Authorization", managerToken)
-                        .contentType(MediaType.APPLICATION_JSON).content(planJson(2, warehouseEmployeeId)))
+        mvc.perform(
+                        post("/api/manager/production-plans")
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(planJson(2, warehouseEmployeeId)))
                 .andExpect(status().isNotFound());
         inactive.setActive(true);
         products.saveAndFlush(inactive);
 
-        String created = mvc.perform(post("/api/manager/production-plans").header("Authorization", managerToken)
-                        .contentType(MediaType.APPLICATION_JSON).content(planJson(2, warehouseEmployeeId)))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+        String created =
+                mvc.perform(
+                                post("/api/manager/production-plans")
+                                        .header("Authorization", managerToken)
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(planJson(2, warehouseEmployeeId)))
+                        .andExpect(status().isCreated())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString();
         long planId = ((Number) com.jayway.jsonpath.JsonPath.read(created, "$.id")).longValue();
         var allocatedMaterial = planMaterials.findByPlan_IdOrderByIdAsc(planId).getFirst();
         allocatedMaterial.setAllocatedQuantity(new BigDecimal("0.500"));
         planMaterials.saveAndFlush(allocatedMaterial);
-        mvc.perform(patch("/api/manager/production-plans/" + planId + "/cancel")
-                        .header("Authorization", managerToken))
+        mvc.perform(
+                        patch("/api/manager/production-plans/" + planId + "/cancel")
+                                .header("Authorization", managerToken))
                 .andExpect(status().isBadRequest());
         allocatedMaterial.setAllocatedQuantity(BigDecimal.ZERO.setScale(3));
         planMaterials.saveAndFlush(allocatedMaterial);
-        mvc.perform(patch("/api/manager/production-plans/" + planId + "/cancel")
-                        .header("Authorization", managerToken))
+        mvc.perform(
+                        patch("/api/manager/production-plans/" + planId + "/cancel")
+                                .header("Authorization", managerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
-        mvc.perform(patch("/api/manager/production-plans/" + planId + "/cancel")
-                        .header("Authorization", managerToken))
+        mvc.perform(
+                        patch("/api/manager/production-plans/" + planId + "/cancel")
+                                .header("Authorization", managerToken))
                 .andExpect(status().isBadRequest());
     }
 
     private void putRecipe(String fabricQuantity, String threadQuantity) throws Exception {
-        mvc.perform(put(recipeUrl()).header("Authorization", managerToken)
-                        .contentType(MediaType.APPLICATION_JSON).content(recipeJson(fabricQuantity, threadQuantity)))
+        mvc.perform(
+                        put(recipeUrl())
+                                .header("Authorization", managerToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(recipeJson(fabricQuantity, threadQuantity)))
                 .andExpect(status().isOk());
     }
 
@@ -236,18 +311,35 @@ class ProductionPlanIntegrationTest {
         return materials.saveAndFlush(material);
     }
 
-    private String recipeUrl() { return "/api/manager/products/" + product.getId() + "/recipe"; }
+    private String recipeUrl() {
+        return "/api/manager/products/" + product.getId() + "/recipe";
+    }
 
     private String recipeJson(String fabricQuantity, String threadQuantity) {
         return "{\"items\":["
-                + "{\"materialId\":" + fabric.getId() + ",\"quantityPerProduct\":" + fabricQuantity + "},"
-                + "{\"materialId\":" + thread.getId() + ",\"quantityPerProduct\":" + threadQuantity + "}]}";
+                + "{\"materialId\":"
+                + fabric.getId()
+                + ",\"quantityPerProduct\":"
+                + fabricQuantity
+                + "},"
+                + "{\"materialId\":"
+                + thread.getId()
+                + ",\"quantityPerProduct\":"
+                + threadQuantity
+                + "}]}";
     }
 
     private String planJson(int targetQuantity, Long employeeId) {
-        return "{\"productId\":" + product.getId() + ",\"targetQuantity\":" + targetQuantity
-                + ",\"assignedEmployeeId\":" + employeeId + ",\"dueDate\":\"2026-12-01\",\"note\":\"Plan test\"}";
+        return "{\"productId\":"
+                + product.getId()
+                + ",\"targetQuantity\":"
+                + targetQuantity
+                + ",\"assignedEmployeeId\":"
+                + employeeId
+                + ",\"dueDate\":\"2026-12-01\",\"note\":\"Plan test\"}";
     }
 
-    private static String bearer(String token) { return "Bearer " + token; }
+    private static String bearer(String token) {
+        return "Bearer " + token;
+    }
 }

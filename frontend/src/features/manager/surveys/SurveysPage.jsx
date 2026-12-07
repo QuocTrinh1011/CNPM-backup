@@ -1,49 +1,64 @@
-import { useManagerReadPause } from "../../../shared/hooks/useManagerResource";
-import { SurveyAudience } from "../ManagerTools";
-import SurveyRecipientGroup, { groupSurveySource } from "../SurveyRecipientGroup";
-import { pageData } from "../manager-data";
-import { PanelLoading, Table, ListError, PageControls, PanelTitle } from "../ManagerComponents";
-import SurveyRewardEditor, { RewardFields, emptyReward } from "../SurveyRewardEditor";
-import React, { useCallback, useEffect, useState } from "react";
-import { Plus } from "lucide-react";
-import { adminApi, adminEndpoints } from "../../../api/manager-api";
-import { ManagerDialog } from "../ManagerKit";
-import { useManagerList } from "../../../shared/hooks/useManagerResource";
+import { useManagerReadPause } from '../../../shared/hooks/useManagerResource';
+import { SurveyAudience } from '../ManagerTools';
+import SurveyRecipientGroup, { groupSurveySource } from '../SurveyRecipientGroup';
+import { pageData } from '../manager-data';
+import { PanelLoading, Table, ListError, PageControls, PanelTitle } from '../ManagerComponents';
+import SurveyRewardEditor, { RewardFields, emptyReward } from '../SurveyRewardEditor';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
+import { adminApi, adminEndpoints } from '../../../api/manager-api';
+import { ManagerDialog } from '../ManagerKit';
+import { useManagerList } from '../../../shared/hooks/useManagerResource';
 
 export function Surveys({ notify, location = '', go }) {
-  const source=groupSurveySource(location);
-  const [autoOpen]=useState(()=>!!source&&window.history.state?.createGroupedSurvey===true);
-  useEffect(()=>{if(autoOpen)window.history.replaceState({...window.history.state,createGroupedSurvey:false},'',window.location.href);},[autoOpen]);
-  const [reward,setReward]=useState(emptyReward);
+  const source = groupSurveySource(location);
+  const [autoOpen] = useState(() => !!source && window.history.state?.createGroupedSurvey === true);
+  useEffect(() => {
+    if (autoOpen)
+      window.history.replaceState(
+        { ...window.history.state, createGroupedSurvey: false },
+        '',
+        window.location.href,
+      );
+  }, [autoOpen]);
+  const [reward, setReward] = useState(emptyReward);
   const [page, setPage] = useState(0);
   const endpoint = useCallback(() => adminEndpoints.surveys({ page }), [page]);
   const { data, load, loading, error } = useManagerList(endpoint);
 
   const [dialogOpen, setDialogOpen] = useState(autoOpen);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [audience,setAudience]=useState(()=>autoOpen?{audience:'SELECTED',recipientFilter:source.filter}:{audience:'ALL',customerIds:[]});
-  const [groupReady,setGroupReady]=useState(false);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [audience, setAudience] = useState(() =>
+    autoOpen
+      ? { audience: 'SELECTED', recipientFilter: source.filter }
+      : { audience: 'ALL', customerIds: [] },
+  );
+  const [groupReady, setGroupReady] = useState(false);
   const newQuestion = () => ({
     key: crypto.randomUUID(),
-    text: "",
-    type: "SINGLE_CHOICE",
+    text: '',
+    type: 'SINGLE_CHOICE',
     required: true,
-    options: ["", ""],
+    options: ['', ''],
   });
   const [questions, setQuestions] = useState(() => [newQuestion()]);
   const [busy, setBusy] = useState(false);
-  const [formError, setFormError] = useState("");
+  const [formError, setFormError] = useState('');
   const [deleting, setDeleting] = useState(null);
   useManagerReadPause(dialogOpen || busy || !!deleting);
 
   const openCreate = (grouped = false) => {
     setGroupReady(false);
-    setAudience(grouped&&source?{audience:'SELECTED',recipientFilter:source.filter}:{audience:'ALL',customerIds:[]});
+    setAudience(
+      grouped && source
+        ? { audience: 'SELECTED', recipientFilter: source.filter }
+        : { audience: 'ALL', customerIds: [] },
+    );
     setReward(emptyReward());
-    setFormError("");
-    setTitle("");
-    setDescription("");
+    setFormError('');
+    setTitle('');
+    setDescription('');
     setQuestions([newQuestion()]);
     setDialogOpen(true);
   };
@@ -51,18 +66,16 @@ export function Surveys({ notify, location = '', go }) {
   const closeDialog = useCallback(() => {
     if (busy) return;
     setDialogOpen(false);
-    setFormError("");
+    setFormError('');
   }, [busy]);
 
   const change = (key, patch) =>
-    setQuestions((current) =>
-      current.map((q) => (q.key === key ? { ...q, ...patch } : q))
-    );
+    setQuestions((current) => current.map((q) => (q.key === key ? { ...q, ...patch } : q)));
 
   const create = async (event) => {
     event.preventDefault();
     if (busy || (audience.recipientFilter && !groupReady)) return;
-    setFormError("");
+    setFormError('');
     const prepared = questions.map((q) => ({
       text: q.text.trim(),
       type: q.type,
@@ -77,20 +90,19 @@ export function Surveys({ notify, location = '', go }) {
           !q.text ||
           JSON.parse(q.optionsJson).length < 2 ||
           JSON.parse(q.optionsJson).some((o) => !o) ||
-          new Set(JSON.parse(q.optionsJson)).size !==
-            JSON.parse(q.optionsJson).length ||
-          q.optionsJson.length > 4000
+          new Set(JSON.parse(q.optionsJson)).size !== JSON.parse(q.optionsJson).length ||
+          q.optionsJson.length > 4000,
       )
     ) {
       setFormError(
-        "Nhập tiêu đề, ít nhất một câu hỏi và ít nhất hai phương án khác nhau, không trống cho mỗi câu. Danh sách phương án tối đa 4.000 ký tự."
+        'Nhập tiêu đề, ít nhất một câu hỏi và ít nhất hai phương án khác nhau, không trống cho mỗi câu. Danh sách phương án tối đa 4.000 ký tự.',
       );
       return;
     }
     setBusy(true);
     try {
-      const saved = await adminApi("/api/manager/surveys", {
-        method: "POST",
+      const saved = await adminApi('/api/manager/surveys', {
+        method: 'POST',
         body: {
           title: title.trim(),
           description: description.trim(),
@@ -99,11 +111,15 @@ export function Surveys({ notify, location = '', go }) {
           reward,
         },
       });
-      setTitle("");
-      setDescription("");
+      setTitle('');
+      setDescription('');
       setQuestions([newQuestion()]);
       setDialogOpen(false);
-      notify(audience.recipientFilter?`Đã lưu khảo sát nháp cho ${saved.recipientCount} khách hàng. Chưa phát hành.`:"Đã lưu khảo sát nháp.");
+      notify(
+        audience.recipientFilter
+          ? `Đã lưu khảo sát nháp cho ${saved.recipientCount} khách hàng. Chưa phát hành.`
+          : 'Đã lưu khảo sát nháp.',
+      );
       if (page) setPage(0);
       else await load();
     } catch (e) {
@@ -116,15 +132,13 @@ export function Surveys({ notify, location = '', go }) {
   const publish = async (survey) => {
     if (busy) return;
     setBusy(true);
-    setFormError("");
+    setFormError('');
     try {
       await adminApi(
-        adminEndpoints.surveyPublish(survey.id) +
-          "?value=" +
-          (survey.status !== "PUBLISHED"),
-        { method: "PATCH" }
+        adminEndpoints.surveyPublish(survey.id) + '?value=' + (survey.status !== 'PUBLISHED'),
+        { method: 'PATCH' },
       );
-      notify("Đã cập nhật phát hành khảo sát.");
+      notify('Đã cập nhật phát hành khảo sát.');
       await load();
     } catch (e) {
       setFormError(e.message);
@@ -136,11 +150,11 @@ export function Surveys({ notify, location = '', go }) {
   const remove = async () => {
     if (busy || !deleting) return;
     setBusy(true);
-    setFormError("");
+    setFormError('');
     try {
-      await adminApi(adminEndpoints.survey(deleting.id), { method: "DELETE" });
+      await adminApi(adminEndpoints.survey(deleting.id), { method: 'DELETE' });
       setDeleting(null);
-      notify("Đã xóa khảo sát. Kết quả cũ được giữ lại.");
+      notify('Đã xóa khảo sát. Kết quả cũ được giữ lại.');
       if (page > 0 && pageData(data).length === 1) setPage(page - 1);
       else await load();
     } catch (e) {
@@ -164,11 +178,20 @@ export function Surveys({ notify, location = '', go }) {
         <button
           type="button"
           className="admin-primary admin-btn-with-icon"
-          onClick={()=>openCreate()}
+          onClick={() => openCreate()}
         >
           <Plus size={16} /> Tạo khảo sát
         </button>
-        {source&&<><button type="button" className="admin-action" onClick={()=>openCreate(true)}>Tạo khảo sát cho nhóm này</button><button type="button" className="admin-action" onClick={()=>go(source.back)}>Quay lại nhóm khách hàng</button></>}
+        {source && (
+          <>
+            <button type="button" className="admin-action" onClick={() => openCreate(true)}>
+              Tạo khảo sát cho nhóm này
+            </button>
+            <button type="button" className="admin-action" onClick={() => go(source.back)}>
+              Quay lại nhóm khách hàng
+            </button>
+          </>
+        )}
       </div>
 
       {loading ? (
@@ -177,24 +200,22 @@ export function Surveys({ notify, location = '', go }) {
         <ListError message={error} onRetry={load} />
       ) : (
         <>
-          <Table headers={["Tiêu đề", "Trạng thái", "Thao tác"]}>
+          <Table headers={['Tiêu đề', 'Trạng thái', 'Thao tác']}>
             {pageData(data).map((survey) => (
               <tr key={survey.id}>
                 <td>
                   <b>{survey.title}</b>
-                  <SurveyRewardEditor survey={survey} onSaved={load}/>
+                  <SurveyRewardEditor survey={survey} onSaved={load} />
                   <small className="admin-table-subline">
                     {survey.questions?.length || 0} câu hỏi
-                    {survey.description ? ` • ${survey.description}` : ""}
+                    {survey.description ? ` • ${survey.description}` : ''}
                   </small>
                 </td>
                 <td>
                   <span
-                    className={`admin-badge ${
-                      survey.status === "PUBLISHED" ? "is-active" : ""
-                    }`}
+                    className={`admin-badge ${survey.status === 'PUBLISHED' ? 'is-active' : ''}`}
                   >
-                    {survey.status === "PUBLISHED" ? "Đã phát hành" : "Bản nháp"}
+                    {survey.status === 'PUBLISHED' ? 'Đã phát hành' : 'Bản nháp'}
                   </span>
                 </td>
                 <td>
@@ -205,16 +226,14 @@ export function Surveys({ notify, location = '', go }) {
                       disabled={busy}
                       onClick={() => publish(survey)}
                     >
-                      {survey.status === "PUBLISHED"
-                        ? "Gỡ phát hành"
-                        : "Phát hành"}
+                      {survey.status === 'PUBLISHED' ? 'Gỡ phát hành' : 'Phát hành'}
                     </button>
                     <button
                       type="button"
                       className="admin-action danger-text"
                       disabled={busy}
                       onClick={() => {
-                        setFormError("");
+                        setFormError('');
                         setDeleting(survey);
                       }}
                     >
@@ -243,8 +262,17 @@ export function Surveys({ notify, location = '', go }) {
         closeLabel="Đóng"
       >
         <form onSubmit={create} className="manager-survey-form">
-          <RewardFields value={reward} onChange={setReward} disabled={busy}/>
-          {audience.recipientFilter?<SurveyRecipientGroup filter={audience.recipientFilter} onReady={setGroupReady} disabled={busy} onOther={()=>setAudience({audience:'ALL',customerIds:[]})}/>:<SurveyAudience value={audience} onChange={setAudience} disabled={busy}/>}
+          <RewardFields value={reward} onChange={setReward} disabled={busy} />
+          {audience.recipientFilter ? (
+            <SurveyRecipientGroup
+              filter={audience.recipientFilter}
+              onReady={setGroupReady}
+              disabled={busy}
+              onOther={() => setAudience({ audience: 'ALL', customerIds: [] })}
+            />
+          ) : (
+            <SurveyAudience value={audience} onChange={setAudience} disabled={busy} />
+          )}
           {formError && (
             <p role="alert" className="manager-form-error">
               {formError}
@@ -284,9 +312,7 @@ export function Surveys({ notify, location = '', go }) {
               <div className="admin-survey-card" key={q.key}>
                 <div className="admin-survey-card-header">
                   <div className="admin-survey-card-title">
-                    <span className="admin-survey-card-badge">
-                      #{index + 1}
-                    </span>
+                    <span className="admin-survey-card-badge">#{index + 1}</span>
                     <h3>Câu hỏi {index + 1}</h3>
                   </div>
                   {questions.length > 1 && (
@@ -294,9 +320,7 @@ export function Surveys({ notify, location = '', go }) {
                       type="button"
                       className="admin-action danger-text"
                       onClick={() =>
-                        setQuestions((current) =>
-                          current.filter((item) => item.key !== q.key)
-                        )
+                        setQuestions((current) => current.filter((item) => item.key !== q.key))
                       }
                     >
                       Xóa câu hỏi
@@ -305,9 +329,7 @@ export function Surveys({ notify, location = '', go }) {
                 </div>
 
                 <div className="admin-form-group">
-                  <label htmlFor={`survey-q-${index}`}>
-                    Nội dung câu hỏi {index + 1}
-                  </label>
+                  <label htmlFor={`survey-q-${index}`}>Nội dung câu hỏi {index + 1}</label>
                   <textarea
                     id={`survey-q-${index}`}
                     required
@@ -315,33 +337,22 @@ export function Surveys({ notify, location = '', go }) {
                     rows={2}
                     placeholder="Nhập nội dung câu hỏi..."
                     value={q.text}
-                    onChange={(e) =>
-                      change(q.key, { text: e.target.value })
-                    }
+                    onChange={(e) => change(q.key, { text: e.target.value })}
                   />
                 </div>
 
                 <div className="admin-survey-controls-row">
                   <div className="admin-survey-type-select">
-                    <label
-                      htmlFor={`survey-q-type-${index}`}
-                      className="manager-survey-type-label"
-                    >
+                    <label htmlFor={`survey-q-type-${index}`} className="manager-survey-type-label">
                       Kiểu câu hỏi {index + 1}
                     </label>
                     <select
                       id={`survey-q-type-${index}`}
                       value={q.type}
-                      onChange={(e) =>
-                        change(q.key, { type: e.target.value })
-                      }
+                      onChange={(e) => change(q.key, { type: e.target.value })}
                     >
-                      <option value="SINGLE_CHOICE">
-                        Chọn một đáp án (Radio)
-                      </option>
-                      <option value="MULTIPLE_CHOICE">
-                        Chọn nhiều đáp án (Checkbox)
-                      </option>
+                      <option value="SINGLE_CHOICE">Chọn một đáp án (Radio)</option>
+                      <option value="MULTIPLE_CHOICE">Chọn nhiều đáp án (Checkbox)</option>
                     </select>
                   </div>
 
@@ -349,23 +360,19 @@ export function Surveys({ notify, location = '', go }) {
                     <input
                       type="checkbox"
                       checked={q.required}
-                      onChange={(e) =>
-                        change(q.key, { required: e.target.checked })
-                      }
+                      onChange={(e) => change(q.key, { required: e.target.checked })}
                     />
                     <span>Bắt buộc trả lời</span>
                   </label>
                 </div>
 
                 <div className="admin-survey-options-group">
-                  <span className="admin-survey-options-header">
-                    Các phương án trả lời:
-                  </span>
+                  <span className="admin-survey-options-header">Các phương án trả lời:</span>
                   {q.options.map((option, oi) => (
                     <div className="admin-survey-option-row" key={oi}>
                       <div
                         className={`admin-survey-option-bullet ${
-                          q.type === "MULTIPLE_CHOICE" ? "square" : ""
+                          q.type === 'MULTIPLE_CHOICE' ? 'square' : ''
                         }`}
                       />
                       <input
@@ -376,9 +383,7 @@ export function Surveys({ notify, location = '', go }) {
                         value={option}
                         onChange={(e) =>
                           change(q.key, {
-                            options: q.options.map((v, i) =>
-                              i === oi ? e.target.value : v
-                            ),
+                            options: q.options.map((v, i) => (i === oi ? e.target.value : v)),
                           })
                         }
                       />
@@ -387,9 +392,7 @@ export function Surveys({ notify, location = '', go }) {
                         className="admin-survey-option-delete"
                         disabled={q.options.length <= 2}
                         title={
-                          q.options.length <= 2
-                            ? "Cần tối thiểu 2 phương án"
-                            : "Xóa phương án này"
+                          q.options.length <= 2 ? 'Cần tối thiểu 2 phương án' : 'Xóa phương án này'
                         }
                         onClick={() =>
                           change(q.key, {
@@ -405,9 +408,7 @@ export function Surveys({ notify, location = '', go }) {
                   <button
                     type="button"
                     className="admin-survey-add-option"
-                    onClick={() =>
-                      change(q.key, { options: [...q.options, ""] })
-                    }
+                    onClick={() => change(q.key, { options: [...q.options, ''] })}
                   >
                     <Plus size={14} /> Thêm phương án
                   </button>
@@ -418,9 +419,7 @@ export function Surveys({ notify, location = '', go }) {
             <button
               type="button"
               className="admin-survey-add-question-btn"
-              onClick={() =>
-                setQuestions((current) => [...current, newQuestion()])
-              }
+              onClick={() => setQuestions((current) => [...current, newQuestion()])}
             >
               <Plus size={16} /> Thêm câu hỏi mới
             </button>
@@ -440,7 +439,7 @@ export function Surveys({ notify, location = '', go }) {
               className="admin-primary"
               disabled={busy || !questions.length || (!!audience.recipientFilter && !groupReady)}
             >
-              {busy ? "Đang lưu..." : "Lưu bản nháp"}
+              {busy ? 'Đang lưu...' : 'Lưu bản nháp'}
             </button>
           </div>
         </form>
@@ -448,7 +447,9 @@ export function Surveys({ notify, location = '', go }) {
 
       <ManagerDialog
         open={!!deleting}
-        onClose={() => { if (!busy) setDeleting(null); }}
+        onClose={() => {
+          if (!busy) setDeleting(null);
+        }}
         title="Xóa khảo sát?"
         actions={
           <>
@@ -466,14 +467,14 @@ export function Surveys({ notify, location = '', go }) {
               disabled={busy}
               onClick={remove}
             >
-              {busy ? "Đang xóa..." : "Xác nhận xóa"}
+              {busy ? 'Đang xóa...' : 'Xác nhận xóa'}
             </button>
           </>
         }
       >
         <p>
-          Khảo sát “{deleting?.title}” sẽ bị gỡ khỏi danh sách. Câu hỏi và
-          kết quả đã thu thập được giữ lại.
+          Khảo sát “{deleting?.title}” sẽ bị gỡ khỏi danh sách. Câu hỏi và kết quả đã thu thập được
+          giữ lại.
         </p>
         {formError && (
           <p role="alert" className="manager-form-error">

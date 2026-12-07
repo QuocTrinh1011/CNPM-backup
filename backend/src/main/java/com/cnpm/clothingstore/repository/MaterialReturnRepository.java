@@ -15,7 +15,8 @@ public interface MaterialReturnRepository extends JpaRepository<MaterialReturn, 
     boolean existsByPlan_IdAndStatus(Long planId, String status);
 
     @EntityGraph(attributePaths = {"plan", "employee", "employee.account"})
-    Page<MaterialReturn> findAllByEmployee_EmployeeIdOrderByRequestedAtDescIdDesc(Long employeeId, Pageable pageable);
+    Page<MaterialReturn> findAllByEmployee_EmployeeIdOrderByRequestedAtDescIdDesc(
+            Long employeeId, Pageable pageable);
 
     @EntityGraph(attributePaths = {"plan", "employee", "employee.account"})
     Page<MaterialReturn> findAllByOrderByRequestedAtDescIdDesc(Pageable pageable);

@@ -35,15 +35,16 @@ public class OrderPromotionService {
 
         for (OrderItem item : order.getItems()) {
             Long productId = item.getProduct().getId();
-            List<Map<String, Object>> candidates = db.queryForList(
-                    "SELECT r.id AS rule_id, r.discount_percent, r.quantity_limit, r.used_quantity, "
-                            + "c.id AS campaign_id, c.campaign_code, c.name AS campaign_name "
-                            + "FROM promotion_product_rules r "
-                            + "JOIN promotion_campaigns c ON c.id = r.campaign_id "
-                            + "WHERE r.product_id = :productId AND c.start_date <= :today AND c.end_date >= :today "
-                            + "AND (r.quantity_limit IS NULL OR r.used_quantity < r.quantity_limit) "
-                            + "ORDER BY r.discount_percent DESC, r.id ASC LIMIT 1",
-                    Map.of("productId", productId, "today", java.sql.Date.valueOf(today)));
+            List<Map<String, Object>> candidates =
+                    db.queryForList(
+                            "SELECT r.id AS rule_id, r.discount_percent, r.quantity_limit, r.used_quantity, "
+                                    + "c.id AS campaign_id, c.campaign_code, c.name AS campaign_name "
+                                    + "FROM promotion_product_rules r "
+                                    + "JOIN promotion_campaigns c ON c.id = r.campaign_id "
+                                    + "WHERE r.product_id = :productId AND c.start_date <= :today AND c.end_date >= :today "
+                                    + "AND (r.quantity_limit IS NULL OR r.used_quantity < r.quantity_limit) "
+                                    + "ORDER BY r.discount_percent DESC, r.id ASC LIMIT 1",
+                            Map.of("productId", productId, "today", java.sql.Date.valueOf(today)));
             if (candidates.isEmpty()) continue;
 
             Map<String, Object> best = candidates.get(0);
@@ -56,14 +57,16 @@ public class OrderPromotionService {
                 int remaining = Math.max(0, limitNum.intValue() - used);
                 eligibleQty = Math.min(item.getQuantity(), remaining);
                 if (eligibleQty <= 0) continue;
-                int updated = db.update(
-                        "UPDATE promotion_product_rules SET used_quantity = used_quantity + :qty "
-                                + "WHERE id = :id AND (quantity_limit IS NULL OR used_quantity + :qty <= quantity_limit)",
-                        Map.of("qty", eligibleQty, "id", ruleId));
+                int updated =
+                        db.update(
+                                "UPDATE promotion_product_rules SET used_quantity = used_quantity + :qty "
+                                        + "WHERE id = :id AND (quantity_limit IS NULL OR used_quantity + :qty <= quantity_limit)",
+                                Map.of("qty", eligibleQty, "id", ruleId));
                 if (updated == 0) continue;
             }
 
-            BigDecimal lineDiscount = CampaignProductPricing.discount(item.getUnitPrice(), eligibleQty, percent);
+            BigDecimal lineDiscount =
+                    CampaignProductPricing.discount(item.getUnitPrice(), eligibleQty, percent);
             if (lineDiscount.signum() <= 0) continue;
 
             totalProductDiscount = totalProductDiscount.add(lineDiscount);
@@ -85,26 +88,31 @@ public class OrderPromotionService {
         BigDecimal afterProduct = subtotal.subtract(totalProductDiscount).max(BigDecimal.ZERO);
         BigDecimal invoiceDiscount = BigDecimal.ZERO;
         if (afterProduct.signum() > 0) {
-            List<Map<String, Object>> invoiceCandidates = db.queryForList(
-                    "SELECT r.id AS rule_id, r.minimum_invoice_amount, r.discount_percent, r.tier_name, r.max_discount_amount, "
-                            + "c.id AS campaign_id, c.campaign_code, c.name AS campaign_name "
-                            + "FROM promotion_invoice_rules r "
-                            + "JOIN promotion_campaigns c ON c.id = r.campaign_id "
-                            + "WHERE c.start_date <= :today AND c.end_date >= :today "
-                            + "AND r.minimum_invoice_amount <= :amount "
-                            + "ORDER BY LEAST(:amount * r.discount_percent / 100, COALESCE(r.max_discount_amount, :amount)) DESC, r.discount_percent DESC, r.minimum_invoice_amount DESC, r.id ASC LIMIT 1",
-                    Map.of("today", java.sql.Date.valueOf(today), "amount", afterProduct));
+            List<Map<String, Object>> invoiceCandidates =
+                    db.queryForList(
+                            "SELECT r.id AS rule_id, r.minimum_invoice_amount, r.discount_percent, r.tier_name, r.max_discount_amount, "
+                                    + "c.id AS campaign_id, c.campaign_code, c.name AS campaign_name "
+                                    + "FROM promotion_invoice_rules r "
+                                    + "JOIN promotion_campaigns c ON c.id = r.campaign_id "
+                                    + "WHERE c.start_date <= :today AND c.end_date >= :today "
+                                    + "AND r.minimum_invoice_amount <= :amount "
+                                    + "ORDER BY LEAST(:amount * r.discount_percent / 100, COALESCE(r.max_discount_amount, :amount)) DESC, r.discount_percent DESC, r.minimum_invoice_amount DESC, r.id ASC LIMIT 1",
+                            Map.of("today", java.sql.Date.valueOf(today), "amount", afterProduct));
             if (!invoiceCandidates.isEmpty()) {
                 Map<String, Object> bestInvoice = invoiceCandidates.get(0);
                 BigDecimal percent = (BigDecimal) bestInvoice.get("discount_percent");
-                invoiceDiscount = afterProduct.multiply(percent).divide(HUNDRED, 2, RoundingMode.HALF_UP);
+                invoiceDiscount =
+                        afterProduct.multiply(percent).divide(HUNDRED, 2, RoundingMode.HALF_UP);
                 BigDecimal cap = (BigDecimal) bestInvoice.get("max_discount_amount");
                 if (cap != null) invoiceDiscount = invoiceDiscount.min(cap);
                 if (invoiceDiscount.signum() > 0) {
                     String tierName = (String) bestInvoice.get("tier_name");
                     BigDecimal minAmt = (BigDecimal) bestInvoice.get("minimum_invoice_amount");
-                    String label = (tierName != null && !tierName.isBlank() ? tierName + " · " : "")
-                            + "Đơn từ " + minAmt.stripTrailingZeros().toPlainString() + " đ";
+                    String label =
+                            (tierName != null && !tierName.isBlank() ? tierName + " · " : "")
+                                    + "Đơn từ "
+                                    + minAmt.stripTrailingZeros().toPlainString()
+                                    + " đ";
                     OrderPromotionDetail detail = new OrderPromotionDetail();
                     detail.setOrder(order);
                     detail.setCampaignId(((Number) bestInvoice.get("campaign_id")).longValue());
@@ -126,11 +134,12 @@ public class OrderPromotionService {
     @Transactional
     public void releaseOrderPromotions(Order order) {
         if (order == null || order.getId() == null) return;
-        List<Map<String, Object>> toRelease = db.queryForList(
-                "SELECT id, product_rule_id, applied_quantity FROM order_promotion_details "
-                        + "WHERE order_id = :orderId AND rule_type = 'PRODUCT' "
-                        + "AND product_rule_id IS NOT NULL AND applied_quantity > 0 AND released_at IS NULL",
-                Map.of("orderId", order.getId()));
+        List<Map<String, Object>> toRelease =
+                db.queryForList(
+                        "SELECT id, product_rule_id, applied_quantity FROM order_promotion_details "
+                                + "WHERE order_id = :orderId AND rule_type = 'PRODUCT' "
+                                + "AND product_rule_id IS NOT NULL AND applied_quantity > 0 AND released_at IS NULL",
+                        Map.of("orderId", order.getId()));
         Timestamp now = Timestamp.from(Instant.now());
         for (Map<String, Object> row : toRelease) {
             Long detailId = ((Number) row.get("id")).longValue();

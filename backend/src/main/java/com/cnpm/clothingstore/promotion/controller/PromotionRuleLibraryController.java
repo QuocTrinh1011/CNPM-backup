@@ -12,21 +12,26 @@ public class PromotionRuleLibraryController {
     private final PromotionRuleLibraryService service;
     private final PromotionCampaignService campaigns;
 
-    public PromotionRuleLibraryController(PromotionRuleLibraryService service, PromotionCampaignService campaigns) {
+    public PromotionRuleLibraryController(
+            PromotionRuleLibraryService service, PromotionCampaignService campaigns) {
         this.service = service;
         this.campaigns = campaigns;
     }
 
     @PatchMapping("/campaigns/{campaignId}/products/{ruleId}")
     @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
-    public void updateCampaignProduct(@PathVariable Long campaignId, @PathVariable Long ruleId,
+    public void updateCampaignProduct(
+            @PathVariable Long campaignId,
+            @PathVariable Long ruleId,
             @RequestBody PromotionCampaignService.ProductRuleInput input) {
         campaigns.updateProductRule(campaignId, ruleId, input);
     }
 
     @PatchMapping("/campaigns/{campaignId}/invoices/{ruleId}")
     @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
-    public void updateCampaignInvoice(@PathVariable Long campaignId, @PathVariable Long ruleId,
+    public void updateCampaignInvoice(
+            @PathVariable Long campaignId,
+            @PathVariable Long ruleId,
             @RequestBody PromotionCampaignService.InvoiceRuleInput input) {
         campaigns.updateInvoiceRule(campaignId, ruleId, input);
     }
@@ -38,17 +43,22 @@ public class PromotionRuleLibraryController {
 
     @PatchMapping("/catalog-sales/{id}")
     @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
-    public void updateCatalogSaleLimit(@PathVariable Long id, @RequestBody PromotionRuleLibraryService.CatalogSaleLimitInput input) {
+    public void updateCatalogSaleLimit(
+            @PathVariable Long id,
+            @RequestBody PromotionRuleLibraryService.CatalogSaleLimitInput input) {
         service.updateCatalogSaleLimit(id, input);
     }
 
     @PostMapping("/invoices")
-    public PromotionRuleLibraryService.InvoicePresetView createInvoice(@RequestBody PromotionRuleLibraryService.InvoicePresetInput input) {
+    public PromotionRuleLibraryService.InvoicePresetView createInvoice(
+            @RequestBody PromotionRuleLibraryService.InvoicePresetInput input) {
         return service.createInvoicePreset(input);
     }
 
     @PatchMapping("/invoices/{id}")
-    public PromotionRuleLibraryService.InvoicePresetView updateInvoice(@PathVariable Long id, @RequestBody PromotionRuleLibraryService.InvoicePresetInput input) {
+    public PromotionRuleLibraryService.InvoicePresetView updateInvoice(
+            @PathVariable Long id,
+            @RequestBody PromotionRuleLibraryService.InvoicePresetInput input) {
         return service.updateInvoicePreset(id, input);
     }
 
@@ -59,12 +69,15 @@ public class PromotionRuleLibraryController {
     }
 
     @PostMapping("/products")
-    public PromotionRuleLibraryService.ProductPresetView createProduct(@RequestBody PromotionRuleLibraryService.ProductPresetInput input) {
+    public PromotionRuleLibraryService.ProductPresetView createProduct(
+            @RequestBody PromotionRuleLibraryService.ProductPresetInput input) {
         return service.createProductPreset(input);
     }
 
     @PatchMapping("/products/{id}")
-    public PromotionRuleLibraryService.ProductPresetView updateProduct(@PathVariable Long id, @RequestBody PromotionRuleLibraryService.ProductPresetInput input) {
+    public PromotionRuleLibraryService.ProductPresetView updateProduct(
+            @PathVariable Long id,
+            @RequestBody PromotionRuleLibraryService.ProductPresetInput input) {
         return service.updateProductPreset(id, input);
     }
 

@@ -17,14 +17,19 @@ import java.util.Arrays;
 public class WebConfig implements WebMvcConfigurer {
     private final CorsConfiguration cors = new CorsConfiguration();
 
-    public WebConfig(@Value("${CORS_ORIGINS:${app.cors.origins:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:4173,http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175,http://127.0.0.1:4173}}") String origins) {
-        var allowedOrigins = Arrays.stream(origins.split(","))
-                .map(String::trim)
-                .filter(origin -> !origin.isEmpty())
-                .toList();
+    public WebConfig(
+            @Value(
+                            "${CORS_ORIGINS:${app.cors.origins:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:4173,http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175,http://127.0.0.1:4173}}")
+                    String origins) {
+        var allowedOrigins =
+                Arrays.stream(origins.split(","))
+                        .map(String::trim)
+                        .filter(origin -> !origin.isEmpty())
+                        .toList();
 
         if (allowedOrigins.contains("*")) {
-            throw new IllegalStateException("CORS_ORIGINS must list explicit origins; '*' is not allowed because CORS credentials are enabled.");
+            throw new IllegalStateException(
+                    "CORS_ORIGINS must list explicit origins; '*' is not allowed because CORS credentials are enabled.");
         }
         cors.setAllowedOrigins(allowedOrigins);
         cors.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
@@ -35,8 +40,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/api/**")
-                .combine(cors);
+        registry.addMapping("/api/**").combine(cors);
     }
 
     @Bean

@@ -15,7 +15,8 @@ public interface MaterialIssueRequestRepository extends JpaRepository<MaterialIs
     boolean existsByPlan_IdAndStatus(Long planId, String status);
 
     @EntityGraph(attributePaths = {"plan", "employee", "employee.account"})
-    Page<MaterialIssueRequest> findAllByEmployee_EmployeeIdOrderByRequestedAtDescIdDesc(Long employeeId, Pageable pageable);
+    Page<MaterialIssueRequest> findAllByEmployee_EmployeeIdOrderByRequestedAtDescIdDesc(
+            Long employeeId, Pageable pageable);
 
     @EntityGraph(attributePaths = {"plan", "employee", "employee.account"})
     Page<MaterialIssueRequest> findAllByOrderByRequestedAtDescIdDesc(Pageable pageable);

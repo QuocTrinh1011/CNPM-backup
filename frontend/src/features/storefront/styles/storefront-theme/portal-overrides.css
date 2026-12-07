@@ -1,27 +1,88 @@
 /* Portal-level rules shared across routes. Visual styling lives in the theme partials. */
 
-.site-shell[data-shop-theme] :is(input,select,textarea) { color: var(--ink); background-color: var(--white); border-color: var(--line); }
-.site-shell[data-shop-theme] input:is([type="checkbox"],[type="radio"]) { min-height: 0; width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
-.site-shell[data-shop-theme] :is(.button,.buy-now-btn,.shop-primary,.filter-toggle,select) { min-height: 44px; }
-.site-shell[data-shop-theme] button:disabled { cursor: not-allowed; }
+.site-shell[data-shop-theme] :is(input, select, textarea) {
+  color: var(--ink);
+  background-color: var(--white);
+  border-color: var(--line);
+}
+.site-shell[data-shop-theme] input:is([type='checkbox'], [type='radio']) {
+  min-height: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.site-shell[data-shop-theme] :is(.button, .buy-now-btn, .shop-primary, .filter-toggle, select) {
+  min-height: 44px;
+}
+.site-shell[data-shop-theme] button:disabled {
+  cursor: not-allowed;
+}
 
 /* Purchase actions stay equal-width (design contract). */
-.site-shell .product-modal-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; align-items: stretch; }
-.site-shell .product-modal-actions > button { width: 100%; margin: 0; display: flex; align-items: center; justify-content: center; }
+.site-shell .product-modal-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+.site-shell .product-modal-actions > button {
+  width: 100%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /* Cart selection + numeric alignment (design contract). */
-.site-shell[data-shop-theme] .cart-line:has(.cart-line-checkbox:checked) { border-color: var(--accent); background: var(--accent-tint); }
-.site-shell[data-shop-theme] :is(.price-row,.subtotal,.shop-checkout-totals,.shop-order-card > footer) { font-variant-numeric: tabular-nums; }
+.site-shell[data-shop-theme] .cart-line:has(.cart-line-checkbox:checked) {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+.site-shell[data-shop-theme]
+  :is(.price-row, .subtotal, .shop-checkout-totals, .shop-order-card > footer) {
+  font-variant-numeric: tabular-nums;
+}
 
 /* Interim account + checkout surfaces until their dedicated partials land. */
-.site-shell[data-shop-theme] :is(.product-modal-content h2,.shop-order-product h3,.notification-item p,.survey-question legend) { overflow-wrap: anywhere; }
-.site-shell[data-shop-theme] :is(.cart-line-info,.shop-order-product,.shop-checkout-products article) { min-width: 0; }
-.site-shell[data-shop-theme] :is(.voucher-code,.shop-voucher-code) { overflow-wrap: anywhere; }
-.site-shell[data-shop-theme] .cart-line { background: var(--white); border: 1px solid var(--line); }
-.site-shell[data-shop-theme] .cart-line-info small { display: block; margin-top: 3px; }
-.site-shell[data-shop-theme] .cart-line-info h3 { margin: 0 0 6px; line-height: 1.5; overflow-wrap: anywhere; white-space: normal; overflow: visible; text-overflow: clip; }
+.site-shell[data-shop-theme]
+  :is(
+    .product-modal-content h2,
+    .shop-order-product h3,
+    .notification-item p,
+    .survey-question legend
+  ) {
+  overflow-wrap: anywhere;
+}
+.site-shell[data-shop-theme]
+  :is(.cart-line-info, .shop-order-product, .shop-checkout-products article) {
+  min-width: 0;
+}
+.site-shell[data-shop-theme] :is(.voucher-code, .shop-voucher-code) {
+  overflow-wrap: anywhere;
+}
+.site-shell[data-shop-theme] .cart-line {
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+.site-shell[data-shop-theme] .cart-line-info small {
+  display: block;
+  margin-top: 3px;
+}
+.site-shell[data-shop-theme] .cart-line-info h3 {
+  margin: 0 0 6px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
 
 @media (max-width: 900px) {
-  .site-shell[data-shop-theme] .shop-checkout-grid { grid-template-columns: minmax(0,1fr); }
-  .site-shell[data-shop-theme] .shop-checkout-totals { position: static; }
+  .site-shell[data-shop-theme] .shop-checkout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site-shell[data-shop-theme] .shop-checkout-totals {
+    position: static;
+  }
 }

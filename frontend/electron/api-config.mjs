@@ -12,12 +12,14 @@ export function validateApiBaseUrl(input) {
     return invalid('INVALID_API_ORIGIN');
   }
 
-  if (!['http:', 'https:'].includes(url.protocol)
-    || url.username
-    || url.password
-    || url.pathname !== '/'
-    || value.includes('?')
-    || value.includes('#')) {
+  if (
+    !['http:', 'https:'].includes(url.protocol) ||
+    url.username ||
+    url.password ||
+    url.pathname !== '/' ||
+    value.includes('?') ||
+    value.includes('#')
+  ) {
     return invalid('INVALID_API_ORIGIN');
   }
 

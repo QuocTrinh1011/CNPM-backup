@@ -1,6 +1,10 @@
 /* Interactive Buttons & Badges */
-.button, .primary-button {
-  transition: transform var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+.button,
+.primary-button {
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
   border-radius: var(--radius-sm);
 }
 
@@ -14,7 +18,10 @@
 }
 
 .quick-add {
-  transition: transform var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    color var(--transition-fast);
   border-radius: var(--radius-sm);
 }
 
@@ -23,7 +30,10 @@
 }
 
 .heart {
-  transition: transform var(--transition-bounce), color var(--transition-fast), background-color var(--transition-fast);
+  transition:
+    transform var(--transition-bounce),
+    color var(--transition-fast),
+    background-color var(--transition-fast);
   box-shadow: var(--shadow-sm);
 }
 
@@ -46,7 +56,9 @@
 
 .catalog-search-wrap {
   box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+  transition:
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast);
   border: 1px solid var(--line);
 }
 

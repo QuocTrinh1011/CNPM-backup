@@ -13,8 +13,12 @@ public interface InventoryMovementRepository extends JpaRepository<InventoryMove
     List<InventoryMovement> findAllByMovementTypeAndReferenceTypeAndReferenceId(
             InventoryMovementType movementType, String referenceType, Long referenceId);
 
-    boolean existsByItemTypeAndItemId(com.cnpm.clothingstore.entity.InventoryItemType itemType, Long itemId);
+    boolean existsByItemTypeAndItemId(
+            com.cnpm.clothingstore.entity.InventoryItemType itemType, Long itemId);
 
     List<InventoryMovement> findAllByItemTypeAndItemIdAndLocationAndScopeIdOrderByIdAsc(
-            com.cnpm.clothingstore.entity.InventoryItemType itemType, Long itemId, InventoryLocation location, Long scopeId);
+            com.cnpm.clothingstore.entity.InventoryItemType itemType,
+            Long itemId,
+            InventoryLocation location,
+            Long scopeId);
 }

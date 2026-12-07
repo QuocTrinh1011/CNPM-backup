@@ -11,20 +11,27 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/manager/stock-receipts")
 public class StockReceiptController {
     private final StockReceiptService service;
-    public StockReceiptController(StockReceiptService service) { this.service = service; }
+
+    public StockReceiptController(StockReceiptService service) {
+        this.service = service;
+    }
 
     @GetMapping
-    public StockReceiptService.PageView list(@RequestParam(defaultValue = "0") int page,
-                                             @RequestParam(defaultValue = "20") int size) {
+    public StockReceiptService.PageView list(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
         return service.list(page, size);
     }
 
     @GetMapping("/{id}")
-    public StockReceiptService.View detail(@PathVariable Long id) { return service.detail(id); }
+    public StockReceiptService.View detail(@PathVariable Long id) {
+        return service.detail(id);
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public StockReceiptService.View receive(@Valid @RequestBody StockReceiptService.CreateRequest request) {
+    public StockReceiptService.View receive(
+            @Valid @RequestBody StockReceiptService.CreateRequest request) {
         return service.receive(request);
     }
 }

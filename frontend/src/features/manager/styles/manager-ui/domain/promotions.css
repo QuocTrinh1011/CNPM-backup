@@ -19,7 +19,7 @@
   color: var(--admin-text);
   font-size: 27px;
   font-weight: 750;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
 }
 
 .manager-shell .promotion-page-heading p {
@@ -35,7 +35,7 @@
   color: var(--admin-primary);
   font-size: 12.5px;
   font-weight: 800;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
 }
 
 .manager-shell .promotion-notice,
@@ -129,7 +129,7 @@
   color: var(--admin-muted);
   font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: .05em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -222,7 +222,7 @@
   font-weight: 700;
 }
 
-.manager-shell .promotion-editor-fields :is(input:not([type="checkbox"]), select) {
+.manager-shell .promotion-editor-fields :is(input:not([type='checkbox']), select) {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -339,7 +339,7 @@
   color: var(--admin-muted);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: .05em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -439,7 +439,7 @@
   font-size: 12.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
 }
 
 .manager-shell .promotion-unified-table th:last-child,
@@ -654,5 +654,4 @@
   .manager-shell .promotion-rule-heading {
     flex-direction: column;
   }
-
 }

@@ -12,31 +12,38 @@ import java.util.Optional;
 
 public interface EmployeeAttendanceRepository extends JpaRepository<EmployeeAttendance, Long> {
     @EntityGraph(attributePaths = {"employee", "employee.account", "recordedBy"})
-    Optional<EmployeeAttendance> findByEmployee_EmployeeIdAndAttendanceDate(Long employeeId, LocalDate attendanceDate);
+    Optional<EmployeeAttendance> findByEmployee_EmployeeIdAndAttendanceDate(
+            Long employeeId, LocalDate attendanceDate);
 
     @EntityGraph(attributePaths = {"employee", "employee.account", "recordedBy"})
-    @Query("""
+    @Query(
+            """
             select attendance from EmployeeAttendance attendance
             where attendance.attendanceDate between :startDate and :endDate
               and (:employeeId is null or attendance.employee.employeeId = :employeeId)
             order by attendance.attendanceDate, attendance.employee.employeeId
             """)
-    List<EmployeeAttendance> findMonth(@Param("startDate") LocalDate startDate,
-                                       @Param("endDate") LocalDate endDate,
-                                       @Param("employeeId") Long employeeId);
+    List<EmployeeAttendance> findMonth(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            @Param("employeeId") Long employeeId);
 
     @EntityGraph(attributePaths = {"employee", "employee.account", "recordedBy"})
-    @Query("""
+    @Query(
+            """
             select attendance from EmployeeAttendance attendance
             where attendance.attendanceDate between :startDate and :endDate
               and attendance.employee.employeeId in :employeeIds
             order by attendance.attendanceDate, attendance.employee.employeeId
             """)
-    List<EmployeeAttendance> findMonthForEmployees(@Param("startDate") LocalDate startDate,
-                                                   @Param("endDate") LocalDate endDate,
-                                                   @Param("employeeIds") List<Long> employeeIds);
+    List<EmployeeAttendance> findMonthForEmployees(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            @Param("employeeIds") List<Long> employeeIds);
 
     @EntityGraph(attributePaths = {"employee", "employee.account"})
-    @Query("select attendance from EmployeeAttendance attendance where attendance.attendanceDate between :startDate and :endDate order by attendance.attendanceDate, attendance.employee.employeeId")
-    List<EmployeeAttendance> findPayrollRange(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
+    @Query(
+            "select attendance from EmployeeAttendance attendance where attendance.attendanceDate between :startDate and :endDate order by attendance.attendanceDate, attendance.employee.employeeId")
+    List<EmployeeAttendance> findPayrollRange(
+            @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 }

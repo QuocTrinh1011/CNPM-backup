@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import { api, endpoints } from "../../../api/api";
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { api, endpoints } from '../../../api/api';
 export default function useWishlist(user, wishlistOpen) {
   const [wishlist, setWishlist] = useState([]);
   const [wishlistError, setWishlistError] = useState('');
@@ -32,6 +32,6 @@ export default function useWishlist(user, wishlistOpen) {
     setWishlist,
     wishlistError,
     wishlistLoading,
-    loadWishlist
+    loadWishlist,
   };
 }
