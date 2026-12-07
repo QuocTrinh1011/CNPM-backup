@@ -94,18 +94,18 @@ function ReportTable({ label, columns, rows, renderRow }) {
   );
 }
 
-function PaginatedReportTable({ label, columns, rows, renderRow, entityLabel }) {
+function PaginatedReportTable({ label, columns, rows, renderRow, entityLabel, showAllRows = false }) {
   const [page, setPage] = useState(0);
   const pageSize = 4;
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
-  const visibleRows = rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+  const visibleRows = showAllRows ? rows : rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
 
   useEffect(() => setPage(0), [rows]);
 
   return <>
     <ReportTable label={label} columns={columns} rows={visibleRows} renderRow={renderRow} />
-    {rows.length > pageSize && <nav className="admin-pagination" aria-label={`Phân trang ${entityLabel}`}>
+    {!showAllRows && rows.length > pageSize && <nav className="admin-pagination" aria-label={`Phân trang ${entityLabel}`}>
       <span aria-live="polite">Hiển thị {currentPage * pageSize + 1}–{Math.min((currentPage + 1) * pageSize, rows.length)} trong {rows.length} {entityLabel}</span>
       <div>
         <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Trước</button>
@@ -274,13 +274,14 @@ function TopProductsChart({ products, columns, periodMode, year }) {
   );
 }
 
-function MatrixEntityTable({ label, entityColumn, rows, columns, countLabel, entityLabel }) {
+function MatrixEntityTable({ label, entityColumn, rows, columns, countLabel, entityLabel, showAllRows = false }) {
   const safeColumns = columns?.length ? columns : ['Q1', 'Q2', 'Q3', 'Q4'];
   return <PaginatedReportTable
     label={label}
     columns={[entityColumn, ...safeColumns, 'TC']}
     rows={rows || []}
     entityLabel={entityLabel}
+    showAllRows={showAllRows}
     renderRow={(row, index) => <tr key={row.id ?? `row-${index}`}>
       <td className="admin-quarterly-entity">
         <strong>{row.name || 'Không xác định'}</strong>
@@ -333,6 +334,27 @@ export default function AdminDashboard({ session, go, managerUrl }) {
   const [error, setError] = useState('');
   const [matrixError, setMatrixError] = useState('');
   const [retry, setLocalRetry] = useState(0);
+  const [isPrinting, setIsPrinting] = useState(false);
+
+  useEffect(() => {
+    const handleBeforePrint = () => setIsPrinting(true);
+    const handleAfterPrint = () => setIsPrinting(false);
+    window.addEventListener('beforeprint', handleBeforePrint);
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', handleBeforePrint);
+      window.removeEventListener('afterprint', handleAfterPrint);
+    };
+  }, []);
+
+  const handlePrintReport = () => {
+    setIsPrinting(true);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        window.print();
+      });
+    });
+  };
 
   const roleChartData = useMemo(() => {
     const counts = data?.charts?.roleCounts || {};
@@ -656,7 +678,7 @@ export default function AdminDashboard({ session, go, managerUrl }) {
             <button
               type="button"
               className="admin-stat-export-btn"
-              disabled={loading || matrixLoading || (!data && !matrixData)}
+              disabled={loading || matrixLoading || !data || !matrixData || Boolean(error) || Boolean(matrixError)}
               onClick={() => exportAdminReportToExcel({ year: selectedYear, periodMode, detailPeriodLabel, reportData: data, matrixData })}
             >
               <Download size={15} />
@@ -665,7 +687,7 @@ export default function AdminDashboard({ session, go, managerUrl }) {
             <button
               type="button"
               className="admin-stat-export-btn is-print"
-              onClick={() => window.print()}
+              onClick={handlePrintReport}
             >
               <Printer size={15} />
               In / Xuất PDF
@@ -713,7 +735,7 @@ export default function AdminDashboard({ session, go, managerUrl }) {
           <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">02 · SẢN PHẨM</span><h2 id="admin-stat-products-heading">Doanh thu sản phẩm {PERIOD_MODE_LABELS[periodMode]}</h2><p>Doanh thu và số lượng bán {PERIOD_MODE_LABELS[periodMode]} ({periodLabel}); cột TC là tổng cộng toàn kỳ.</p></div><Package size={20} /></div>
           {!matrixLoading && !matrixError ? <TopProductsChart products={matrixData?.products || []} columns={matrixData?.columns} periodMode={periodMode} year={selectedYear} /> : null}
           <ReportTableState loading={matrixLoading} error={matrixError} loadingMessage="Đang tổng hợp doanh thu và số lượng sản phẩm..." onRetry={() => setLocalRetry((value) => value + 1)} />
-          {!matrixLoading && !matrixError ? <MatrixEntityTable label={`Thống kê sản phẩm ${PERIOD_MODE_LABELS[periodMode]}`} entityColumn="SẢN PHẨM" rows={matrixData?.products || []} columns={matrixData?.columns} countLabel="sp" entityLabel="sản phẩm" /> : null}
+          {!matrixLoading && !matrixError ? <MatrixEntityTable label={`Thống kê sản phẩm ${PERIOD_MODE_LABELS[periodMode]}`} entityColumn="SẢN PHẨM" rows={matrixData?.products || []} columns={matrixData?.columns} countLabel="sp" entityLabel="sản phẩm" showAllRows={isPrinting} /> : null}
         </section>}
 
         {activeReportTab === 'customers' && <>
@@ -728,7 +750,7 @@ export default function AdminDashboard({ session, go, managerUrl }) {
         {activeReportTab === 'employees' && <section className="admin-stat-panel" aria-labelledby="admin-stat-employees-heading">
           <div className="admin-stat-heading"><div><span className="admin-stat-eyebrow">04 · NHÂN VIÊN</span><h2 id="admin-stat-employees-heading">Chi phí nhập kho {PERIOD_MODE_LABELS[periodMode]}</h2><p>Chi phí phiếu nhập kho do từng nhân viên ghi nhận ({periodLabel}); cột TC là tổng cộng toàn kỳ.</p></div><Users size={20} /></div>
           <ReportTableState loading={matrixLoading} error={matrixError} loadingMessage="Đang tổng hợp thống kê nhân viên..." onRetry={() => setLocalRetry((value) => value + 1)} />
-          {!matrixLoading && !matrixError ? <MatrixEntityTable label={`Thống kê nhân viên ${PERIOD_MODE_LABELS[periodMode]}`} entityColumn="NHÂN VIÊN" rows={matrixData?.employees || []} columns={matrixData?.columns} countLabel="phiếu" entityLabel="nhân viên" /> : null}
+          {!matrixLoading && !matrixError ? <MatrixEntityTable label={`Thống kê nhân viên ${PERIOD_MODE_LABELS[periodMode]}`} entityColumn="NHÂN VIÊN" rows={matrixData?.employees || []} columns={matrixData?.columns} countLabel="phiếu" entityLabel="nhân viên" showAllRows={isPrinting} /> : null}
         </section>}
       </div>
 

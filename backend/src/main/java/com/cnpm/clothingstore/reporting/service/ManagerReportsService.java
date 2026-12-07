@@ -429,7 +429,8 @@ public class ManagerReportsService {
         String roleSql = """
                 SELECT CASE
                   WHEN c.role = 'EMPLOYEE' AND UPPER(COALESCE(ep.work_area, '')) = 'SALES' THEN 'EMPLOYEE_SALES'
-                  WHEN c.role = 'EMPLOYEE' THEN 'EMPLOYEE_WAREHOUSE'
+                  WHEN c.role = 'EMPLOYEE' AND UPPER(COALESCE(ep.work_area, '')) = 'WAREHOUSE' THEN 'EMPLOYEE_WAREHOUSE'
+                  WHEN c.role = 'EMPLOYEE' THEN 'OTHER'
                   ELSE c.role
                 END AS role_key, COUNT(*) AS total
                 FROM customers c
