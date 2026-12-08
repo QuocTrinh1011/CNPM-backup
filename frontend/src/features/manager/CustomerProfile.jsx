@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { displayOrderLabel } from '../../shared/utils/order-display';
 import { adminApi, adminEndpoints } from '../../api/manager-api';
 import { useManagerResource } from '../../shared/hooks/useManagerResource';
@@ -47,6 +47,22 @@ function useProfileData(url, enabled = true) {
   const fetcher = useCallback((signal) => adminApi(url, { signal }), [url]);
   return useManagerResource(fetcher, { enabled });
 }
+
+function ProfileOrderDetail({ orderId, onClose }) {
+  const { data, loading, error, load } = useProfileData(adminEndpoints.order(orderId));
+
+  return (
+    <ManagerOrderDetail
+      inline
+      detail={data || { id: orderId }}
+      loading={loading && !data}
+      error={error}
+      onRetry={() => load()}
+      onClose={onClose}
+    />
+  );
+}
+
 export default function CustomerProfile({ customerId, location, go }) {
   const validId = /^[1-9][0-9]*$/.test(customerId);
   const base = `/api/manager/users/${customerId}/profile`;
@@ -54,9 +70,20 @@ export default function CustomerProfile({ customerId, location, go }) {
   const params = new URLSearchParams(location.split('?')[1]);
   const tab = tabs.some(([key]) => key === params.get('tab')) ? params.get('tab') : 'orders';
   const page = Math.max(0, Number.parseInt(params.get('historyPage'), 10) || 0);
-  const [detailId, setDetailId] = useState(null);
-  const detail = useProfileData(detailId ? adminEndpoints.order(detailId) : '', !!detailId);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const detailOpener = useRef(null);
+  const detailId = selectedOrder?.location === location ? selectedOrder.id : null;
+  const openDetail = (orderId, event) => {
+    detailOpener.current = event.currentTarget;
+    setSelectedOrder({ id: orderId, location });
+  };
+  const closeDetail = () => {
+    setSelectedOrder(null);
+    detailOpener.current?.focus();
+    detailOpener.current = null;
+  };
   const navigate = (nextTab, nextPage = 0) => {
+    setSelectedOrder(null);
     const next = new URLSearchParams(params);
     next.set('tab', nextTab);
     next.set('historyPage', String(nextPage));
@@ -157,46 +184,64 @@ export default function CustomerProfile({ customerId, location, go }) {
                   </button>
                 ))}
               </nav>
-              {tab === 'vouchers' ? (
-                <div className="profile-voucher-sections">
-                  <ProfileList key="issued" base={base} kind="vouchers" title="Voucher được cấp" />
-                  <ProfileList
-                    key="usage"
-                    base={base}
-                    kind="voucher-usages"
-                    title="Lịch sử sử dụng"
-                    onDetail={setDetailId}
-                  />
+              <div className={`order-layout${detailId ? ' has-detail' : ''}`}>
+                <div className="order-list">
+                  {tab === 'vouchers' ? (
+                    <div className="profile-voucher-sections">
+                      <ProfileList
+                        key="issued"
+                        base={base}
+                        kind="vouchers"
+                        title="Voucher được cấp"
+                      />
+                      <ProfileList
+                        key="usage"
+                        base={base}
+                        kind="voucher-usages"
+                        title="Lịch sử sử dụng"
+                        detailId={detailId}
+                        onDetail={openDetail}
+                      />
+                    </div>
+                  ) : (
+                    <ProfileList
+                      key={tab}
+                      base={base}
+                      kind={tab}
+                      title={tabs.find(([key]) => key === tab)[1]}
+                      controlledPage={page}
+                      onPage={(next) => navigate(tab, next)}
+                      detailId={detailId}
+                      onDetail={openDetail}
+                    />
+                  )}
                 </div>
-              ) : (
-                <ProfileList
-                  key={tab}
-                  base={base}
-                  kind={tab}
-                  title={tabs.find(([key]) => key === tab)[1]}
-                  controlledPage={page}
-                  onPage={(next) => navigate(tab, next)}
-                  onDetail={setDetailId}
-                />
-              )}
+                {detailId && (
+                  <ProfileOrderDetail key={detailId} orderId={detailId} onClose={closeDetail} />
+                )}
+              </div>
             </div>
           </>
         )
-      )}
-      {detailId && (
-        <ManagerOrderDetail
-          detail={detail.data || { id: detailId }}
-          loading={detail.loading && !detail.data}
-          error={detail.error}
-          onRetry={() => detail.load()}
-          onClose={() => setDetailId(null)}
-        />
       )}
     </section>
   );
 }
 
-function ActivityRecord({ row, onDetail }) {
+function OrderDetailButton({ orderId, detailId, onDetail }) {
+  return (
+    <button
+      type="button"
+      className="admin-action"
+      aria-expanded={detailId === orderId}
+      onClick={(event) => onDetail(orderId, event)}
+    >
+      Chi tiết đơn
+    </button>
+  );
+}
+
+function ActivityRecord({ row, detailId, onDetail }) {
   const types = {
     ORDER: 'Đơn hàng',
     FEEDBACK: 'Đánh giá',
@@ -227,14 +272,12 @@ function ActivityRecord({ row, onDetail }) {
         <time dateTime={row.createdAt}>{date(row.createdAt)}</time>
       </p>
       {row.type === 'ORDER' && (
-        <button className="admin-action" onClick={() => onDetail(row.targetId)}>
-          Chi tiết đơn
-        </button>
+        <OrderDetailButton orderId={row.targetId} detailId={detailId} onDetail={onDetail} />
       )}
     </>
   );
 }
-function ProfileList({ base, kind, title, controlledPage, onPage, onDetail }) {
+function ProfileList({ base, kind, title, controlledPage, onPage, detailId, onDetail }) {
   const [localPage, setLocalPage] = useState(0);
   const page = controlledPage ?? localPage;
   const setPage = onPage || setLocalPage;
@@ -294,12 +337,16 @@ function ProfileList({ base, kind, title, controlledPage, onPage, onDetail }) {
                             : row.paymentMethod}{' '}
                           · Đổi trả: {returnLabels[row.returnStatus || 'NONE'] || row.returnStatus}
                         </p>
-                        <button className="admin-action" onClick={() => onDetail(row.id)}>
-                          Chi tiết đơn
-                        </button>
+                        <OrderDetailButton
+                          orderId={row.id}
+                          detailId={detailId}
+                          onDetail={onDetail}
+                        />
                       </>
                     )}
-                    {kind === 'activities' && <ActivityRecord row={row} onDetail={onDetail} />}
+                    {kind === 'activities' && (
+                      <ActivityRecord row={row} detailId={detailId} onDetail={onDetail} />
+                    )}
                     {kind === 'feedback' && (
                       <>
                         <h3>{row.productName}</h3>
@@ -366,9 +413,11 @@ function ProfileList({ base, kind, title, controlledPage, onPage, onDetail }) {
                           {orderLabels[row.orderStatus] || row.orderStatus} ·{' '}
                           {releaseLabels[row.releaseStatus]}
                         </p>
-                        <button className="admin-action" onClick={() => onDetail(row.orderId)}>
-                          Chi tiết đơn
-                        </button>
+                        <OrderDetailButton
+                          orderId={row.orderId}
+                          detailId={detailId}
+                          onDetail={onDetail}
+                        />
                       </>
                     )}
                   </article>

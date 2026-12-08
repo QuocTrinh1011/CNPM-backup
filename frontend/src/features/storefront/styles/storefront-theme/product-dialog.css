@@ -557,13 +557,22 @@
   color: var(--line-strong);
 }
 
-.site-shell .quantity span {
-  min-width: 32px;
+.site-shell .quantity .quantity-input {
+  width: 36px;
+  padding: 3px 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
   text-align: center;
   color: var(--ink);
   font-family: var(--mono);
   font-size: 14.5px;
   font-weight: 700;
+}
+
+.site-shell .quantity .quantity-input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
 }
 
 .site-shell .product-quantity {

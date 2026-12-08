@@ -73,6 +73,48 @@ beforeEach(() => {
   });
 });
 afterEach(cleanup);
+
+it('keeps edits to both cart lines when a customer types quantities in quick succession', async () => {
+  window.history.replaceState({}, '', '/gio-hang');
+  const items = [cart.items[0], { ...cart.items[0], size: 'L' }];
+  const firstUpdate = deferred();
+  const writes = vi
+    .fn()
+    .mockReturnValueOnce(firstUpdate.promise)
+    .mockResolvedValueOnce({
+      ...cart,
+      items: [
+        { ...items[0], quantity: 3 },
+        { ...items[1], quantity: 4 },
+      ],
+    });
+  const defaultApi = api.getMockImplementation();
+  api.mockImplementation((path, options) => {
+    if (path !== '/api/cart') return defaultApi(path, options);
+    if (options?.method === 'PUT') return writes(options.body.items);
+    return Promise.resolve({ ...cart, items });
+  });
+  render(<App />);
+
+  const medium = await screen.findByRole('textbox', { name: 'Số lượng Áo kiểm thử Đen M' });
+  const large = screen.getByRole('textbox', { name: 'Số lượng Áo kiểm thử Đen L' });
+  fireEvent.change(medium, { target: { value: '3' } });
+  fireEvent.blur(medium);
+  fireEvent.change(large, { target: { value: '4' } });
+  fireEvent.blur(large);
+  await waitFor(() => expect(writes).toHaveBeenCalledTimes(1));
+
+  await act(() =>
+    firstUpdate.resolve({ ...cart, items: [{ ...items[0], quantity: 3 }, items[1]] }),
+  );
+  await waitFor(() =>
+    expect(writes).toHaveBeenNthCalledWith(2, [
+      { productId: 1, size: 'M', color: 'Đen', quantity: 3 },
+      { productId: 1, size: 'L', color: 'Đen', quantity: 4 },
+    ]),
+  );
+});
+
 it('shows shipping fee and total below the free-shipping threshold', async () => {
   render(<CheckoutPage cart={cart} />);
   await screen.findByText(home.recipientName);
@@ -334,10 +376,11 @@ it('supports direct route and refresh without creating an order', async () => {
   await screen.findByText('Hoàn tất đơn hàng');
   expect(writes()).toHaveLength(0);
 });
-it('waits for session restoration and guest-cart merge before mounting checkout', async () => {
+it('waits for session restoration and merges the legacy guest cart before mounting checkout', async () => {
   const session = deferred(),
     merge = deferred();
-  localStorage.setItem('anh-lon-shop-guest-cart', JSON.stringify(cart));
+  const legacyCartKey = 'anh-lon-shop-guest-cart';
+  localStorage.setItem(legacyCartKey, JSON.stringify(cart));
   refreshSession.mockReturnValue(session.promise);
   const base = api.getMockImplementation();
   api.mockImplementation((path, options) =>
@@ -354,6 +397,7 @@ it('waits for session restoration and guest-cart merge before mounting checkout'
   expect(screen.queryByText('ĐẶT HÀNG')).toBeNull();
   await act(() => merge.resolve({ ...cart, itemCount: 2 }));
   await screen.findByText('Hoàn tất đơn hàng');
+  expect(localStorage.getItem(legacyCartKey)).toBeNull();
   expect(
     api.mock.calls.filter(([path, options]) => path === '/api/cart' && options?.method === 'PUT'),
   ).toHaveLength(1);

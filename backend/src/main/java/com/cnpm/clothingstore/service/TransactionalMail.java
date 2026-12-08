@@ -25,7 +25,7 @@ public class TransactionalMail {
     @Value("${RESEND_ENABLED:false}")
     private boolean enabled;
 
-    @Value("${RESEND_FROM:ANH LỚN SHOP <onboarding@resend.dev>}")
+    @Value("${RESEND_FROM:NOVA <onboarding@resend.dev>}")
     private String from;
 
     @Value("${RESEND_TEST_MODE:true}")

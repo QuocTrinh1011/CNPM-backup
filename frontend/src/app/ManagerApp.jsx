@@ -283,7 +283,7 @@ export default function ManagerApp() {
             <Activity size={18} />
           </span>
           <div className="admin-brand-copy">
-            ANH LỚN<small>Quản lý cửa hàng · CRM</small>
+            NOVA<small>Quản lý cửa hàng · CRM</small>
           </div>
           <button
             type="button"

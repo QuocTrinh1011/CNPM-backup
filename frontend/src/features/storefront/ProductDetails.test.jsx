@@ -79,3 +79,18 @@ it('shows the legacy product image after selecting a color without a mapped gall
     '/legacy.jpg',
   );
 });
+
+it('adds the quantity typed on the product page and caps it at available stock', async () => {
+  const onAdd = vi.fn();
+  render(<ProductModal page data={{ product, feedback: [] }} onAdd={onAdd} />);
+
+  const quantity = screen.getByRole('textbox', { name: 'Số lượng sản phẩm' });
+  fireEvent.change(quantity, { target: { value: '3' } });
+  expect(screen.getByRole('button', { name: 'THÊM 3 VÀO GIỎ' })).toBeTruthy();
+
+  fireEvent.change(quantity, { target: { value: '12' } });
+  fireEvent.blur(quantity);
+  expect(quantity.value).toBe('5');
+  fireEvent.click(screen.getByRole('button', { name: 'THÊM 5 VÀO GIỎ' }));
+  await waitFor(() => expect(onAdd).toHaveBeenCalledWith({ size: 'M', color: 'Nâu' }, 5));
+});

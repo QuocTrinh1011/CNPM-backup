@@ -167,8 +167,8 @@
   height: 28px;
 }
 
-.site-shell .cart-line .quantity span {
-  min-width: 24px;
+.site-shell .cart-line .quantity .quantity-input {
+  width: 28px;
   font-size: 13px;
 }
 

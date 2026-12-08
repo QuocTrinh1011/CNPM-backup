@@ -11,14 +11,12 @@ const assert = require('node:assert/strict');
           : ['user', 'manager']) {
           const origin = portal === 'user' ? 'http://localhost:5173' : 'http://localhost:5175';
           const context = await browser.newContext({ viewport: { width, height: 1000 } });
-          await context.addInitScript(
-            ({ portal, theme }) =>
-              localStorage.setItem(
-                portal === 'user' ? 'anh-lon-shop-theme' : 'manager-theme',
-                theme,
-              ),
-            { portal, theme },
-          );
+          if (portal === 'manager') {
+            await context.addInitScript(
+              (theme) => localStorage.setItem('manager-theme', theme),
+              theme,
+            );
+          }
           const page = await context.newPage(),
             errors = [];
           page.on('pageerror', (error) => errors.push(error.message));

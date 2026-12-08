@@ -8,7 +8,7 @@ import { startMockAuthBackend } from './mock-auth-backend.mjs';
 
 const frontendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const appMain = path.join(frontendDir, 'electron', 'main.mjs');
-const profileDir = await mkdtemp(path.join(os.tmpdir(), 'anh-lon-desktop-e2e-'));
+const profileDir = await mkdtemp(path.join(os.tmpdir(), 'nova-desktop-e2e-'));
 const backend = await startMockAuthBackend();
 const fakePassword = 'test-only-password';
 

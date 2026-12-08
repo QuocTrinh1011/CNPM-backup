@@ -152,7 +152,7 @@ it('loads only the selected tab, keeps its page in the URL and handles popstate'
     screen.getByRole('button', { name: 'Địa chỉ', exact: true }).getAttribute('aria-current'),
   ).toBe('page');
 });
-it('polls without replacing identity on network failure, retries and opens the shared order dialog', async () => {
+it('opens order details beside the list and keeps the profile recoverable on network failure', async () => {
   let fail = false;
   adminApi.mockImplementation(async (url) => {
     if (fail) throw new Error('Mất kết nối');
@@ -179,12 +179,19 @@ it('polls without replacing identity on network failure, retries and opens the s
   });
   render(<ManagerApp />);
   await flush();
-  fireEvent.click(screen.getByText('Chi tiết đơn'));
+  const opener = screen.getByRole('button', { name: 'Chi tiết đơn' });
+  fireEvent.click(opener);
   await flush();
-  expect(within(screen.getByRole('dialog')).getByText('Đã thanh toán')).toBeTruthy();
-  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-  await flush();
+  const detail = screen.getByRole('complementary', { name: 'Đơn hàng #9009' });
+  expect(within(detail).getByText('Đã thanh toán')).toBeTruthy();
+  expect(opener.getAttribute('aria-expanded')).toBe('true');
+  expect(detail.parentElement.contains(opener)).toBe(true);
   expect(screen.queryByRole('dialog')).toBeNull();
+  fireEvent.keyDown(detail, { key: 'Escape' });
+  await flush();
+  expect(screen.queryByRole('complementary', { name: 'Đơn hàng #9009' })).toBeNull();
+  expect(opener.getAttribute('aria-expanded')).toBe('false');
+  expect(document.activeElement).toBe(opener);
   fail = true;
   await act(async () => vi.advanceTimersByTimeAsync(5000));
   expect(screen.getByText('Customer A')).toBeTruthy();

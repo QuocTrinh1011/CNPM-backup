@@ -117,52 +117,6 @@ export default function ManagerInvoiceDetail({ orderId, onClose, focusTarget }) 
                 );
               })}
             </Table>
-            <div className="admin-detail-grid">
-              <div>
-                <span>
-                  <User size={12} className="manager-inline-icon" />
-                  Khách hàng
-                </span>
-                <b>{order.customer?.fullName || '—'}</b>
-                <small>{order.customer?.email || ''}</small>
-              </div>
-              <div>
-                <span>
-                  <Calendar size={12} className="manager-inline-icon" />
-                  Ngày lập
-                </span>
-                <b>{date(order.createdAt)}</b>
-              </div>
-              <div>
-                <span>
-                  <CreditCard size={12} className="manager-inline-icon" />
-                  Phương thức thanh toán
-                </span>
-                <b>{paymentMethods[order.paymentMethod] || order.paymentMethod || '—'}</b>
-              </div>
-              <div>
-                <span>
-                  <Truck size={12} className="manager-inline-icon" />
-                  Mã vận đơn
-                </span>
-                <b>{order.trackingCode || '—'}</b>
-              </div>
-              <div className="admin-detail-wide">
-                <span>
-                  <MapPin size={12} className="manager-inline-icon" />
-                  Địa chỉ giao hàng
-                </span>
-                <b>{order.deliveryAddress || '—'}</b>
-              </div>
-              {order.status === 'CANCELLED' && (
-                <div className="admin-detail-wide manager-detail-cancel">
-                  <span>Lý do hủy</span>
-                  <b className="manager-cancel-reason">
-                    {order.cancelReason?.trim() || 'Chưa có lý do hủy'}
-                  </b>
-                </div>
-              )}
-            </div>
             <h3>Chi tiết khuyến mãi</h3>
             <Table
               headers={['Loại', 'Chi tiết áp dụng', 'Giảm']}
@@ -212,6 +166,52 @@ export default function ManagerInvoiceDetail({ orderId, onClose, focusTarget }) 
                 <span>Tổng thanh toán</span>
                 <strong>{money(order.totalAmount)}</strong>
               </div>
+            </div>
+            <div className="admin-detail-grid">
+              <div>
+                <span>
+                  <User size={12} className="manager-inline-icon" />
+                  Khách hàng
+                </span>
+                <b>{order.customer?.fullName || '—'}</b>
+                <small>{order.customer?.email || ''}</small>
+              </div>
+              <div>
+                <span>
+                  <Calendar size={12} className="manager-inline-icon" />
+                  Ngày lập
+                </span>
+                <b>{date(order.createdAt)}</b>
+              </div>
+              <div>
+                <span>
+                  <CreditCard size={12} className="manager-inline-icon" />
+                  Phương thức thanh toán
+                </span>
+                <b>{paymentMethods[order.paymentMethod] || order.paymentMethod || '—'}</b>
+              </div>
+              <div>
+                <span>
+                  <Truck size={12} className="manager-inline-icon" />
+                  Mã vận đơn
+                </span>
+                <b>{order.trackingCode || '—'}</b>
+              </div>
+              <div className="admin-detail-wide">
+                <span>
+                  <MapPin size={12} className="manager-inline-icon" />
+                  Địa chỉ giao hàng
+                </span>
+                <b>{order.deliveryAddress || '—'}</b>
+              </div>
+              {order.status === 'CANCELLED' && (
+                <div className="admin-detail-wide manager-detail-cancel">
+                  <span>Lý do hủy</span>
+                  <b className="manager-cancel-reason">
+                    {order.cancelReason?.trim() || 'Chưa có lý do hủy'}
+                  </b>
+                </div>
+              )}
             </div>
             <p className="invoice-note">
               Hóa đơn chỉ dùng để tra cứu. Thao tác cập nhật trạng thái nằm ở trang Đơn hàng.

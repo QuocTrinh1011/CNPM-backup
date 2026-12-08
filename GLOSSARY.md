@@ -1,4 +1,4 @@
-# ANH LỚN SHOP CRM
+# NOVA CRM
 
 Từ vựng nghiệp vụ thống nhất giữa cửa hàng trực tuyến, quản lý kho và nhân viên.
 

@@ -1,15 +1,15 @@
 # Email Resend trên Render
 
-Website vẫn dùng `https://anhlonshop.onrender.com`; tên miền website độc lập với tên miền gửi email.
+Tên miền website độc lập với tên miền gửi email.
 
 ## Biến môi trường backend
 
 - `RESEND_API_KEY`: khóa Sending access, chỉ nhập trong Render Environment. Không commit, không gửi vào chat.
 - `RESEND_ENABLED=true`.
-- `RESEND_FROM=ANH LỚN SHOP <onboarding@resend.dev>`.
+- `RESEND_FROM=NOVA <onboarding@resend.dev>`.
 - `RESEND_TEST_MODE=true` (mặc định).
 - `RESEND_TEST_RECIPIENT`: email đăng ký tài khoản Resend.
-- `PUBLIC_ORIGIN=https://anhlonshop.onrender.com`.
+- `PUBLIC_ORIGIN` phải trùng với địa chỉ HTTPS của storefront đang triển khai.
 - Giữ `DEV_PASSWORD_RESET_ENABLED=false` ở bản deploy.
 
 Chế độ thử chỉ gửi nếu email thật của customer trùng email thử; không chuyển email khách khác về hộp thư thử. API quên mật khẩu trả thông báo chung cho email không tồn tại/không được gửi. Chỉ thử khôi phục bằng customer có đúng email đăng ký Resend. Chưa xác minh tên miền thì không gửi được tới mọi khách hàng.

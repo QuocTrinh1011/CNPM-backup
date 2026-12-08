@@ -61,7 +61,7 @@ Tokens live on `.manager-shell.admin-shell` and `.manager-login.admin-login` onl
 ### Sidebar
 
 - Width 252px; collapsed rail 76px; local storage key unchanged (`manager-sidebar-collapsed`).
-- Brand block keeps `ANH LỚN` and `Quản lý cửa hàng · CRM`, with the collapse control in the header.
+- Brand block keeps `NOVA` and `Quản lý cửa hàng · CRM`, with the collapse control in the header.
 - Navigation is grouped by domain instead of one flat list. Groups are filtered by role and render a small uppercase label with a hairline separator:
 
 | Role | Groups |

@@ -10,6 +10,8 @@ export default function useCustomerCart({
   showNotice,
 }) {
   const [cart, setCart] = useState(() => readGuestCart());
+  const currentCart = useRef(cart);
+  currentCart.current = cart;
   const [cartLoading, setCartLoading] = useState(false);
   const [cartError, setCartError] = useState('');
   const [cartOwner, setCartOwner] = useState(null);
@@ -17,6 +19,7 @@ export default function useCustomerCart({
   const userRef = useRef(user);
   userRef.current = user;
   const cartUpdateLocks = useRef(new Set());
+  const cartUpdateQueue = useRef(Promise.resolve());
   const [updatingCartKeys, setUpdatingCartKeys] = useState([]);
   useEffect(() => {
     if (!cartOpen || user || sessionChecking || sessionError) return;
@@ -236,22 +239,30 @@ export default function useCustomerCart({
       if (cartUpdateLocks.current.has(updateKey)) return;
       cartUpdateLocks.current.add(updateKey);
       setUpdatingCartKeys((current) => [...current, updateKey]);
+      const customerId = user.id;
+      const update = cartUpdateQueue.current.then(async () => {
+        if (userRef.current?.id !== customerId) return;
+        const nextCart = await api(endpoints.cart, {
+          method: 'PUT',
+          body: {
+            items: currentCart.current.items
+              .map((item) => ({
+                productId: item.productId,
+                quantity: sameLine(item) ? nextQuantity : item.quantity,
+                size: item.size,
+                color: item.color,
+              }))
+              .filter((item) => item.quantity > 0),
+          },
+        });
+        if (userRef.current?.id !== customerId) return;
+        currentCart.current = nextCart;
+        setCart(nextCart);
+      });
+      // PUT replaces the whole cart, so each edit must use the preceding response.
+      cartUpdateQueue.current = update.catch(() => {});
       try {
-        setCart(
-          await api(endpoints.cart, {
-            method: 'PUT',
-            body: {
-              items: cart.items
-                .map((item) => ({
-                  productId: item.productId,
-                  quantity: sameLine(item) ? nextQuantity : item.quantity,
-                  size: item.size,
-                  color: item.color,
-                }))
-                .filter((item) => item.quantity > 0),
-            },
-          }),
-        );
+        await update;
       } catch (error) {
         showNotice(error.message, 'error');
       } finally {

@@ -39,6 +39,7 @@ Các phụ thuộc bên dưới được đối chiếu từ bảng và cột m�
 | 31 | [031_promotion_rule_library.sql](031_promotion_rule_library.sql) | Liên kết chi tiết khuyến mãi đơn hàng với rule sản phẩm, số lượng áp dụng và thời điểm hoàn quota. | Cần migrations 021 và 029. |
 | 32 | [032_catalog_sale_quota.sql](032_catalog_sale_quota.sql) | Theo dõi quota bán của sản phẩm catalog và sản phẩm đã giữ quota trong từng dòng đơn hàng. | Cần các bảng nền `products`, `order_items`. |
 | 33 | [033_invoice_promotion_discount_cap.sql](033_invoice_promotion_discount_cap.sql) | Thêm mức giảm tối đa cho preset và rule khuyến mãi hóa đơn. | Cần migrations 021 và 030 tạo các bảng rule/preset hóa đơn. |
+| 34 | [034_nova_branding.sql](034_nova_branding.sql) | Đổi tên thương hiệu trong mô tả khảo sát và cập nhật mã voucher mẫu thành NOVA10. | Cần migration 029 và các bảng nền `survey_definitions`, `store_vouchers`, `orders`. |
 
 Migration 020 xóa dữ liệu nghiệp vụ trong các bảng đã gỡ. Nhật ký kiểm toán tổng quát trong `audit_logs` được giữ nguyên để tra cứu các bản ghi lịch sử, kể cả loại entity CARE/TICKET cũ.
 

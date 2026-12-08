@@ -1,4 +1,4 @@
--- Dữ liệu mẫu cho website thời trang nam ANH LỚN SHOP.
+-- Dữ liệu mẫu cho website thời trang nam NOVA.
 -- Mật khẩu tài khoản mẫu là: password
 -- CHỈ dùng cho local/demo; tuyệt đối không chạy seed này trên production.
 -- Nếu lỡ nạp vào production, phải đổi mật khẩu của tất cả tài khoản mẫu ngay.
@@ -353,16 +353,16 @@ SET password_hash = '$2a$10$5e3JotDKvazJWuvExc/S3.FsD54I6dk65pTa4uk/TjYSt.YfenXm
 WHERE lower(email) = 'khachhang@example.com';
 
 INSERT INTO survey_definitions(title, description, status, starts_at)
-SELECT 'Gu thời trang của bạn', 'Trả lời nhanh để ANH LỚN SHOP gợi ý những món đồ hợp với bạn hơn.', 'PUBLISHED', now()
+SELECT 'Gu thời trang của bạn', 'Trả lời nhanh để NOVA gợi ý những món đồ hợp với bạn hơn.', 'PUBLISHED', now()
 WHERE NOT EXISTS (SELECT 1 FROM survey_definitions WHERE title = 'Gu thời trang của bạn');
 
 UPDATE survey_definitions
-SET description = 'Trả lời nhanh để ANH LỚN SHOP gợi ý những món đồ hợp với bạn hơn.'
+SET description = 'Trả lời nhanh để NOVA gợi ý những món đồ hợp với bạn hơn.'
 WHERE title = 'Gu thời trang của bạn';
 
 INSERT INTO store_vouchers(code, discount_type, discount_value, min_order_amount, usage_limit, active)
-SELECT 'ANHLON10', 'PERCENTAGE', 10, 300000, 500, TRUE
-WHERE NOT EXISTS (SELECT 1 FROM store_vouchers WHERE code = 'ANHLON10');
+SELECT 'NOVA10', 'PERCENTAGE', 10, 300000, 500, TRUE
+WHERE NOT EXISTS (SELECT 1 FROM store_vouchers WHERE code = 'NOVA10');
 
 INSERT INTO survey_questions(survey_id, text, type, display_order, options_json, required)
 SELECT s.id, q.text, q.type, q.display_order, q.options_json, TRUE
@@ -398,7 +398,7 @@ SELECT campaign.id, voucher.id, 10
 FROM promotion_campaigns campaign
 CROSS JOIN store_vouchers voucher
 WHERE campaign.campaign_code = 'DEMO-CTKM-01'
-  AND voucher.code = 'ANHLON10'
+  AND voucher.code = 'NOVA10'
 ON CONFLICT (campaign_id, voucher_id) DO NOTHING;
 
 -- Default address for the sample customer.

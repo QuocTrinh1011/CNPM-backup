@@ -14,7 +14,7 @@
 
 - Preserve all existing customer routes, API endpoints, request/response contracts, and business behavior.
 - Keep the project's brand, copy, product data, and image sources; use ICONDENIM as a layout/interaction reference and do not copy its logo, campaign art, product photos, or site copy.
-- Preserve the light/dark themes and local-storage key `anh-lon-shop-theme`.
+- Preserve the storefront theme selection.
 - Verify desktop at 1440×900 and mobile at 390×844.
 - Keep styles scoped to the storefront; do not alter Admin or Manager portals, backend, database, or Electron shell.
 - Add no dependencies and no new test files. Use existing tests and visual checks; ask before adding tests if a real behavior gap appears.
@@ -64,7 +64,7 @@
 - [ ] Capture the shell's current accessible names and theme toggle behavior from existing tests.
 - [ ] Restyle the announcement strip, wordmark, desktop navigation, search, account actions, and cart action. Keep each action wired to the existing callback.
 - [ ] Restyle the mobile menu/drawer, bottom navigation, and footer. Preserve login gating and navigation destinations.
-- [ ] Keep the theme toggle and `anh-lon-shop-theme` storage key unchanged.
+- [ ] Keep the theme toggle and its storage key unchanged.
 - [ ] Run `npm test -- App.test.jsx customer-pages.test.jsx portal-redesign.test.js`, `npm run build`, and `npm run lint` from `frontend/`; compare the home and catalog screenshots at both viewport sizes.
 - [ ] Commit as `refactor(storefront): redesign shared customer shell`.
 

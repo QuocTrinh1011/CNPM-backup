@@ -1,5 +1,5 @@
 import React from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { QuantityControl } from '../QuantityControl';
 
 export function ProductPurchaseActions({
   page,
@@ -11,6 +11,17 @@ export function ProductPurchaseActions({
   purchasing,
   purchase,
 }) {
+  const quantityControl = (
+    <QuantityControl
+      className="product-quantity-control"
+      subject="sản phẩm"
+      quantity={quantity}
+      stock={product.stock}
+      onUpdate={setQuantity}
+      busy={purchasing}
+      live
+    />
+  );
   const addButton = (
     <button
       type="button"
@@ -47,49 +58,13 @@ export function ProductPurchaseActions({
     <>
       {quickView ? (
         <div className="quick-view-purchase-row">
-          <div className="quantity product-quantity-control" aria-label={`Số lượng ${quantity}`}>
-            <button
-              type="button"
-              aria-label="Giảm số lượng sản phẩm"
-              disabled={quantity <= 1}
-              onClick={() => setQuantity((current) => Math.max(1, current - 1))}
-            >
-              <Minus size={17} />
-            </button>
-            <span>{quantity}</span>
-            <button
-              type="button"
-              aria-label="Tăng số lượng sản phẩm"
-              disabled={quantity >= product.stock}
-              onClick={() => setQuantity((current) => Math.min(product.stock, current + 1))}
-            >
-              <Plus size={17} />
-            </button>
-          </div>
+          {quantityControl}
           {purchaseIntent === 'buy' ? buyButton : addButton}
         </div>
       ) : page ? (
         <div className="product-page-purchase">
           <div className="product-page-purchase-row">
-            <div className="quantity product-quantity-control" aria-label={`Số lượng ${quantity}`}>
-              <button
-                type="button"
-                aria-label="Giảm số lượng sản phẩm"
-                disabled={quantity <= 1}
-                onClick={() => setQuantity((current) => Math.max(1, current - 1))}
-              >
-                <Minus size={17} />
-              </button>
-              <span>{quantity}</span>
-              <button
-                type="button"
-                aria-label="Tăng số lượng sản phẩm"
-                disabled={quantity >= product.stock}
-                onClick={() => setQuantity((current) => Math.min(product.stock, current + 1))}
-              >
-                <Plus size={17} />
-              </button>
-            </div>
+            {quantityControl}
             {addButton}
           </div>
           <small className="product-stock-count">Còn {product.stock} sản phẩm trong kho</small>
@@ -101,25 +76,7 @@ export function ProductPurchaseActions({
             <label>
               SỐ LƯỢNG <b>{quantity}</b>
             </label>
-            <div className="quantity product-quantity-control">
-              <button
-                type="button"
-                aria-label="Giảm số lượng sản phẩm"
-                disabled={quantity <= 1}
-                onClick={() => setQuantity((current) => Math.max(1, current - 1))}
-              >
-                <Minus size={17} />
-              </button>
-              <span>{quantity}</span>
-              <button
-                type="button"
-                aria-label="Tăng số lượng sản phẩm"
-                disabled={quantity >= product.stock}
-                onClick={() => setQuantity((current) => Math.min(product.stock, current + 1))}
-              >
-                <Plus size={17} />
-              </button>
-            </div>
+            {quantityControl}
             <small>Còn {product.stock} sản phẩm trong kho</small>
           </div>
           <div className="product-modal-actions">

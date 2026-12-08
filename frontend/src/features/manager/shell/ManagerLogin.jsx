@@ -24,7 +24,7 @@ export function AdminLogin({ theme, onAuthenticated, onNotice, error }) {
         <div className="admin-mark">
           AL<span>MANAGER</span>
         </div>
-        <span className="admin-eyebrow">ANH LỚN SHOP / PRIVATE AREA</span>
+        <span className="admin-eyebrow">NOVA / PRIVATE AREA</span>
         <h1>
           Không gian
           <br />

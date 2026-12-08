@@ -2,7 +2,7 @@
 
 ## Goal
 
-Package the existing ANH LỚN SHOP React application as one Windows desktop client that can open the User, Admin, and Manager portals and connect to the existing Spring Boot API.
+Package the existing NOVA React application as one Windows desktop client that can open the User, Admin, and Manager portals and connect to the existing Spring Boot API.
 
 ## Decisions
 

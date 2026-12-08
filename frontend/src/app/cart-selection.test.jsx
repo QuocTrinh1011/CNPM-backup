@@ -38,6 +38,24 @@ const items = [
 ];
 beforeEach(() => sessionStorage.clear());
 afterEach(cleanup);
+
+it('saves a typed cart quantity once and restores an empty input without deleting the line', () => {
+  const onUpdate = vi.fn();
+  render(<CartDrawer page cart={summarizeCart(items)} onUpdate={onUpdate} />);
+  const input = screen.getByRole('textbox', { name: 'Số lượng Áo Đen M' });
+
+  input.focus();
+  fireEvent.change(input, { target: { value: '12' } });
+  expect(onUpdate).not.toHaveBeenCalled();
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(onUpdate).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ size: 'M' }), 8);
+
+  fireEvent.change(input, { target: { value: '' } });
+  fireEvent.blur(input);
+  expect(onUpdate).toHaveBeenCalledTimes(1);
+  expect(input.value).toBe('2');
+});
+
 it.each([0, 698999, 699000, 699001, 1400000])(
   'does not advertise free shipping at subtotal %i in either cart layout',
   (total) => {

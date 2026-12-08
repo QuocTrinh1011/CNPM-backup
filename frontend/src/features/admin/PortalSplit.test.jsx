@@ -546,7 +546,7 @@ it.each(['getItem', 'setItem'])('keeps the sidebar usable when %s fails', async 
   }
 });
 
-it('adds the saved organization and security panels alongside current reports', async () => {
+it('shows current reports and security without the static organization panel', async () => {
   window.history.replaceState({}, '', '/admin');
   adminRefreshSession.mockResolvedValue({ admin: { email: 'admin@test.vn' } });
   mockAdminDashboard({
@@ -559,9 +559,9 @@ it('adds the saved organization and security panels alongside current reports', 
     employeeActivities: [],
   });
   render(<SystemAdminApp />);
-  expect(await screen.findByRole('heading', { name: /Sơ đồ Cơ cấu Tổ chức/ })).toBeTruthy();
-  expect(screen.getByText('Chính sách an toàn thông tin')).toBeTruthy();
   expect(await screen.findByRole('heading', { name: 'Tổng thu chi' })).toBeTruthy();
+  expect(screen.getByText('Chính sách an toàn thông tin')).toBeTruthy();
+  expect(screen.queryByRole('heading', { name: /Sơ đồ Cơ cấu Tổ chức/ })).toBeNull();
 });
 
 it('shows saved preferences for account rows', async () => {
@@ -584,13 +584,19 @@ it('shows saved preferences for account rows', async () => {
   expect(await screen.findByText('Saved local preference')).toBeTruthy();
 });
 
-it('renders dynamic admin charts, switches report periods, and shows customer totals for the year', async () => {
+it('renders dynamic admin charts and breaks down customer purchases by quarter, month, and year', async () => {
   window.history.replaceState({}, '', '/admin');
   adminRefreshSession.mockResolvedValue({ admin: { email: 'admin@test.vn' } });
   adminApi.mockImplementation(async (url) => {
     if (url.startsWith('/api/admin/reports/matrix')) {
+      const mode = new URLSearchParams(url.split('?')[1]).get('mode');
+      const columns = {
+        quarter: ['Q1', 'Q2', 'Q3', 'Q4'],
+        month: Array.from({ length: 12 }, (_, index) => `T${index + 1}`),
+        year: ['2023', '2024', '2025', '2026'],
+      }[mode];
       return {
-        columns: ['Q1', 'Q2', 'Q3', 'Q4'],
+        columns,
         availableYears: [2026],
         finance: {
           income: [1000, 0, 0, 0],
@@ -602,6 +608,25 @@ it('renders dynamic admin charts, switches report periods, and shows customer to
         },
         products: [],
         employees: [],
+        customers: [
+          {
+            id: 5,
+            name: 'Khách Quý 2',
+            subLabel: 'q2@test.vn',
+            counts: [0, 3],
+            amounts: [0, 900000],
+            totalCount: 3,
+            totalAmount: 900000,
+          },
+          {
+            id: 6,
+            name: 'Khách Quý 1',
+            counts: [1],
+            amounts: [150000],
+            totalCount: 1,
+            totalAmount: 150000,
+          },
+        ],
       };
     }
     return {
@@ -659,8 +684,26 @@ it('renders dynamic admin charts, switches report periods, and shows customer to
   expect(screen.queryByLabelText('Chọn quý thống kê')).toBeNull();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Khách hàng' }));
-  expect(await screen.findByText('Khách Quý 2')).toBeTruthy();
-  expect(
-    screen.getByText(/Xếp hạng theo tổng giá trị đơn hàng hợp lệ trong kỳ: Năm \d{4}/),
-  ).toBeTruthy();
+  const quarterlyTable = await screen.findByRole('table', { name: 'Thống kê khách hàng theo quý' });
+  expect(within(quarterlyTable).getByRole('columnheader', { name: 'Q2' })).toBeTruthy();
+  expect(within(quarterlyTable).getByText('q2@test.vn')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Số đơn', exact: true }));
+  expect(screen.getByLabelText('Khách Quý 2 Q2: 3 đơn')).toBeTruthy();
+  fireEvent.click(within(quarterlyTable).getByRole('button', { name: 'Xem biểu đồ Khách Quý 1' }));
+  expect(screen.getByLabelText('Khách Quý 1 Q1: 1 đơn')).toBeTruthy();
+  expect(screen.queryByLabelText('Khách Quý 2 Q2: 3 đơn')).toBeNull();
+  expect(within(quarterlyTable).getByText('Khách Quý 2')).toBeTruthy();
+  fireEvent.change(screen.getByRole('combobox', { name: 'Xem biểu đồ' }), {
+    target: { value: '' },
+  });
+  expect(screen.getByLabelText('Khách Quý 2 Q2: 3 đơn')).toBeTruthy();
+
+  for (const [button, mode, column] of [
+    ['Tháng', 'tháng', 'T12'],
+    ['Năm', 'năm', '2023'],
+  ]) {
+    fireEvent.click(screen.getByRole('button', { name: button, exact: true }));
+    const table = await screen.findByRole('table', { name: `Thống kê khách hàng theo ${mode}` });
+    expect(within(table).getByRole('columnheader', { name: column })).toBeTruthy();
+  }
 });

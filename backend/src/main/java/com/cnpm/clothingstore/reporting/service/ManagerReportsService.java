@@ -219,6 +219,7 @@ public class ManagerReportsService {
         List<BigDecimal> incomes = new ArrayList<>(bucketKeys.size());
         List<BigDecimal> expenses = new ArrayList<>(bucketKeys.size());
         List<BigDecimal> profits = new ArrayList<>(bucketKeys.size());
+
         BigDecimal totalIncome = BigDecimal.ZERO;
         BigDecimal totalExpense = BigDecimal.ZERO;
         for (int key : bucketKeys) {
@@ -241,8 +242,38 @@ public class ManagerReportsService {
 
         List<MatrixRow> products = matrixProducts(bucketKeys, incomeBucket, args);
         List<MatrixRow> employees = matrixEmployees(bucketKeys, expenseBucket, args);
+        List<MatrixRow> customers = matrixCustomers(bucketKeys, incomeBucket, args);
         return new AdminMatrixReport(
-                mode, year, columns, availableYears(year), finance, products, employees);
+                mode, year, columns, availableYears(year), finance, products, employees, customers);
+    }
+
+    private List<MatrixRow> matrixCustomers(
+            List<Integer> bucketKeys, String bucketExpr, Map<String, Object> args) {
+        String sql =
+                "SELECT c.customer_id, c.full_name, c.email, "
+                        + bucketExpr
+                        + " AS bucket, COUNT(*) AS cnt, SUM(o.total_amount) AS amount "
+                        + "FROM orders o JOIN customers c ON c.customer_id = o.customer_id "
+                        + "WHERE "
+                        + ORDER_PERIOD
+                        + " GROUP BY c.customer_id, c.full_name, c.email, bucket";
+        Map<Long, MatrixAccumulator> grouped = new LinkedHashMap<>();
+        for (Map<String, Object> row : db.queryForList(sql, args)) {
+            long id = number(row.get("customer_id"));
+            MatrixAccumulator customer =
+                    grouped.computeIfAbsent(
+                            id,
+                            key -> new MatrixAccumulator(
+                                    key, string(row.get("full_name")), string(row.get("email"))));
+            int bucket = Math.toIntExact(number(row.get("bucket")));
+            customer.add(bucket, decimal(row.get("amount")), number(row.get("cnt")));
+        }
+        return grouped.values().stream()
+                .map(customer -> customer.toRow(bucketKeys))
+                .sorted(Comparator.comparing(MatrixRow::totalAmount).reversed()
+                        .thenComparing(Comparator.comparingLong(MatrixRow::totalCount).reversed())
+                        .thenComparing(MatrixRow::id))
+                .toList();
     }
 
     private List<MatrixRow> matrixProducts(
@@ -817,7 +848,8 @@ public class ManagerReportsService {
             List<Integer> availableYears,
             FinanceMatrix finance,
             List<MatrixRow> products,
-            List<MatrixRow> employees) {}
+            List<MatrixRow> employees,
+            List<MatrixRow> customers) {}
 
     public record ProductQuarterCell(
             int year, int quarter, long quantitySold, BigDecimal totalRevenue) {}

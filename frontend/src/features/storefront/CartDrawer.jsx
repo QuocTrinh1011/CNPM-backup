@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { ArrowUpRight, Minus, PackageOpen, Plus, Trash2, X } from 'lucide-react';
+import { ArrowUpRight, PackageOpen, Trash2, X } from 'lucide-react';
+import { QuantityControl } from './QuantityControl';
 import { canBuyLine, cartLineKey } from './cart-selection';
 import { imageSrc, money, protectImage } from '../../shared/utils/storefront-display';
 
@@ -86,32 +87,17 @@ export function CartDrawer({
                         : 'Sản phẩm đã hết hàng.'}
                     </small>
                   )}
-                  <div className="quantity">
-                    <button
-                      type="button"
-                      aria-label={`Giảm số lượng ${item.name}`}
-                      disabled={updatingKeys.includes(
-                        `${item.productId}|${item.size || ''}|${item.color || ''}`,
-                      )}
-                      onClick={() => onUpdate(item, item.quantity - 1)}
-                    >
-                      <Minus size={15} />
-                    </button>
-                    <span>{item.quantity}</span>
-                    <button
-                      type="button"
-                      aria-label={`Tăng số lượng ${item.name}`}
-                      disabled={
-                        item.quantity >= item.stock ||
-                        updatingKeys.includes(
-                          `${item.productId}|${item.size || ''}|${item.color || ''}`,
-                        )
-                      }
-                      onClick={() => onUpdate(item, item.quantity + 1)}
-                    >
-                      <Plus size={15} />
-                    </button>
-                  </div>
+                  <QuantityControl
+                    subject={[item.name, item.color, item.size].filter(Boolean).join(' ')}
+                    quantity={item.quantity}
+                    stock={item.stock}
+                    onUpdate={(quantity) => onUpdate(item, quantity)}
+                    busy={updatingKeys.includes(
+                      `${item.productId}|${item.size || ''}|${item.color || ''}`,
+                    )}
+                    iconSize={15}
+                    allowRemoval
+                  />
                 </div>
                 <strong>{money(item.lineTotal)}</strong>
                 <button

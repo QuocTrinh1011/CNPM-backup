@@ -167,7 +167,7 @@
 
 - [x] **Step 1: Implement a storefront layout inspired by the reference shopping patterns**
 
-  Use ANH LỚN SHOP's current brand tokens and content. Present a clear site header, category/collection entry points, an image-led product grid with prices, a responsive footer, and a product page with a gallery beside concise purchase details. Keep existing filters, pagination, and actions; make tap targets at least 44px and avoid horizontal overflow.
+  Use NOVA's current brand tokens and content. Present a clear site header, category/collection entry points, an image-led product grid with prices, a responsive footer, and a product page with a gallery beside concise purchase details. Keep existing filters, pagination, and actions; make tap targets at least 44px and avoid horizontal overflow.
 
 - [x] **Step 2: Add responsive and accessibility checks**
 

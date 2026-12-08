@@ -117,20 +117,28 @@ export function exportAdminReportToExcel({
   ];
 
   const customerRows = [
-    row([cell(`TOP KHÁCH HÀNG MUA NHIỀU - ${periodText.toUpperCase()}`, 'String', 'Title')]),
+    row([cell(`KHÁCH HÀNG MUA NHIỀU - ${periodText.toUpperCase()}`, 'String', 'Title')]),
     row([]),
     row([
       cell('Họ tên', 'String', 'Header'),
       cell('Email', 'String', 'Header'),
-      cell('Số đơn', 'String', 'Header'),
+      ...columns.flatMap((col) => [
+        cell(`${col} - Tổng mua`, 'String', 'Header'),
+        cell(`${col} - Số đơn`, 'String', 'Header'),
+      ]),
       cell('Tổng chi tiêu (VND)', 'String', 'Header'),
+      cell('Tổng số đơn', 'String', 'Header'),
     ]),
-    ...(reportData?.topCustomers || []).map((c) =>
+    ...(matrixData?.customers || []).map((customer) =>
       row([
-        cell(c.fullName || ''),
-        cell(c.email || ''),
-        cell(c.orderCount || 0, 'Number'),
-        cell(c.totalSpent || 0, 'Number', 'Money'),
+        cell(customer.name || ''),
+        cell(customer.subLabel || ''),
+        ...columns.flatMap((_, idx) => [
+          cell(customer.amounts?.[idx] || 0, 'Number', 'Money'),
+          cell(customer.counts?.[idx] || 0, 'Number'),
+        ]),
+        cell(customer.totalAmount || 0, 'Number', 'Money'),
+        cell(customer.totalCount || 0, 'Number'),
       ]),
     ),
   ];

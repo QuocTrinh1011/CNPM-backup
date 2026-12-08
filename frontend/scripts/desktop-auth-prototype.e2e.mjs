@@ -8,7 +8,7 @@ import { startMockAuthBackend } from './mock-auth-backend.mjs';
 
 const frontendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const appMain = path.join(frontendDir, 'electron', 'main.mjs');
-const profileDir = await mkdtemp(path.join(os.tmpdir(), 'anh-lon-desktop-auth-'));
+const profileDir = await mkdtemp(path.join(os.tmpdir(), 'nova-desktop-auth-'));
 const backend = await startMockAuthBackend();
 
 async function launchApp() {

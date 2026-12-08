@@ -2,7 +2,7 @@
 
 ## Intent
 
-Refresh the customer storefront using the shopping patterns and product presentation seen on ICONDENIM, while keeping ANH LỚN SHOP's own identity and the existing checkout, account, cart, and order flows. Product photos should look like a coherent menswear catalog. Selecting a product color must immediately show that color's images.
+Refresh the customer storefront using the shopping patterns and product presentation seen on ICONDENIM, while keeping NOVA's own identity and the existing checkout, account, cart, and order flows. Product photos should look like a coherent menswear catalog. Selecting a product color must immediately show that color's images.
 
 Reference pages reviewed:
 

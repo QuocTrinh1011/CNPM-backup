@@ -85,7 +85,7 @@ export default function DesktopConfigScreen({
   return (
     <main className="desktop-config">
       <section className="desktop-config__card" aria-labelledby="desktop-config-title">
-        <p className="desktop-config__eyebrow">ANH LỚN SHOP · DESKTOP</p>
+        <p className="desktop-config__eyebrow">NOVA · DESKTOP</p>
         <h1 id="desktop-config-title">Kết nối máy chủ CRM</h1>
         <p className="desktop-config__description">
           Nhập địa chỉ backend Spring Boot để kết nối các cổng Khách hàng, Admin và Manager.

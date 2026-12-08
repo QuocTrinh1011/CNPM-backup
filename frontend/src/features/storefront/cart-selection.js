@@ -4,10 +4,13 @@ export const cartLineKey = (item) =>
   JSON.stringify([String(item.productId), (item.size || '').trim(), (item.color || '').trim()]);
 export const canBuyLine = (item) =>
   Number(item.quantity) > 0 && Number(item.stock) >= Number(item.quantity);
-const storageKey = (owner) => `anh-lon-cart-selection:${owner}`;
+const storageKey = (owner) => `nova-cart-selection:${owner}`;
+const legacyStorageKey = (owner) => `anh-lon-cart-selection:${owner}`;
 export function readSelection(owner) {
   try {
-    const data = JSON.parse(sessionStorage.getItem(storageKey(owner)));
+    const stored =
+      sessionStorage.getItem(storageKey(owner)) ?? sessionStorage.getItem(legacyStorageKey(owner));
+    const data = JSON.parse(stored);
     return Array.isArray(data?.known) && Array.isArray(data?.selected) ? data : null;
   } catch {
     return null;
@@ -16,6 +19,7 @@ export function readSelection(owner) {
 export function saveSelection(owner, value) {
   try {
     sessionStorage.setItem(storageKey(owner), JSON.stringify(value));
+    sessionStorage.removeItem(legacyStorageKey(owner));
   } catch {
     /* Selection still works in memory. */
   }

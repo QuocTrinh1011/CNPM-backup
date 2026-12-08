@@ -17,13 +17,19 @@ import {
 import { createRefreshCookieStore } from './refresh-cookie-store.mjs';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
-const appUserModelId = 'com.squirrel.AnhLonShopDesktop.AnhLonShop';
+const appUserModelId = 'com.squirrel.NOVADesktop.NOVA';
 const frontendDir = path.resolve(currentDir, '..');
 const distRoot = path.resolve(frontendDir, 'dist');
 const testFixture = process.argv.includes('--desktop-test-fixture');
 const testUserData = process.env.DESKTOP_E2E_USER_DATA;
 const testStartRoute = process.env.DESKTOP_E2E_START_ROUTE;
-if (testUserData) app.setPath('userData', testUserData);
+const legacyUserData = path.join(app.getPath('appData'), 'AnhLonShop');
+if (testUserData) {
+  app.setPath('userData', testUserData);
+} else if (!existsSync(app.getPath('userData')) && existsSync(legacyUserData)) {
+  // Reuse the existing profile so desktop settings and local data survive the rename.
+  app.setPath('userData', legacyUserData);
+}
 
 protocol.registerSchemesAsPrivileged([
   {

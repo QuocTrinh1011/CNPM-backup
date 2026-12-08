@@ -18,14 +18,7 @@ export default function AdminReportControls({
   activeReportTab,
   onReportTabChange,
   onReportTabKeyDown,
-  periodMode,
-  onPeriodChange,
-  selectedYear,
-  availableYears,
-  onYearChange,
-  exportDisabled,
-  onExport,
-  onPrint,
+  children,
 }) {
   return (
     <section className="admin-stat-panel admin-stat-report-controls" aria-label="Loại báo cáo">
@@ -50,53 +43,68 @@ export default function AdminReportControls({
           ))}
         </div>
       </div>
-      <div className="admin-stat-period-controls">
-        <div className="admin-stat-report-tabs-wrap">
-          <span className="admin-stat-eyebrow">XEM THEO KỲ</span>
-          <div className="admin-stat-period-modes" role="group" aria-label="Chọn kỳ thống kê">
-            {PERIOD_MODES.map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                className={`admin-stat-period-btn${periodMode === id ? ' is-active' : ''}`}
-                aria-pressed={periodMode === id}
-                onClick={() => onPeriodChange(id)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <label className="admin-stat-year-select">
-          <span className="admin-stat-eyebrow">{periodMode === 'year' ? 'ĐẾN NĂM' : 'NĂM'}</span>
-          <select
-            aria-label="Chọn năm thống kê"
-            value={selectedYear}
-            onChange={(event) => onYearChange(Number(event.target.value))}
-          >
-            {availableYears.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="admin-stat-export-actions" aria-label="Xuất báo cáo">
-          <button
-            type="button"
-            className="admin-stat-export-btn"
-            disabled={exportDisabled}
-            onClick={onExport}
-          >
-            <Download size={15} />
-            Xuất Excel
-          </button>
-          <button type="button" className="admin-stat-export-btn is-print" onClick={onPrint}>
-            <Printer size={15} />
-            In / Xuất PDF
-          </button>
+      {children}
+    </section>
+  );
+}
+
+export function AdminReportActions({
+  periodMode,
+  onPeriodChange,
+  selectedYear,
+  availableYears,
+  onYearChange,
+  exportDisabled,
+  onExport,
+  onPrint,
+}) {
+  return (
+    <div className="admin-stat-period-controls">
+      <div className="admin-stat-report-tabs-wrap">
+        <span className="admin-stat-eyebrow">XEM THEO KỲ</span>
+        <div className="admin-stat-period-modes" role="group" aria-label="Chọn kỳ thống kê">
+          {PERIOD_MODES.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`admin-stat-period-btn${periodMode === id ? ' is-active' : ''}`}
+              aria-pressed={periodMode === id}
+              onClick={() => onPeriodChange(id)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
-    </section>
+      <label className="admin-stat-year-select">
+        <span className="admin-stat-eyebrow">{periodMode === 'year' ? 'ĐẾN NĂM' : 'NĂM'}</span>
+        <select
+          aria-label="Chọn năm thống kê"
+          value={selectedYear}
+          onChange={(event) => onYearChange(Number(event.target.value))}
+        >
+          {availableYears.map((year) => (
+            <option key={year} value={year}>
+              {year}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="admin-stat-export-actions" aria-label="Xuất báo cáo">
+        <button
+          type="button"
+          className="admin-stat-export-btn"
+          disabled={exportDisabled}
+          onClick={onExport}
+        >
+          <Download size={15} />
+          Xuất Excel
+        </button>
+        <button type="button" className="admin-stat-export-btn is-print" onClick={onPrint}>
+          <Printer size={15} />
+          In / Xuất PDF
+        </button>
+      </div>
+    </div>
   );
 }

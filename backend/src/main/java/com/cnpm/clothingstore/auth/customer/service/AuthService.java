@@ -274,7 +274,7 @@ public class AuthService {
             try {
                 mail.send(
                         normalized,
-                        "ANH LỚN SHOP — Đặt lại mật khẩu",
+                        "NOVA — Đặt lại mật khẩu",
                         "Mở liên kết để đặt lại mật khẩu:\n"
                                 + link
                                 + "\n\nLiên kết có hiệu lực "

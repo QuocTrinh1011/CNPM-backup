@@ -34,7 +34,7 @@ public class NotificationService {
             events.publishEvent(
                     new TransactionalMail.OrderEmail(
                             customer.getEmail(),
-                            "ANH LỚN SHOP — " + title,
+                            "NOVA — " + title,
                             content + "\n\nXem đơn hàng: " + mail.link("/don-hang/" + orderId),
                             "notification-" + n.getId()));
     }

@@ -5,6 +5,7 @@ import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import App from './App';
 import { OrdersModal, OrderView } from '../features/customer/orders/CustomerOrders';
 import CheckoutPage from '../features/storefront/CheckoutPage';
+import { GUEST_CART_KEY } from '../features/storefront/cart/guest-cart-storage';
 import { api, refreshSession } from '../api/api';
 vi.mock('../api/api', async (original) => ({
   ...(await original()),
@@ -47,7 +48,7 @@ it.each(['THÊM VÀO GIỎ HÀNG', 'MUA NGAY'])(
     fireEvent.click(screen.getByRole('button', { name: action }));
     const dialog = await screen.findByRole('dialog');
     expect(
-      JSON.parse(localStorage.getItem('anh-lon-shop-guest-cart') || '{"items":[]}').items,
+      JSON.parse(localStorage.getItem(GUEST_CART_KEY) || '{"items":[]}').items,
     ).toHaveLength(0);
     expect(window.location.pathname).toBe('/');
     expect(
@@ -65,7 +66,7 @@ it.each(['THÊM VÀO GIỎ HÀNG', 'MUA NGAY'])(
       }),
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(JSON.parse(localStorage.getItem('anh-lon-shop-guest-cart')).items[0]).toMatchObject({
+    expect(JSON.parse(localStorage.getItem(GUEST_CART_KEY)).items[0]).toMatchObject({
       size: 'L',
       color: 'Trắng',
       quantity: 1,
@@ -106,7 +107,6 @@ it('defaults to light theme and keeps one shared product search', async () => {
 });
 it('keeps the storefront light and removes the theme toggle', async () => {
   localStorage.setItem('admin-theme', 'light');
-  localStorage.setItem('anh-lon-shop-theme', 'dark');
   const view = render(<App />);
   expect(view.container.querySelector('.site-shell').dataset.shopTheme).toBe('light');
   expect(screen.queryByLabelText(/Chuyển sang chế độ|Chuyển sang giao diện/)).toBeNull();

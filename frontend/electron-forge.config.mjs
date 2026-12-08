@@ -37,7 +37,7 @@ function ignoreUnlistedFiles(filePath) {
 export default {
   packagerConfig: {
     asar: true,
-    executableName: 'AnhLonShop',
+    executableName: 'NOVA',
     ignore: ignoreUnlistedFiles,
     overwrite: true,
   },
@@ -45,11 +45,11 @@ export default {
     {
       name: '@electron-forge/maker-squirrel',
       config: {
-        name: 'AnhLonShopDesktop',
-        authors: 'ANH LỚN SHOP',
-        description: 'Ứng dụng desktop Windows cho hệ thống CRM ANH LỚN SHOP',
+        name: 'NOVADesktop',
+        authors: 'NOVA',
+        description: 'Ứng dụng desktop Windows cho hệ thống CRM NOVA',
         noMsi: true,
-        setupExe: 'AnhLonShop-Setup.exe',
+        setupExe: 'NOVA-Setup.exe',
       },
     },
   ],

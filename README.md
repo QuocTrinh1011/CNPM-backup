@@ -1,4 +1,4 @@
-# ANH LỚN SHOP - Hệ thống bán hàng và vận hành cửa hàng
+# NOVA - Hệ thống bán hàng và vận hành cửa hàng
 
 Đồ án môn **Hệ thống thông tin doanh nghiệp**, xây dựng website bán thời trang nam cùng các chức năng hỗ trợ vận hành cửa hàng. Hệ thống hỗ trợ mua hàng, quản lý hồ sơ khách hàng, bán hàng, nhân sự, kho và báo cáo.
 

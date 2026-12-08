@@ -55,7 +55,7 @@ Only routes and capabilities that already exist in the project are in scope. Do 
 
 - Keep the current project wordmark, product/catalog data, and image resolver. Do not hotlink ICONDENIM assets.
 - Define visual tokens in the existing storefront CSS scope, not global `:root`, so styles cannot leak into Admin or Manager.
-- Preserve theme selection and the existing local-storage key `anh-lon-shop-theme`.
+- Preserve theme selection and its existing local-storage key.
 - Preserve accessible names, headings needed by tests, focus states, reduced-motion behavior, and keyboard operation.
 - At 1440×900, use a composed multi-column retail layout with an editorial home page and a readable catalog density.
 - At 390×844, keep primary navigation and purchase controls reachable, use an appropriate drawer or bottom navigation where the existing interaction supports it, and prevent horizontal overflow.

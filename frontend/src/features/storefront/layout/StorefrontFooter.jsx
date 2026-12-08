@@ -1,4 +1,7 @@
 import React from 'react';
+
+const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL?.trim();
+
 export default function StorefrontFooter({
   goHome,
   openCatalog,
@@ -23,9 +26,11 @@ export default function StorefrontFooter({
           <span>
             Hotline: <b>1900 6868</b> (8:30 – 22:00)
           </span>
-          <span>
-            Email: <b>cskh@anhlonshop.vn</b>
-          </span>
+          {supportEmail && (
+            <span>
+              Email: <b>{supportEmail}</b>
+            </span>
+          )}
         </div>
         <small>© 2026 NOVA SHOP. BẢO LƯU MỌI QUYỀN.</small>
       </div>

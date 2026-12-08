@@ -1,4 +1,3 @@
-import AdminOrganizationOverview from './AdminOrganizationOverview';
 import AdminSecurityOverview from './AdminSecurityOverview';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -17,7 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { adminApi } from '../../api/api';
-import AdminReportControls, { REPORT_TABS } from './AdminReportControls';
+import AdminReportControls, { AdminReportActions, REPORT_TABS } from './AdminReportControls';
 import { exportAdminReportToExcel } from './utils/exportAdminReport';
 import './styles/admin-dashboard.css';
 
@@ -116,8 +115,15 @@ function MultiViewDonutChart({ slices, totalNumber, centerValue, centerLabel, un
 }
 
 function ReportTable({ label, columns, rows, renderRow }) {
+  const isWide = columns.length > 8;
+
   return (
-    <div className="admin-stat-table-wrap">
+    <div
+      className={`admin-stat-table-wrap${isWide ? ' is-wide' : ''}`}
+      role={isWide ? 'region' : undefined}
+      aria-label={isWide ? `Cuộn ngang bảng ${label.toLowerCase()}` : undefined}
+      tabIndex={isWide ? 0 : undefined}
+    >
       <table aria-label={label}>
         <thead>
           <tr>
@@ -149,9 +155,9 @@ function PaginatedReportTable({
   renderRow,
   entityLabel,
   showAllRows = false,
+  pageSize = 4,
 }) {
   const [page, setPage] = useState(0);
-  const pageSize = 4;
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
   const visibleRows = showAllRows
@@ -191,26 +197,6 @@ function PaginatedReportTable({
         </nav>
       )}
     </>
-  );
-}
-
-function CustomerTable({ rows }) {
-  return (
-    <ReportTable
-      label="Khách hàng chi tiêu nhiều"
-      columns={['Khách hàng', 'Email', 'Số đơn', 'Tổng mua']}
-      rows={rows}
-      renderRow={(row) => (
-        <tr key={row.customerId}>
-          <td>
-            <strong>{row.fullName || 'Khách hàng'}</strong>
-          </td>
-          <td>{row.email || '—'}</td>
-          <td>{row.orderCount || 0}</td>
-          <td>{formatMoney(row.totalSpent)}</td>
-        </tr>
-      )}
-    />
   );
 }
 
@@ -285,143 +271,241 @@ function MatrixFinanceTable({ matrix, periodMode, year }) {
   );
 }
 
-const TOP_PRODUCT_LIMIT = 5;
-const HOT_PRODUCT_COLORS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'];
+const ENTITY_REPORTS = {
+  products: {
+    entity: 'sản phẩm',
+    heading: 'Thống kê sản phẩm',
+    chartSubject: 'sản phẩm bán chạy',
+    amount: 'Doanh thu',
+    count: 'Số lượng',
+    unit: 'sp',
+    icon: Package,
+  },
+  customers: {
+    entity: 'khách hàng',
+    heading: 'Thống kê khách hàng',
+    chartSubject: 'khách hàng mua nhiều',
+    amount: 'Tổng mua',
+    count: 'Số đơn',
+    unit: 'đơn',
+    icon: Users,
+  },
+  employees: {
+    entity: 'nhân viên',
+    heading: 'Thống kê nhân viên',
+    chartSubject: 'nhân viên nhập kho',
+    amount: 'Chi phí nhập',
+    count: 'Số phiếu',
+    unit: 'phiếu',
+    icon: Users,
+  },
+};
 
-function TopProductsChart({ products, columns, periodMode, year }) {
-  const [metric, setMetric] = useState('revenue');
-  const safeColumns = columns?.length
-    ? columns
-    : periodMode === 'month'
-      ? Array.from({ length: 12 }, (_, index) => `T${index + 1}`)
-      : periodMode === 'year'
-        ? [String(year - 3), String(year - 2), String(year - 1), String(year)]
-        : ['Q1', 'Q2', 'Q3', 'Q4'];
+const TOP_LIMIT = 5;
+const CHART_COLORS = ['#0ea5e9', '#f59e0b', '#10b981', '#8b5cf6', '#ec4899'];
 
-  const topProducts = useMemo(() => {
-    const list = [...(products || [])];
-    list.sort((a, b) =>
-      metric === 'quantity'
-        ? (Number(b.totalCount) || 0) - (Number(a.totalCount) || 0)
-        : (Number(b.totalAmount) || 0) - (Number(a.totalAmount) || 0),
-    );
-    return list.slice(0, TOP_PRODUCT_LIMIT);
-  }, [products, metric]);
-
-  const maxValue = Math.max(
-    1,
-    ...topProducts.flatMap((item) =>
-      safeColumns.map((_, colIndex) =>
-        metric === 'quantity'
-          ? Number(item.counts?.[colIndex]) || 0
-          : Number(item.amounts?.[colIndex]) || 0,
-      ),
-    ),
-  );
-
-  const periodHeading =
-    periodMode === 'year'
-      ? `4 năm (${safeColumns[0]}–${safeColumns[safeColumns.length - 1]})`
-      : `${PERIOD_MODE_LABELS[periodMode]} (${year})`;
-  const chartTitle = `Biểu đồ cột Top ${TOP_PRODUCT_LIMIT} sản phẩm bán chạy ${periodHeading}`;
+function TopReportChart({ rows, columns, periodMode, labels, metric, onMetricChange, selected }) {
+  const quantityMode = metric === 'quantity';
+  const seriesKey = quantityMode ? 'counts' : 'amounts';
+  const activeLabel = quantityMode ? labels.count : labels.amount;
+  const chartTitle = `${activeLabel} ${PERIOD_MODE_LABELS[periodMode]}`;
+  const peak = Math.max(1, ...rows.flatMap((item) => item[seriesKey] || []));
+  const step = Math.ceil(peak / 4);
+  const maxValue = step * 4;
+  const ticks = [4, 3, 2, 1, 0].map((value) => value * step);
+  const totalQuantity = rows.reduce((sum, item) => sum + (Number(item.totalCount) || 0), 0);
+  const totalAmount = rows.reduce((sum, item) => sum + (Number(item.totalAmount) || 0), 0);
 
   return (
-    <div className="admin-hot-products-chart">
-      <div className="admin-stat-trend-heading">
+    <div className="admin-stat-panel admin-hot-products-chart">
+      <div className="admin-report-chart-header">
         <div>
-          <BarChart3 size={17} />
-          <strong>{chartTitle}</strong>
-          <span>{metric === 'revenue' ? 'Xếp theo doanh thu' : 'Xếp theo số lượng bán'}</span>
+          <h3>{chartTitle}</h3>
+          <p>{selected?.name || `Top ${TOP_LIMIT} ${labels.chartSubject}`}</p>
         </div>
         <div
           className="admin-stat-period-modes"
           role="group"
-          aria-label="Tiêu chí biểu đồ sản phẩm"
+          aria-label={`Tiêu chí biểu đồ ${labels.entity}`}
         >
-          <button
-            type="button"
-            className={`admin-stat-period-btn${metric === 'revenue' ? ' is-active' : ''}`}
-            aria-pressed={metric === 'revenue'}
-            onClick={() => setMetric('revenue')}
-          >
-            Doanh thu
-          </button>
-          <button
-            type="button"
-            className={`admin-stat-period-btn${metric === 'quantity' ? ' is-active' : ''}`}
-            aria-pressed={metric === 'quantity'}
-            onClick={() => setMetric('quantity')}
-          >
-            Số lượng
-          </button>
+          {[
+            ['revenue', labels.amount],
+            ['quantity', labels.count],
+          ].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={`admin-stat-period-btn${metric === value ? ' is-active' : ''}`}
+              aria-pressed={metric === value}
+              onClick={() => onMetricChange(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="admin-report-chart-totals">
+        <div>
+          <span>{labels.count}</span>
+          <strong>
+            {totalQuantity.toLocaleString('vi-VN')} {labels.unit}
+          </strong>
+        </div>
+        <div>
+          <span>{labels.amount}</span>
+          <strong>{formatMoney(totalAmount)}</strong>
         </div>
       </div>
 
-      {topProducts.length === 0 ? (
-        <p className="admin-stat-empty">Chưa có dữ liệu bán hàng trong kỳ này.</p>
+      {!rows.length ? (
+        <p className="admin-stat-empty">Chưa có dữ liệu trong kỳ này.</p>
       ) : (
         <>
-          <div className="admin-hot-legend">
-            {topProducts.map((item, index) => (
+          <div className="admin-stat-chart-scroll">
+            <div className="admin-report-chart-plot" role="img" aria-label={chartTitle}>
+              <div className="admin-report-chart-axis" aria-hidden="true">
+                {ticks.map((tick) => (
+                  <span key={tick}>
+                    {quantityMode ? tick.toLocaleString('vi-VN') : formatCompactMoney(tick)}
+                  </span>
+                ))}
+              </div>
+              <div
+                className={`admin-hot-col-chart${columns.length > 4 ? ' is-many-periods' : ''}`}
+                style={{ '--hot-group-count': columns.length }}
+              >
+                {columns.map((column, columnIndex) => (
+                  <div className="admin-hot-col-group" key={column}>
+                    <div className="admin-hot-col-bars">
+                      {rows.map((item, index) => {
+                        const value = Number(item[seriesKey]?.[columnIndex]) || 0;
+                        const formatted = quantityMode
+                          ? `${value.toLocaleString('vi-VN')} ${labels.unit}`
+                          : formatMoney(value);
+
+                        return (
+                          <div
+                            key={item.id ?? index}
+                            className="admin-hot-col-bar"
+                            style={{
+                              height: `${(value / maxValue) * 100}%`,
+                              backgroundColor: CHART_COLORS[index],
+                            }}
+                            title={`${item.name} (${column}): ${formatted}`}
+                            aria-label={`${item.name} ${column}: ${formatted}`}
+                          />
+                        );
+                      })}
+                    </div>
+                    <span className="admin-hot-col-label">{column}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="admin-hot-legend" aria-label="Chú giải biểu đồ">
+            {rows.map((item, index) => (
               <span key={item.id ?? index} className="admin-hot-legend-item">
-                <i style={{ backgroundColor: HOT_PRODUCT_COLORS[index] }} />
-                <b>
-                  #{index + 1} {item.name}
-                </b>
-                <small>
-                  {metric === 'quantity'
-                    ? `${Number(item.totalCount || 0).toLocaleString('vi-VN')} sp`
-                    : formatCompactMoney(Number(item.totalAmount) || 0)}
-                </small>
+                <i aria-hidden="true" style={{ backgroundColor: CHART_COLORS[index] }} />
+                {item.name}
               </span>
             ))}
-          </div>
-          <div className="admin-stat-chart-scroll">
-            <div
-              className="admin-hot-col-chart"
-              style={{
-                '--hot-group-count': safeColumns.length,
-                '--hot-product-count': topProducts.length,
-              }}
-              role="img"
-              aria-label={chartTitle}
-            >
-              {safeColumns.map((colLabel, colIndex) => (
-                <div className="admin-hot-col-group" key={colLabel}>
-                  <div className="admin-hot-col-bars">
-                    {topProducts.map((item, itemIndex) => {
-                      const val =
-                        metric === 'quantity'
-                          ? Number(item.counts?.[colIndex]) || 0
-                          : Number(item.amounts?.[colIndex]) || 0;
-                      const heightPct =
-                        val > 0 ? Math.max(4, Math.round((val / maxValue) * 100)) : 0;
-                      const formatted =
-                        metric === 'quantity'
-                          ? `${val.toLocaleString('vi-VN')} sp`
-                          : formatMoney(val);
-                      return (
-                        <div
-                          key={item.id ?? itemIndex}
-                          className="admin-hot-col-bar"
-                          style={{
-                            height: `${heightPct}%`,
-                            backgroundColor: HOT_PRODUCT_COLORS[itemIndex],
-                          }}
-                          title={`${item.name} (${colLabel}): ${formatted}`}
-                          aria-label={`${item.name} ${colLabel}: ${formatted}`}
-                        />
-                      );
-                    })}
-                  </div>
-                  <span className="admin-hot-col-label">{colLabel}</span>
-                </div>
-              ))}
-            </div>
           </div>
         </>
       )}
     </div>
+  );
+}
+
+function EntityReport({
+  kind,
+  matrix,
+  periodMode,
+  periodLabel,
+  isPrinting,
+  loading,
+  error,
+  onRetry,
+  controls,
+}) {
+  const labels = ENTITY_REPORTS[kind];
+  const Icon = labels.icon;
+  const [metric, setMetric] = useState(kind === 'products' ? 'quantity' : 'revenue');
+  const [selection, setSelection] = useState('');
+  const sortedRows = useMemo(() => {
+    const rows = [...(matrix?.[kind] || [])];
+    const totalKey = metric === 'quantity' ? 'totalCount' : 'totalAmount';
+    return rows.sort((a, b) => (Number(b[totalKey]) || 0) - (Number(a[totalKey]) || 0));
+  }, [matrix, kind, metric]);
+  const selected = sortedRows.find((row) => row.id != null && String(row.id) === selection);
+  const topRows = selected && !isPrinting ? [selected] : sortedRows.slice(0, TOP_LIMIT);
+  const title = `${labels.heading} ${PERIOD_MODE_LABELS[periodMode]}`;
+
+  return (
+    <section className="admin-report-split" aria-label={title}>
+      <div className="admin-stat-panel admin-report-table-card">
+        <div className="admin-stat-heading">
+          <div>
+            <h2>{title}</h2>
+            <p>
+              {periodLabel} · Xếp theo{' '}
+              {(metric === 'quantity' ? labels.count : labels.amount).toLowerCase()}
+            </p>
+          </div>
+          <Icon size={20} />
+        </div>
+        {controls}
+        <ReportTableState
+          loading={loading}
+          error={error}
+          loadingMessage={`Đang tổng hợp thống kê ${labels.entity}...`}
+          onRetry={onRetry}
+        />
+        {!loading && !error && matrix && (
+          <>
+            {sortedRows.length > 0 && (
+              <label className="admin-report-series-filter admin-stat-year-select">
+                <span>Xem biểu đồ</span>
+                <select
+                  value={selected ? selection : ''}
+                  onChange={(event) => setSelection(event.target.value)}
+                >
+                  <option value="">Tất cả (Top 5)</option>
+                  {sortedRows
+                    .filter((row) => row.id != null)
+                    .map((row) => (
+                      <option key={row.id} value={row.id}>
+                        {row.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
+            <MatrixEntityTable
+              label={title}
+              entityColumn={labels.entity.toUpperCase()}
+              rows={sortedRows}
+              columns={matrix.columns}
+              countLabel={labels.unit}
+              entityLabel={labels.entity}
+              showAllRows={isPrinting}
+              onChartSelect={(row) => setSelection(String(row.id))}
+            />
+          </>
+        )}
+      </div>
+      {!loading && !error && matrix && (
+        <TopReportChart
+          rows={topRows}
+          columns={matrix.columns}
+          periodMode={periodMode}
+          labels={labels}
+          metric={metric}
+          onMetricChange={setMetric}
+          selected={isPrinting ? null : selected}
+        />
+      )}
+    </section>
   );
 }
 
@@ -433,20 +517,32 @@ function MatrixEntityTable({
   countLabel,
   entityLabel,
   showAllRows = false,
+  onChartSelect,
 }) {
   const safeColumns = columns?.length ? columns : ['Q1', 'Q2', 'Q3', 'Q4'];
   return (
     <PaginatedReportTable
       label={label}
-      columns={[entityColumn, ...safeColumns, 'TC']}
+      columns={[entityColumn, ...safeColumns, 'TỔNG CỘNG']}
       rows={rows || []}
       entityLabel={entityLabel}
       showAllRows={showAllRows}
+      pageSize={5}
       renderRow={(row, index) => (
         <tr key={row.id ?? `row-${index}`}>
           <td className="admin-quarterly-entity">
             <strong>{row.name || 'Không xác định'}</strong>
             {row.subLabel ? <small>{row.subLabel}</small> : null}
+            {onChartSelect && row.id != null && !showAllRows && (
+              <button
+                type="button"
+                className="admin-report-chart-link"
+                aria-label={`Xem biểu đồ ${row.name}`}
+                onClick={() => onChartSelect(row)}
+              >
+                Xem biểu đồ
+              </button>
+            )}
           </td>
           {safeColumns.map((col, colIndex) => (
             <td key={col}>
@@ -845,6 +941,18 @@ export default function AdminDashboard({ session, go, managerUrl }) {
     periodMode === 'year'
       ? `4 năm (${selectedYear - 3}–${selectedYear})`
       : `Năm ${selectedYear} (${PERIOD_MODE_LABELS[periodMode]})`;
+  const reportActions = (
+    <AdminReportActions
+      periodMode={periodMode}
+      onPeriodChange={setPeriodMode}
+      selectedYear={selectedYear}
+      availableYears={availableYears}
+      onYearChange={setSelectedYear}
+      exportDisabled={!canExportReport}
+      onExport={handleExportReport}
+      onPrint={handlePrintReport}
+    />
+  );
   const handleReportTabSelection = (tab) => {
     setActiveReportTab(tab);
   };
@@ -940,15 +1048,9 @@ export default function AdminDashboard({ session, go, managerUrl }) {
         activeReportTab={activeReportTab}
         onReportTabChange={handleReportTabSelection}
         onReportTabKeyDown={handleReportTabKeyDown}
-        periodMode={periodMode}
-        onPeriodChange={setPeriodMode}
-        selectedYear={selectedYear}
-        availableYears={availableYears}
-        onYearChange={setSelectedYear}
-        exportDisabled={!canExportReport}
-        onExport={handleExportReport}
-        onPrint={handlePrintReport}
-      />
+      >
+        {activeReportTab === 'finance' ? reportActions : null}
+      </AdminReportControls>
 
       <div
         id="admin-stat-report-panel"
@@ -1022,212 +1124,100 @@ export default function AdminDashboard({ session, go, managerUrl }) {
                     <small>Tổng thu trừ chi nhập kho</small>
                   </article>
                 </div>
-                <div className="admin-stat-trend-heading">
-                  <div>
-                    <BarChart3 size={17} />
-                    <strong>Xu hướng thu chi</strong>
-                    <span>
-                      {periodMode === 'year'
-                        ? periodLabel
-                        : `Theo ${periodMode === 'quarter' ? 'quý' : 'tháng'} (${selectedYear})`}
-                    </span>
-                  </div>
-                  <div className="admin-stat-legend">
-                    <span>
-                      <i className="income" />
-                      Thu
-                    </span>
-                    <span>
-                      <i className="expense" />
-                      Chi
-                    </span>
-                  </div>
-                </div>
                 <ReportTableState
                   loading={matrixLoading}
                   error={matrixError}
-                  loadingMessage="Đang tải biểu đồ thu chi theo kỳ..."
+                  loadingMessage="Đang tổng hợp thu chi theo kỳ..."
                   onRetry={() => setLocalRetry((value) => value + 1)}
                 />
                 {!matrixLoading && !matrixError && (
-                  <div className="admin-stat-chart-scroll">
-                    <div
-                      className="admin-stat-chart"
-                      style={{ '--report-bucket-count': chartBuckets.length }}
-                      role="img"
-                      aria-label={`Xu hướng thu chi ${periodLabel}`}
-                    >
-                      {chartBuckets.map((bucket, index) => (
-                        <div
-                          className="admin-stat-bucket"
-                          key={`${bucket.label}-${index}`}
-                          aria-label={`${bucket.label}: thu ${formatMoney(bucket.income)}, chi ${formatMoney(bucket.expense)}`}
-                        >
-                          <div className="admin-stat-bars">
-                            <i
-                              className="income"
-                              style={{
-                                height: `${Math.max(0, ((Number(bucket.income) || 0) / maxTrend) * 100)}%`,
-                              }}
-                            />
-                            <i
-                              className="expense"
-                              style={{
-                                height: `${Math.max(0, ((Number(bucket.expense) || 0) / maxTrend) * 100)}%`,
-                              }}
-                            />
-                          </div>
-                          <span>{bucket.label}</span>
+                  <div className="admin-report-split">
+                    <div className="admin-stat-panel admin-report-table-card">
+                      <div className="admin-stat-heading">
+                        <div>
+                          <h3>Thống kê hóa đơn {PERIOD_MODE_LABELS[periodMode]}</h3>
+                          <p>{periodLabel}</p>
                         </div>
-                      ))}
+                      </div>
+                      <MatrixFinanceTable
+                        matrix={matrixData}
+                        periodMode={periodMode}
+                        year={selectedYear}
+                      />
+                    </div>
+                    <div className="admin-stat-panel admin-hot-products-chart">
+                      <div className="admin-report-chart-header">
+                        <div>
+                          <h3>Xu hướng thu chi</h3>
+                          <p>{periodLabel}</p>
+                        </div>
+                        <div className="admin-stat-legend">
+                          <span>
+                            <i className="income" />
+                            Thu
+                          </span>
+                          <span>
+                            <i className="expense" />
+                            Chi
+                          </span>
+                        </div>
+                      </div>
+                      <div className="admin-stat-chart-scroll">
+                        <div
+                          className="admin-stat-chart"
+                          style={{ '--report-bucket-count': chartBuckets.length }}
+                          role="img"
+                          aria-label={`Xu hướng thu chi ${periodLabel}`}
+                        >
+                          {chartBuckets.map((bucket, index) => (
+                            <div
+                              className="admin-stat-bucket"
+                              key={`${bucket.label}-${index}`}
+                              aria-label={`${bucket.label}: thu ${formatMoney(bucket.income)}, chi ${formatMoney(bucket.expense)}`}
+                            >
+                              <div className="admin-stat-bars">
+                                <i
+                                  className="income"
+                                  style={{
+                                    height: `${Math.max(0, ((Number(bucket.income) || 0) / maxTrend) * 100)}%`,
+                                  }}
+                                />
+                                <i
+                                  className="expense"
+                                  style={{
+                                    height: `${Math.max(0, ((Number(bucket.expense) || 0) / maxTrend) * 100)}%`,
+                                  }}
+                                />
+                              </div>
+                              <span>{bucket.label}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}
-                <div className="admin-stat-trend-heading">
-                  <div>
-                    <BarChart3 size={17} />
-                    <strong>Thống kê hóa đơn {PERIOD_MODE_LABELS[periodMode]}</strong>
-                    <span>{periodLabel}</span>
-                  </div>
-                </div>
-                <ReportTableState
-                  loading={matrixLoading}
-                  error={matrixError}
-                  loadingMessage="Đang tổng hợp thống kê hóa đơn..."
-                  onRetry={() => setLocalRetry((value) => value + 1)}
-                />
-                {!matrixLoading && !matrixError ? (
-                  <MatrixFinanceTable
-                    matrix={matrixData}
-                    periodMode={periodMode}
-                    year={selectedYear}
-                  />
-                ) : null}
               </section>
             )}
           </>
         )}
 
-        {activeReportTab === 'products' && (
-          <section className="admin-stat-panel" aria-labelledby="admin-stat-products-heading">
-            <div className="admin-stat-heading">
-              <div>
-                <span className="admin-stat-eyebrow">02 · SẢN PHẨM</span>
-                <h2 id="admin-stat-products-heading">
-                  Doanh thu sản phẩm {PERIOD_MODE_LABELS[periodMode]}
-                </h2>
-                <p>
-                  Doanh thu và số lượng bán {PERIOD_MODE_LABELS[periodMode]} ({periodLabel}); cột TC
-                  là tổng cộng toàn kỳ.
-                </p>
-              </div>
-              <Package size={20} />
-            </div>
-            {!matrixLoading && !matrixError ? (
-              <TopProductsChart
-                products={matrixData?.products || []}
-                columns={matrixData?.columns}
-                periodMode={periodMode}
-                year={selectedYear}
-              />
-            ) : null}
-            <ReportTableState
-              loading={matrixLoading}
-              error={matrixError}
-              loadingMessage="Đang tổng hợp doanh thu và số lượng sản phẩm..."
-              onRetry={() => setLocalRetry((value) => value + 1)}
-            />
-            {!matrixLoading && !matrixError ? (
-              <MatrixEntityTable
-                label={`Thống kê sản phẩm ${PERIOD_MODE_LABELS[periodMode]}`}
-                entityColumn="SẢN PHẨM"
-                rows={matrixData?.products || []}
-                columns={matrixData?.columns}
-                countLabel="sp"
-                entityLabel="sản phẩm"
-                showAllRows={isPrinting}
-              />
-            ) : null}
-          </section>
-        )}
-
-        {activeReportTab === 'customers' && (
-          <>
-            {loading ? (
-              <div className="admin-stat-panel admin-stat-message" role="status">
-                <RefreshCw size={17} className="admin-stat-spin" />
-                Đang tải danh sách khách hàng...
-              </div>
-            ) : null}
-            {!loading && error ? (
-              <div className="admin-stat-panel admin-stat-error" role="alert">
-                <AlertTriangle size={19} />
-                <div>
-                  <strong>Không tải được thống kê khách hàng</strong>
-                  <p>{error}</p>
-                </div>
-                <button
-                  type="button"
-                  className="hallmark-link-btn"
-                  onClick={() => setLocalRetry((value) => value + 1)}
-                >
-                  Thử lại
-                </button>
-              </div>
-            ) : null}
-            {!loading && !error && data && (
-              <section className="admin-stat-panel" aria-labelledby="admin-stat-customers-heading">
-                <div className="admin-stat-heading">
-                  <div>
-                    <span className="admin-stat-eyebrow">03 · KHÁCH HÀNG</span>
-                    <h2 id="admin-stat-customers-heading">Khách hàng mua nhiều</h2>
-                    <p>Xếp hạng theo tổng giá trị đơn hàng hợp lệ trong kỳ: {detailPeriodLabel}.</p>
-                  </div>
-                  <Users size={20} />
-                </div>
-                <CustomerTable rows={data.topCustomers || []} />
-              </section>
-            )}
-          </>
-        )}
-
-        {activeReportTab === 'employees' && (
-          <section className="admin-stat-panel" aria-labelledby="admin-stat-employees-heading">
-            <div className="admin-stat-heading">
-              <div>
-                <span className="admin-stat-eyebrow">04 · NHÂN VIÊN</span>
-                <h2 id="admin-stat-employees-heading">
-                  Chi phí nhập kho {PERIOD_MODE_LABELS[periodMode]}
-                </h2>
-                <p>
-                  Chi phí phiếu nhập kho do từng nhân viên ghi nhận ({periodLabel}); cột TC là tổng
-                  cộng toàn kỳ.
-                </p>
-              </div>
-              <Users size={20} />
-            </div>
-            <ReportTableState
-              loading={matrixLoading}
-              error={matrixError}
-              loadingMessage="Đang tổng hợp thống kê nhân viên..."
-              onRetry={() => setLocalRetry((value) => value + 1)}
-            />
-            {!matrixLoading && !matrixError ? (
-              <MatrixEntityTable
-                label={`Thống kê nhân viên ${PERIOD_MODE_LABELS[periodMode]}`}
-                entityColumn="NHÂN VIÊN"
-                rows={matrixData?.employees || []}
-                columns={matrixData?.columns}
-                countLabel="phiếu"
-                entityLabel="nhân viên"
-                showAllRows={isPrinting}
-              />
-            ) : null}
-          </section>
+        {ENTITY_REPORTS[activeReportTab] && (
+          <EntityReport
+            key={activeReportTab}
+            kind={activeReportTab}
+            matrix={matrixData}
+            periodMode={periodMode}
+            periodLabel={periodLabel}
+            controls={reportActions}
+            isPrinting={isPrinting}
+            loading={matrixLoading}
+            error={matrixError}
+            onRetry={() => setLocalRetry((value) => value + 1)}
+          />
         )}
       </div>
 
-      <AdminOrganizationOverview go={go} />
       <AdminSecurityOverview />
     </div>
   );

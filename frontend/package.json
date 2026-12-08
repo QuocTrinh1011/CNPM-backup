@@ -1,10 +1,10 @@
 {
   "name": "crm-admin-frontend",
-  "productName": "AnhLonShop",
+  "productName": "NOVA",
   "private": true,
   "version": "0.1.0",
-  "author": "ANH LỚN SHOP",
-  "description": "Ứng dụng desktop Windows cho hệ thống CRM ANH LỚN SHOP",
+  "author": "NOVA",
+  "description": "Ứng dụng desktop Windows cho hệ thống CRM NOVA",
   "type": "module",
   "main": "electron/main.mjs",
   "scripts": {
